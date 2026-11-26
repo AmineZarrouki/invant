@@ -15,7 +15,7 @@ import {
   Sparkles,
   ShoppingCart,
 } from 'lucide-react';
-import { Equipment } from '@/types/inventory';
+import { Equipment, getFirstInStockVariant } from '@/types/inventory';
 import { CurrencyCode, CURRENCY_CONFIG, formatCurrency } from '@/lib/currency';
 import { getColorSwatch } from '@/lib/categoryColors';
 
@@ -65,13 +65,12 @@ export default function QuickSaleModal({
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Initialize selection when equipment opens
+  // Initialize selection when equipment opens (default to first in-stock variant)
   useEffect(() => {
     if (equipment) {
-      setSelectedSizeIndex(0);
-      const firstSize = equipment.sizes?.[0];
-      const firstColor = firstSize?.colors?.[0]?.color || '';
-      setSelectedColor(firstColor);
+      const firstAvail = getFirstInStockVariant(equipment);
+      setSelectedSizeIndex(firstAvail.sizeIdx);
+      setSelectedColor(firstAvail.color);
       setQuantity(1);
       setSoldPrice(equipment.sellingPrice || 0);
       setBuyerName('');
@@ -86,7 +85,8 @@ export default function QuickSaleModal({
     setSelectedSizeIndex(index);
     const sizeVariant = equipment?.sizes?.[index];
     if (sizeVariant && sizeVariant.colors.length > 0) {
-      setSelectedColor(sizeVariant.colors[0].color);
+      const firstInStock = sizeVariant.colors.find((c) => (Number(c.quantity) || 0) > 0);
+      setSelectedColor((firstInStock || sizeVariant.colors[0]).color);
     } else {
       setSelectedColor('');
     }
@@ -266,7 +266,7 @@ export default function QuickSaleModal({
                         className="w-3 h-3 rounded-full border border-slate-300 shrink-0"
                         style={{ background: getColorSwatch(c.color) }}
                       />
-                      <span>{c.color}</span>
+                      <span>{c.color || 'Sans couleur'}</span>
                       <span className="px-1.5 py-0.2 rounded-md bg-slate-200 text-xs font-black text-slate-800">
                         {c.quantity} pcs
                       </span>

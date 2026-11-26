@@ -1,5 +1,14 @@
 import { NextResponse } from 'next/server';
-import { getEquipment, addEquipment, getSales, getDeletions, getPacks, computeInventoryStats, getStorageStatus } from '@/lib/db';
+import {
+  getEquipment,
+  addEquipment,
+  getSales,
+  getDeletions,
+  getPacks,
+  getMonthlyIncomes,
+  computeInventoryStats,
+  getStorageStatus,
+} from '@/lib/db';
 
 export async function GET() {
   try {
@@ -9,7 +18,8 @@ export async function GET() {
       getDeletions(),
       getPacks(),
     ]);
-    const stats = computeInventoryStats(equipment, sales, deletions);
+    const monthlyIncomes = await getMonthlyIncomes(sales);
+    const stats = computeInventoryStats(equipment, sales, deletions, monthlyIncomes);
     const storageStatus = getStorageStatus();
     return NextResponse.json({
       success: true,
@@ -17,6 +27,7 @@ export async function GET() {
       packs,
       sales,
       deletions,
+      monthlyIncomes,
       stats,
       isCloud: storageStatus.isCloud,
       provider: storageStatus.provider,
@@ -37,10 +48,10 @@ export async function POST(request: Request) {
     let sizes = body.sizes;
     if (!sizes || !Array.isArray(sizes) || sizes.length === 0) {
       // Fallback for legacy format or quick entry
-      const fallbackColor = body.color || 'Standard';
+      const fallbackColor = body.color !== undefined ? String(body.color).trim() : '';
       const fallbackQty = Number(body.stock) || 0;
       if (body.size) {
-        sizes = [{ size: body.size, colors: [{ color: fallbackColor, quantity: fallbackQty }] }];
+        sizes = [{ size: String(body.size).trim(), colors: [{ color: fallbackColor, quantity: fallbackQty }] }];
       } else {
         sizes = [{ colors: [{ color: fallbackColor, quantity: fallbackQty }] }];
       }
@@ -49,10 +60,10 @@ export async function POST(request: Request) {
     const newItem = await addEquipment({
       name: body.name.trim(),
       category: body.category,
-      brand: (body.brand || 'Générique').trim(),
+      brand: typeof body.brand === 'string' ? body.brand.trim() : '',
       model: body.model ? body.model.trim() : '',
       sizes,
-      minStockAlert: Number(body.minStockAlert) || 3,
+      minStockAlert: body.minStockAlert !== undefined ? Math.max(0, Number(body.minStockAlert) || 0) : 3,
       costPrice: Number(body.costPrice) || 0,
       sellingPrice: Number(body.sellingPrice) || 0,
       barcode: body.barcode ? body.barcode.trim() : '',
@@ -60,7 +71,8 @@ export async function POST(request: Request) {
     });
 
     const [equipment, sales, deletions] = await Promise.all([getEquipment(), getSales(), getDeletions()]);
-    const stats = computeInventoryStats(equipment, sales, deletions);
+    const monthlyIncomes = await getMonthlyIncomes(sales);
+    const stats = computeInventoryStats(equipment, sales, deletions, monthlyIncomes);
 
     return NextResponse.json({ success: true, item: newItem, stats });
   } catch (error) {

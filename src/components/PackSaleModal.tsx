@@ -16,7 +16,7 @@ import {
   Tag,
   Coins,
 } from 'lucide-react';
-import { Equipment, EquipmentPack, getPackAvailableStock } from '@/types/inventory';
+import { Equipment, EquipmentPack, getPackAvailableStock, getFirstInStockVariant } from '@/types/inventory';
 import { CurrencyCode, formatCurrency, CURRENCY_CONFIG } from '@/lib/currency';
 import { CATEGORY_CONFIG } from '@/lib/categoryColors';
 
@@ -58,14 +58,15 @@ export default function PackSaleModal({
     setNotes('');
     setError(null);
 
-    // Initialize variant selections
+    // Initialize variant selections keyed by item index so duplicate items in a pack never collide
     const initialVariants: Record<string, { size?: string; color?: string }> = {};
-    pack.items.forEach((it) => {
+    pack.items.forEach((it, idx) => {
       const eq = allEquipment.find((e) => e.id === it.equipmentId);
-      const chosenSize = it.size || eq?.sizes?.[0]?.size;
-      const chosenColor = it.color || eq?.sizes?.[0]?.colors?.[0]?.color;
-      initialVariants[it.equipmentId] = {
-        size: chosenSize && chosenSize !== 'Unique' ? chosenSize : undefined,
+      const fallback = eq ? getFirstInStockVariant(eq) : undefined;
+      const chosenSize = it.size !== undefined ? it.size : fallback?.size;
+      const chosenColor = it.color !== undefined ? it.color : fallback?.color;
+      initialVariants[String(idx)] = {
+        size: chosenSize,
         color: chosenColor,
       };
     });
@@ -159,9 +160,16 @@ export default function PackSaleModal({
 
             <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
               {pack.items.map((it, idx) => {
+                const slotKey = String(idx);
+                const selectedSlot = variantSelections[slotKey] || {};
                 const eq = allEquipment.find((e) => e.id === it.equipmentId);
-                const sizesList = eq?.sizes?.map((s) => s.size).filter(Boolean) || [];
-                const colorsList = eq?.sizes?.flatMap((s) => s.colors.map((c) => c.color)) || [];
+                const sizesList = (eq?.sizes?.map((s) => s.size).filter(Boolean) as string[]) || [];
+                const activeSizeObj = selectedSlot.size
+                  ? eq?.sizes?.find((s) => (s.size || '').toLowerCase() === selectedSlot.size?.toLowerCase())
+                  : undefined;
+                const colorsList = activeSizeObj
+                  ? activeSizeObj.colors.map((c) => c.color)
+                  : eq?.sizes?.flatMap((s) => s.colors.map((c) => c.color)) || [];
                 const uniqueColors = Array.from(new Set(colorsList.filter(Boolean)));
 
                 return (
@@ -176,20 +184,32 @@ export default function PackSaleModal({
                         <span className="text-slate-500 font-semibold">x{it.quantity}</span>
                       </div>
 
-                      {/* Variant pickers if not fixed */}
+                      {/* Variant pickers per item slot */}
                       <div className="flex items-center gap-2 mt-1.5">
                         {sizesList.length > 0 && (
                           <select
-                            value={variantSelections[it.equipmentId]?.size || ''}
-                            onChange={(e) =>
+                            value={selectedSlot.size || ''}
+                            onChange={(e) => {
+                              const nextSize = e.target.value || undefined;
+                              const nextSzObj = nextSize
+                                ? eq?.sizes?.find((s) => (s.size || '').toLowerCase() === nextSize.toLowerCase())
+                                : undefined;
+                              const inStockCol = nextSzObj?.colors.find((c) => (Number(c.quantity) || 0) > 0);
+                              const validColor =
+                                nextSzObj &&
+                                selectedSlot.color &&
+                                !nextSzObj.colors.some((c) => c.color === selectedSlot.color)
+                                  ? (inStockCol || nextSzObj.colors[0])?.color
+                                  : selectedSlot.color;
                               setVariantSelections((prev) => ({
                                 ...prev,
-                                [it.equipmentId]: {
-                                  ...prev[it.equipmentId],
-                                  size: e.target.value || undefined,
+                                [slotKey]: {
+                                  ...prev[slotKey],
+                                  size: nextSize,
+                                  color: validColor,
                                 },
-                              }))
-                            }
+                              }));
+                            }}
                             className="bg-white border border-slate-200 rounded-md px-2 py-0.5 text-[11px] font-semibold text-slate-700"
                           >
                             <option value="">Taille par défaut</option>
@@ -203,12 +223,12 @@ export default function PackSaleModal({
 
                         {uniqueColors.length > 0 && (
                           <select
-                            value={variantSelections[it.equipmentId]?.color || ''}
+                            value={selectedSlot.color || ''}
                             onChange={(e) =>
                               setVariantSelections((prev) => ({
                                 ...prev,
-                                [it.equipmentId]: {
-                                  ...prev[it.equipmentId],
+                                [slotKey]: {
+                                  ...prev[slotKey],
                                   color: e.target.value || undefined,
                                 },
                               }))

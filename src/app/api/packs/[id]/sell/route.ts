@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { recordPackSale, getEquipment, getSales, getPacks, computeInventoryStats } from '@/lib/db';
+import { recordPackSale, getEquipment, getSales, getDeletions, getPacks, getMonthlyIncomes, computeInventoryStats } from '@/lib/db';
 
 export async function POST(
   request: Request,
@@ -20,10 +20,11 @@ export async function POST(
     const [equipment, sales, deletions, packs] = await Promise.all([
       getEquipment(),
       getSales(),
-      Promise.resolve([]),
+      getDeletions(),
       getPacks(),
     ]);
-    const stats = computeInventoryStats(equipment, sales, deletions);
+    const monthlyIncomes = await getMonthlyIncomes(sales);
+    const stats = computeInventoryStats(equipment, sales, deletions, monthlyIncomes);
 
     return NextResponse.json({
       success: true,
@@ -31,6 +32,7 @@ export async function POST(
       updatedEquipment: result.updatedEquipment,
       equipment,
       packs,
+      monthlyIncomes,
       stats,
     });
   } catch (error: any) {

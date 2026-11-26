@@ -21,12 +21,21 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
-import { InventoryStats } from '@/types/inventory';
+import { InventoryStats, Sale, MonthlyIncomeRecord } from '@/types/inventory';
 import { formatCurrency, CurrencyCode } from '@/lib/currency';
 import { CATEGORY_CONFIG } from '@/lib/categoryColors';
+import MonthlySalesChart from './MonthlySalesChart';
 
 interface DashboardViewProps {
   stats: InventoryStats | null;
+  sales?: Sale[];
+  monthlyIncomes?: MonthlyIncomeRecord[];
+  onSaveMonthlyAdjustment?: (payload: {
+    monthKey: string;
+    manualIncome: number;
+    extraCharges: number;
+    notes?: string;
+  }) => Promise<void>;
   currency: CurrencyCode;
   onQuickRestock: (equipmentId: string, amount: number) => void;
   onNavigateToInventory: () => void;
@@ -39,6 +48,9 @@ interface DashboardViewProps {
 
 export default function DashboardView({
   stats,
+  sales = [],
+  monthlyIncomes,
+  onSaveMonthlyAdjustment,
   currency,
   onQuickRestock,
   onNavigateToInventory,
@@ -293,6 +305,14 @@ export default function DashboardView({
           </p>
         </div>
       </div>
+
+      {/* 2B. MONTHLY SALES & PROFIT VS CHARGE CURVE */}
+      <MonthlySalesChart
+        sales={sales}
+        monthlyIncomes={monthlyIncomes || stats.monthlyIncomes || []}
+        currency={currency}
+        onSaveMonthlyAdjustment={onSaveMonthlyAdjustment}
+      />
 
       {/* 3. URGENT RESTOCK BAR (IF ARTICLES ARE LOW) */}
       {stats.lowStockItems.length > 0 && (

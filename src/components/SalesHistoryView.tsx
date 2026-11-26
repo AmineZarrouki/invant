@@ -16,13 +16,21 @@ import {
   TrendingUp,
   Tag,
 } from 'lucide-react';
-import { Sale, DeletionLog } from '@/types/inventory';
+import { Sale, DeletionLog, MonthlyIncomeRecord } from '@/types/inventory';
 import { formatCurrency, CurrencyCode } from '@/lib/currency';
 import DeletionHistoryView from './DeletionHistoryView';
+import MonthlySalesChart from './MonthlySalesChart';
 
 interface SalesHistoryViewProps {
   sales: Sale[];
   deletions: DeletionLog[];
+  monthlyIncomes?: MonthlyIncomeRecord[];
+  onSaveMonthlyAdjustment?: (payload: {
+    monthKey: string;
+    manualIncome: number;
+    extraCharges: number;
+    notes?: string;
+  }) => Promise<void>;
   currency: CurrencyCode;
   onRefundSale: (saleId: string) => Promise<void>;
   onRestoreDeletedItem: (deletionId: string) => Promise<void>;
@@ -33,6 +41,8 @@ interface SalesHistoryViewProps {
 export default function SalesHistoryView({
   sales,
   deletions,
+  monthlyIncomes = [],
+  onSaveMonthlyAdjustment,
   currency,
   onRefundSale,
   onRestoreDeletedItem,
@@ -242,6 +252,14 @@ export default function SalesHistoryView({
               <p className="text-xs text-slate-500 mt-1">Bénéfice calculé après coût matériel</p>
             </div>
           </div>
+
+          {/* Monthly Sales & Income Curve */}
+          <MonthlySalesChart
+            sales={sales}
+            monthlyIncomes={monthlyIncomes}
+            currency={currency}
+            onSaveMonthlyAdjustment={onSaveMonthlyAdjustment}
+          />
 
           {/* Search & Filters */}
           <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 flex flex-col sm:flex-row gap-3 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5">

@@ -1,10 +1,19 @@
 import { NextResponse } from 'next/server';
-import { getSales, recordSale, recordBatchSale, getEquipment, computeInventoryStats } from '@/lib/db';
+import {
+  getSales,
+  recordSale,
+  recordBatchSale,
+  getEquipment,
+  getDeletions,
+  getMonthlyIncomes,
+  computeInventoryStats,
+} from '@/lib/db';
 
 export async function GET() {
   try {
     const sales = await getSales();
-    return NextResponse.json({ success: true, sales });
+    const monthlyIncomes = await getMonthlyIncomes(sales);
+    return NextResponse.json({ success: true, sales, monthlyIncomes });
   } catch (error) {
     console.error('API Sales GET error:', error);
     return NextResponse.json({ success: false, error: 'Erreur lors du chargement des ventes' }, { status: 500 });
@@ -24,14 +33,20 @@ export async function POST(request: Request) {
         notes: body.notes,
       });
 
-      const [equipment, sales] = await Promise.all([getEquipment(), getSales()]);
-      const stats = computeInventoryStats(equipment, sales);
+      const [equipment, sales, deletions] = await Promise.all([
+        getEquipment(),
+        getSales(),
+        getDeletions(),
+      ]);
+      const monthlyIncomes = await getMonthlyIncomes(sales);
+      const stats = computeInventoryStats(equipment, sales, deletions, monthlyIncomes);
 
       return NextResponse.json({
         success: true,
         isBatch: true,
         sales: result.sales,
         updatedEquipment: result.updatedEquipment,
+        monthlyIncomes,
         stats,
       });
     }
@@ -54,13 +69,19 @@ export async function POST(request: Request) {
       notes,
     });
 
-    const [equipment, sales] = await Promise.all([getEquipment(), getSales()]);
-    const stats = computeInventoryStats(equipment, sales);
+    const [equipment, sales, deletions] = await Promise.all([
+      getEquipment(),
+      getSales(),
+      getDeletions(),
+    ]);
+    const monthlyIncomes = await getMonthlyIncomes(sales);
+    const stats = computeInventoryStats(equipment, sales, deletions, monthlyIncomes);
 
     return NextResponse.json({
       success: true,
       sale: result.sale,
       updatedEquipment: result.updatedEquipment,
+      monthlyIncomes,
       stats,
     });
   } catch (error: any) {

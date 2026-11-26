@@ -20,7 +20,7 @@ import {
   HelpCircle,
   Check,
 } from 'lucide-react';
-import { Equipment, CartItem } from '@/types/inventory';
+import { Equipment, CartItem, getFirstInStockVariant } from '@/types/inventory';
 import { formatCurrency, CurrencyCode, CURRENCY_CONFIG } from '@/lib/currency';
 import { getColorSwatch, CATEGORY_CONFIG } from '@/lib/categoryColors';
 
@@ -204,22 +204,28 @@ export default function PosView({
       return;
     }
 
-    // Otherwise, open variant picker
+    // Otherwise, open variant picker preselected to the first in-stock variant
+    const firstAvail = getFirstInStockVariant(item);
     setPickingItem(item);
-    setPickerSizeIndex(0);
-    const firstColor = sizes[0]?.colors?.[0]?.color || '';
-    setPickerColor(firstColor);
+    setPickerSizeIndex(firstAvail.sizeIdx);
+    setPickerColor(firstAvail.color);
   };
+
+  const pickerSelectedStock = useMemo(() => {
+    if (!pickingItem) return 0;
+    const sz = pickingItem.sizes?.[pickerSizeIndex];
+    const cl = sz?.colors.find((c) => c.color === pickerColor);
+    return Number(cl?.quantity) || 0;
+  }, [pickingItem, pickerSizeIndex, pickerColor]);
 
   const handlePickerConfirm = () => {
     if (!pickingItem) return;
     const sizeVariant = pickingItem.sizes?.[pickerSizeIndex];
     const colorEntry = sizeVariant?.colors.find((c) => c.color === pickerColor);
-    const stock = colorEntry?.quantity || 0;
+    const stock = Number(colorEntry?.quantity) || 0;
+    if (stock <= 0) return;
 
-    if (stock > 0) {
-      addVariantToCart(pickingItem, sizeVariant?.size, pickerColor, stock);
-    }
+    addVariantToCart(pickingItem, sizeVariant?.size, pickerColor, stock);
     setPickingItem(null);
   };
 
@@ -701,7 +707,8 @@ export default function PosView({
                       onClick={() => {
                         setPickerSizeIndex(idx);
                         if (sz.colors.length > 0) {
-                          setPickerColor(sz.colors[0].color);
+                          const inStock = sz.colors.find((c) => (Number(c.quantity) || 0) > 0);
+                          setPickerColor((inStock || sz.colors[0]).color);
                         }
                       }}
                       className={`px-3.5 py-2 rounded-xl text-xs font-black transition-all border ${
@@ -739,7 +746,7 @@ export default function PosView({
                         className="w-3 h-3 rounded-full border border-slate-300 shrink-0"
                         style={{ background: getColorSwatch(c.color) }}
                       />
-                      <span>{c.color}</span>
+                      <span>{c.color || 'Sans couleur'}</span>
                       <span className="px-1.5 py-0.2 rounded-md bg-slate-200 text-xs font-black text-slate-800">
                         {c.quantity} pcs
                       </span>
@@ -767,10 +774,11 @@ export default function PosView({
               </button>
               <button
                 onClick={handlePickerConfirm}
-                className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black flex items-center gap-1.5 shadow-md shadow-blue-500/20 active:scale-95 transition-all"
+                disabled={pickerSelectedStock <= 0}
+                className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black flex items-center gap-1.5 shadow-md shadow-blue-500/20 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Plus className="w-4 h-4 stroke-[3]" />
-                <span>Ajouter au Ticket</span>
+                <span>{pickerSelectedStock <= 0 ? 'Rupture' : 'Ajouter au Ticket'}</span>
               </button>
             </div>
           </div>

@@ -8,6 +8,10 @@ import {
   getEquipmentTotalStock,
   EquipmentPack,
   PackItem,
+  MonthlyIncomeRecord,
+  buildMonthlyIncomeRecords,
+  resolveEquipmentVariantIndices,
+  normalizeSizeKey,
 } from '@/types/inventory';
 import { INITIAL_EQUIPMENT, INITIAL_SALES } from './initialData';
 import { getStorageAdapter } from './storage';
@@ -130,6 +134,119 @@ export async function getSales(): Promise<Sale[]> {
 export async function saveSalesList(sales: Sale[]): Promise<void> {
   const adapter = getStorageAdapter();
   await adapter.set('sales', sales);
+  await syncMonthlyIncomesWithSales(sales);
+}
+
+// -------------------------------------------------------------
+// MONTHLY INCOMES PERSISTENCE (STORE EACH MONTH'S INCOME, CHARGES & PROFIT)
+// -------------------------------------------------------------
+
+export async function getMonthlyIncomes(preloadedSales?: Sale[]): Promise<MonthlyIncomeRecord[]> {
+  try {
+    const adapter = getStorageAdapter();
+    const [rawStored, sales] = await Promise.all([
+      adapter.get('monthly_incomes'),
+      preloadedSales ? Promise.resolve(preloadedSales) : getSales(),
+    ]);
+
+    const storedList = Array.isArray(rawStored) ? (rawStored as MonthlyIncomeRecord[]) : [];
+    const synced = buildMonthlyIncomeRecords(sales, storedList);
+
+    // Persist on first initialization or when new months/sales appear
+    if (!Array.isArray(rawStored) || JSON.stringify(rawStored) !== JSON.stringify(synced)) {
+      await adapter.set('monthly_incomes', synced);
+    }
+
+    return synced;
+  } catch (err) {
+    console.error('Error in getMonthlyIncomes:', err);
+    const fallbackSales = preloadedSales || [];
+    return buildMonthlyIncomeRecords(fallbackSales, []);
+  }
+}
+
+export async function saveMonthlyIncomesList(records: MonthlyIncomeRecord[]): Promise<void> {
+  const adapter = getStorageAdapter();
+  await adapter.set('monthly_incomes', records);
+}
+
+export async function syncMonthlyIncomesWithSales(
+  sales: Sale[],
+  overrideStored?: MonthlyIncomeRecord[]
+): Promise<MonthlyIncomeRecord[]> {
+  const adapter = getStorageAdapter();
+  let existing: MonthlyIncomeRecord[] = [];
+  if (overrideStored !== undefined) {
+    existing = overrideStored;
+  } else {
+    const raw = await adapter.get('monthly_incomes');
+    if (Array.isArray(raw)) {
+      existing = raw;
+    }
+  }
+  const synced = buildMonthlyIncomeRecords(sales, existing);
+  await adapter.set('monthly_incomes', synced);
+  return synced;
+}
+
+export async function upsertMonthlyIncomeMeta(input: {
+  monthKey: string;
+  manualIncome?: number;
+  extraCharges?: number;
+  notes?: string;
+}): Promise<{ record: MonthlyIncomeRecord; monthlyIncomes: MonthlyIncomeRecord[] }> {
+  const adapter = getStorageAdapter();
+  const [rawStored, sales] = await Promise.all([
+    adapter.get('monthly_incomes'),
+    getSales(),
+  ]);
+
+  const storedList: MonthlyIncomeRecord[] = Array.isArray(rawStored) ? rawStored : [];
+  const [yearStr, monthStr] = input.monthKey.split('-');
+  const year = Number(yearStr);
+  const month = Number(monthStr);
+  const nowIso = new Date().toISOString();
+
+  const idx = storedList.findIndex((r) => r.monthKey === input.monthKey);
+  if (idx !== -1) {
+    storedList[idx] = {
+      ...storedList[idx],
+      ...(input.manualIncome !== undefined ? { manualIncome: input.manualIncome } : {}),
+      ...(input.extraCharges !== undefined ? { extraCharges: input.extraCharges } : {}),
+      ...(input.notes !== undefined ? { notes: input.notes } : {}),
+      updatedAt: nowIso,
+    };
+  } else {
+    storedList.push({
+      monthKey: input.monthKey,
+      year,
+      month,
+      salesIncome: 0,
+      manualIncome: input.manualIncome ?? 0,
+      totalIncome: input.manualIncome ?? 0,
+      productCharges: 0,
+      extraCharges: input.extraCharges ?? 0,
+      totalCharges: input.extraCharges ?? 0,
+      netProfit: (input.manualIncome ?? 0) - (input.extraCharges ?? 0),
+      profitMarginPercent: 0,
+      chargePercent: 0,
+      salesCount: 0,
+      unitsSold: 0,
+      ...(input.notes ? { notes: input.notes } : {}),
+      updatedAt: nowIso,
+    });
+  }
+
+  const synced = buildMonthlyIncomeRecords(sales, storedList);
+  // Stamp updatedAt on the edited month
+  const targetIdx = synced.findIndex((r) => r.monthKey === input.monthKey);
+  if (targetIdx !== -1) {
+    synced[targetIdx] = { ...synced[targetIdx], updatedAt: nowIso };
+  }
+
+  await adapter.set('monthly_incomes', synced);
+  const record = synced.find((r) => r.monthKey === input.monthKey)!;
+  return { record, monthlyIncomes: synced };
 }
 
 export async function addEquipment(item: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt' | 'stock'>): Promise<Equipment> {
@@ -283,43 +400,46 @@ export async function adjustEquipmentStock(
 
   const eq = items[index];
   if (!eq.sizes || eq.sizes.length === 0) {
-    eq.sizes = [{ colors: [{ color: 'Standard', quantity: 0 }] }];
+    eq.sizes = [{ colors: [{ color: '', quantity: 0 }] }];
   }
 
-  // Find matching size variant
-  let targetSize = eq.sizes.find((s) => {
-    if (!options?.size) return true;
-    return (s.size || '').trim().toLowerCase() === options.size.trim().toLowerCase();
-  });
-
-  if (!targetSize) {
-    if (options?.size) {
+  // Find matching size variant (preserving explicit empty string "" vs undefined)
+  let targetSize: SizeVariant | undefined;
+  if (options?.size === undefined) {
+    // When restocking (+delta) with no variant specified, prefer the first variant or low-stock variant
+    targetSize = eq.sizes[0];
+  } else {
+    const reqSizeTrim = options.size.trim().toLowerCase();
+    targetSize =
+      eq.sizes.find((s) => (s.size ?? '').trim().toLowerCase() === reqSizeTrim) ||
+      eq.sizes.find((s) => normalizeSizeKey(s.size) === normalizeSizeKey(options.size));
+    if (!targetSize) {
       targetSize = { size: options.size.trim(), colors: [] };
       eq.sizes.push(targetSize);
-    } else {
-      targetSize = eq.sizes[0];
     }
   }
 
-  // Find matching color entry
-  let targetColor = targetSize.colors.find((c) => {
-    if (!options?.color) return true;
-    return (c.color || '').trim().toLowerCase() === options.color.trim().toLowerCase();
-  });
+  // Find matching color entry (distinguishing explicit "" from undefined)
+  let targetColor =
+    options?.color === undefined
+      ? targetSize.colors[0]
+      : targetSize.colors.find(
+          (c) => (c.color ?? '').trim().toLowerCase() === options.color!.trim().toLowerCase()
+        );
 
   if (!targetColor) {
-    if (options?.color) {
+    if (options?.color !== undefined) {
       targetColor = { color: options.color.trim(), quantity: 0 };
       targetSize.colors.push(targetColor);
     } else if (targetSize.colors.length > 0) {
       targetColor = targetSize.colors[0];
     } else {
-      targetColor = { color: 'Standard', quantity: 0 };
+      targetColor = { color: '', quantity: 0 };
       targetSize.colors.push(targetColor);
     }
   }
 
-  targetColor.quantity = Math.max(0, (targetColor.quantity || 0) + delta);
+  targetColor.quantity = Math.max(0, (Number(targetColor.quantity) || 0) + delta);
   eq.stock = getEquipmentTotalStock(eq);
   eq.updatedAt = new Date().toISOString();
 
@@ -348,23 +468,16 @@ export async function recordSale(saleInput: {
     throw new Error('Aucun stock disponible pour cet équipement');
   }
 
-  // Find matching size variant
-  let targetSize = eq.sizes.find((s) => {
-    if (!saleInput.size) return true;
-    return (s.size || '').trim().toLowerCase() === saleInput.size.trim().toLowerCase();
-  });
-  if (!targetSize) {
-    targetSize = eq.sizes[0];
+  const resolved = resolveEquipmentVariantIndices(eq, saleInput.size, saleInput.color);
+  if (!resolved) {
+    const requestedDesc = [saleInput.size, saleInput.color].filter(Boolean).join(' - ');
+    throw new Error(
+      `Variante introuvable pour ${eq.name}${requestedDesc ? ` (${requestedDesc})` : ''}`
+    );
   }
 
-  // Find matching color entry
-  let targetColor = targetSize.colors.find((c) => {
-    if (!saleInput.color) return true;
-    return (c.color || '').trim().toLowerCase() === saleInput.color.trim().toLowerCase();
-  });
-  if (!targetColor) {
-    targetColor = targetSize.colors[0];
-  }
+  const targetSize = eq.sizes[resolved.sizeIdx];
+  const targetColor = targetSize.colors[resolved.colorIdx];
 
   if (!targetColor || targetColor.quantity < saleInput.quantity) {
     const available = targetColor ? targetColor.quantity : 0;
@@ -432,8 +545,12 @@ export async function recordBatchSale(batchInput: {
   const sales = await getSales();
   const newSales: Sale[] = [];
 
-  // 1. Validation pass: verify all items have enough stock before deducting anything
+  // 1. Validation pass: resolve exact variants & accumulate demand per variant key
+  const demandByVariant = new Map<string, number>();
+  const resolvedTargets: Array<{ eq: Equipment; sizeIdx: number; colorIdx: number; qty: number; unitPrice?: number }> = [];
+
   for (const itemInput of batchInput.items) {
+    const qty = Math.max(1, Number(itemInput.quantity) || 1);
     const eq = items.find((i) => i.id === itemInput.equipmentId);
     if (!eq) {
       throw new Error(`Équipement ID ${itemInput.equipmentId} non trouvé`);
@@ -442,51 +559,51 @@ export async function recordBatchSale(batchInput: {
       throw new Error(`Aucun stock disponible pour ${eq.name}`);
     }
 
-    let targetSize = eq.sizes.find((s) => {
-      if (!itemInput.size) return true;
-      return (s.size || '').trim().toLowerCase() === itemInput.size.trim().toLowerCase();
-    });
-    if (!targetSize) targetSize = eq.sizes[0];
-
-    let targetColor = targetSize.colors.find((c) => {
-      if (!itemInput.color) return true;
-      return (c.color || '').trim().toLowerCase() === itemInput.color.trim().toLowerCase();
-    });
-    if (!targetColor) targetColor = targetSize.colors[0];
-
-    if (!targetColor || targetColor.quantity < itemInput.quantity) {
-      const available = targetColor ? targetColor.quantity : 0;
-      const variantDesc = [targetSize.size, targetColor?.color].filter(Boolean).join(' - ');
+    const resolved = resolveEquipmentVariantIndices(eq, itemInput.size, itemInput.color);
+    if (!resolved) {
+      const requestedDesc = [itemInput.size, itemInput.color].filter(Boolean).join(' - ');
       throw new Error(
-        `Stock insuffisant pour ${eq.name}${variantDesc ? ` (${variantDesc})` : ''} : ${available} restant(s)`
+        `Variante introuvable pour ${eq.name}${requestedDesc ? ` (${requestedDesc})` : ''}`
       );
     }
+
+    const targetSize = eq.sizes[resolved.sizeIdx];
+    const targetColor = targetSize.colors[resolved.colorIdx];
+    const variantKey = `${eq.id}::${resolved.sizeIdx}::${resolved.colorIdx}`;
+    const nextDemand = (demandByVariant.get(variantKey) || 0) + qty;
+    demandByVariant.set(variantKey, nextDemand);
+
+    const available = Number(targetColor?.quantity) || 0;
+    if (available < nextDemand) {
+      const variantDesc = [targetSize.size, targetColor?.color].filter(Boolean).join(' - ');
+      throw new Error(
+        `Stock insuffisant pour ${eq.name}${variantDesc ? ` (${variantDesc})` : ''} : ${available} disponible(s), ${nextDemand} demandé(s)`
+      );
+    }
+
+    resolvedTargets.push({
+      eq,
+      sizeIdx: resolved.sizeIdx,
+      colorIdx: resolved.colorIdx,
+      qty,
+      unitPrice: itemInput.unitPrice,
+    });
   }
 
   // 2. Deduction and Sale creation pass
   const now = new Date().toISOString();
-  for (const itemInput of batchInput.items) {
-    const eq = items.find((i) => i.id === itemInput.equipmentId)!;
+  for (const target of resolvedTargets) {
+    const { eq, sizeIdx, colorIdx, qty } = target;
+    const targetSize = eq.sizes[sizeIdx];
+    const targetColor = targetSize.colors[colorIdx];
 
-    let targetSize = eq.sizes.find((s) => {
-      if (!itemInput.size) return true;
-      return (s.size || '').trim().toLowerCase() === itemInput.size.trim().toLowerCase();
-    });
-    if (!targetSize) targetSize = eq.sizes[0];
-
-    let targetColor = targetSize.colors.find((c) => {
-      if (!itemInput.color) return true;
-      return (c.color || '').trim().toLowerCase() === itemInput.color.trim().toLowerCase();
-    });
-    if (!targetColor) targetColor = targetSize.colors[0];
-
-    targetColor.quantity -= itemInput.quantity;
+    targetColor.quantity -= qty;
     eq.stock = getEquipmentTotalStock(eq);
     eq.updatedAt = now;
 
-    const unitPrice = itemInput.unitPrice !== undefined ? itemInput.unitPrice : eq.sellingPrice;
-    const totalPrice = unitPrice * itemInput.quantity;
-    const costTotal = (eq.costPrice || 0) * itemInput.quantity;
+    const unitPrice = target.unitPrice !== undefined ? target.unitPrice : eq.sellingPrice;
+    const totalPrice = unitPrice * qty;
+    const costTotal = (eq.costPrice || 0) * qty;
     const profit = totalPrice - costTotal;
 
     const newSale: Sale = {
@@ -497,7 +614,7 @@ export async function recordBatchSale(batchInput: {
       brand: eq.brand,
       size: targetSize.size,
       color: targetColor.color,
-      quantity: itemInput.quantity,
+      quantity: qty,
       unitPrice,
       totalPrice,
       costPrice: eq.costPrice || 0,
@@ -531,30 +648,35 @@ export async function refundSale(saleId: string): Promise<{ success: boolean; re
   const [refundedSale] = sales.splice(saleIndex, 1);
   await saveSalesList(sales);
 
-  // Restore equipment stock to matching size and color
+  // Restore equipment stock to exact matching size and color (including "" empty color/size)
   const items = await getEquipment();
   const eqIndex = items.findIndex((i) => i.id === refundedSale.equipmentId);
   if (eqIndex !== -1) {
     const eq = items[eqIndex];
     if (!eq.sizes || eq.sizes.length === 0) {
-      eq.sizes = [{ size: refundedSale.size, colors: [{ color: refundedSale.color || 'Standard', quantity: 0 }] }];
+      eq.sizes = [{ size: refundedSale.size, colors: [{ color: refundedSale.color ?? '', quantity: 0 }] }];
     }
 
-    let targetSize = eq.sizes.find((s) => {
-      if (!refundedSale.size) return true;
-      return (s.size || '').trim().toLowerCase() === refundedSale.size.trim().toLowerCase();
-    });
-    if (!targetSize) {
-      targetSize = { size: refundedSale.size, colors: [] };
-      eq.sizes.push(targetSize);
+    let targetSize: SizeVariant | undefined;
+    if (refundedSale.size === undefined) {
+      targetSize = eq.sizes.find((s) => !s.size || s.size.trim() === '') || eq.sizes[0];
+    } else {
+      const reqSizeTrim = refundedSale.size.trim().toLowerCase();
+      targetSize =
+        eq.sizes.find((s) => (s.size ?? '').trim().toLowerCase() === reqSizeTrim) ||
+        eq.sizes.find((s) => normalizeSizeKey(s.size) === normalizeSizeKey(refundedSale.size));
+      if (!targetSize) {
+        targetSize = { size: refundedSale.size, colors: [] };
+        eq.sizes.push(targetSize);
+      }
     }
 
-    let targetColor = targetSize.colors.find((c) => {
-      if (!refundedSale.color) return true;
-      return (c.color || '').trim().toLowerCase() === refundedSale.color.trim().toLowerCase();
-    });
+    const reqColorTrim = (refundedSale.color ?? '').trim().toLowerCase();
+    let targetColor = targetSize.colors.find(
+      (c) => (c.color ?? '').trim().toLowerCase() === reqColorTrim
+    );
     if (!targetColor) {
-      targetColor = { color: refundedSale.color || 'Standard', quantity: 0 };
+      targetColor = { color: refundedSale.color ?? '', quantity: 0 };
       targetSize.colors.push(targetColor);
     }
 
@@ -570,7 +692,8 @@ export async function refundSale(saleId: string): Promise<{ success: boolean; re
 export function computeInventoryStats(
   equipment: Equipment[],
   sales: Sale[],
-  deletions: DeletionLog[] = []
+  deletions: DeletionLog[] = [],
+  storedMonthlyIncomes?: MonthlyIncomeRecord[]
 ): InventoryStats {
   let totalItemsCount = 0;
   let totalInventoryCost = 0;
@@ -705,6 +828,8 @@ export function computeInventoryStats(
     }))
     .sort((a, b) => b.unitsInStock - a.unitsInStock);
 
+  const monthlyIncomes = buildMonthlyIncomeRecords(sales, storedMonthlyIncomes || []);
+
   return {
     totalItemsCount,
     uniqueProductsCount: equipment.length,
@@ -723,16 +848,23 @@ export function computeInventoryStats(
     brandDistribution,
     recentSales: sales.slice(0, 8),
     lowStockItems,
+    monthlyIncomes,
   };
 }
 
-export async function resetDatabase(): Promise<{ equipment: Equipment[]; sales: Sale[]; deletions: DeletionLog[] }> {
+export async function resetDatabase(): Promise<{
+  equipment: Equipment[];
+  sales: Sale[];
+  deletions: DeletionLog[];
+  monthlyIncomes: MonthlyIncomeRecord[];
+}> {
   const adapter = getStorageAdapter();
   await adapter.set('inventory', INITIAL_EQUIPMENT);
   await adapter.set('sales', INITIAL_SALES);
   await adapter.set('deletions', []);
+  const monthlyIncomes = await syncMonthlyIncomesWithSales(INITIAL_SALES, []);
   const eqWithStock = INITIAL_EQUIPMENT.map(normalizeEquipment);
-  return { equipment: eqWithStock, sales: INITIAL_SALES, deletions: [] };
+  return { equipment: eqWithStock, sales: INITIAL_SALES, deletions: [], monthlyIncomes };
 }
 
 export function getStorageStatus(): { provider: string; isCloud: boolean } {
@@ -868,61 +1000,89 @@ export async function recordPackSale(
   const createdSales: Sale[] = [];
   const now = new Date().toISOString();
 
-  // Validate stock for all items in the pack before deducting any
-  for (const packItem of pack.items) {
+  // Validate stock for all items in the pack (with cumulative variant tracking & index/equipmentId selection support)
+  const demandByVariant = new Map<string, number>();
+  const resolvedPackTargets: Array<{
+    packItem: PackItem;
+    eq: Equipment;
+    sizeIdx: number;
+    colorIdx: number;
+    requiredQty: number;
+  }> = [];
+
+  for (let idx = 0; idx < pack.items.length; idx++) {
+    const packItem = pack.items[idx];
     const eq = equipmentList.find((e) => e.id === packItem.equipmentId);
     if (!eq) {
       throw new Error(`Article "${packItem.equipmentName}" non trouvé dans l'inventaire`);
     }
 
-    const selectedVariant = options.variantSelections?.[packItem.equipmentId] || {};
-    const targetSizeStr = selectedVariant.size || packItem.size;
-    const targetColorStr = selectedVariant.color || packItem.color;
+    // Support index-based key ("0", "1", ...) first so duplicate items in a pack don't collide, with equipmentId fallback
+    const selectedVariant =
+      options.variantSelections?.[String(idx)] ||
+      options.variantSelections?.[packItem.equipmentId] ||
+      {};
+    const targetSizeStr =
+      selectedVariant.size !== undefined ? selectedVariant.size : packItem.size;
+    const targetColorStr =
+      selectedVariant.color !== undefined ? selectedVariant.color : packItem.color;
 
-    let targetSize = eq.sizes?.find((s) => {
-      if (!targetSizeStr) return true;
-      return (s.size || '').toLowerCase() === targetSizeStr.toLowerCase();
-    });
-    if (!targetSize && eq.sizes?.length) targetSize = eq.sizes[0];
+    // Resolve exact size & color, or pick an in-stock color within the chosen size when color is free
+    let resolved = resolveEquipmentVariantIndices(eq, targetSizeStr, targetColorStr);
+    if (!resolved && targetColorStr === undefined && eq.sizes?.length) {
+      const sIdx =
+        targetSizeStr !== undefined
+          ? eq.sizes.findIndex(
+              (s) =>
+                (s.size ?? '').trim().toLowerCase() === targetSizeStr.trim().toLowerCase() ||
+                normalizeSizeKey(s.size) === normalizeSizeKey(targetSizeStr)
+            )
+          : 0;
+      const validSIdx = sIdx >= 0 ? sIdx : 0;
+      const inStockColorIdx = eq.sizes[validSIdx]?.colors?.findIndex(
+        (c) => (Number(c.quantity) || 0) > 0
+      );
+      resolved = {
+        sizeIdx: validSIdx,
+        colorIdx: inStockColorIdx !== undefined && inStockColorIdx >= 0 ? inStockColorIdx : 0,
+      };
+    }
 
-    let targetColor = targetSize?.colors?.find((c) => {
-      if (!targetColorStr) return true;
-      return (c.color || '').toLowerCase() === targetColorStr.toLowerCase();
-    });
-    if (!targetColor && targetSize?.colors?.length) targetColor = targetSize.colors[0];
-
-    const available = targetColor?.quantity || 0;
-    const requiredQty = Number(packItem.quantity) || 1;
-    if (available < requiredQty) {
+    if (!resolved) {
       throw new Error(
-        `Stock insuffisant pour "${eq.name}" (${targetSize?.size || 'Standard'} / ${targetColor?.color || 'Standard'}) dans le pack : ${available} restant(s), ${requiredQty} requis`
+        `Variante introuvable pour "${eq.name}" (${[targetSizeStr, targetColorStr].filter(Boolean).join(' / ') || 'Standard'})`
       );
     }
+
+    const targetSize = eq.sizes[resolved.sizeIdx];
+    const targetColor = targetSize?.colors?.[resolved.colorIdx];
+    const requiredQty = Math.max(1, Number(packItem.quantity) || 1);
+    const variantKey = `${eq.id}::${resolved.sizeIdx}::${resolved.colorIdx}`;
+    const nextDemand = (demandByVariant.get(variantKey) || 0) + requiredQty;
+    demandByVariant.set(variantKey, nextDemand);
+
+    const available = Number(targetColor?.quantity) || 0;
+    if (available < nextDemand) {
+      throw new Error(
+        `Stock insuffisant pour "${eq.name}" (${targetSize?.size || 'Standard'} / ${targetColor?.color || 'Standard'}) dans le pack : ${available} disponible(s), ${nextDemand} requis`
+      );
+    }
+
+    resolvedPackTargets.push({
+      packItem,
+      eq,
+      sizeIdx: resolved.sizeIdx,
+      colorIdx: resolved.colorIdx,
+      requiredQty,
+    });
   }
 
   // Deduct stock and record sales
-  for (const packItem of pack.items) {
-    const eq = equipmentList.find((e) => e.id === packItem.equipmentId)!;
-    const selectedVariant = options.variantSelections?.[packItem.equipmentId] || {};
-    const targetSizeStr = selectedVariant.size || packItem.size;
-    const targetColorStr = selectedVariant.color || packItem.color;
+  for (const { packItem, eq, sizeIdx, colorIdx, requiredQty } of resolvedPackTargets) {
+    const targetSize = eq.sizes[sizeIdx];
+    const targetColor = targetSize.colors[colorIdx];
 
-    let targetSize = eq.sizes?.find((s) => {
-      if (!targetSizeStr) return true;
-      return (s.size || '').toLowerCase() === targetSizeStr.toLowerCase();
-    });
-    if (!targetSize && eq.sizes?.length) targetSize = eq.sizes[0];
-
-    let targetColor = targetSize?.colors?.find((c) => {
-      if (!targetColorStr) return true;
-      return (c.color || '').toLowerCase() === targetColorStr.toLowerCase();
-    });
-    if (!targetColor && targetSize?.colors?.length) targetColor = targetSize.colors[0];
-
-    const requiredQty = Number(packItem.quantity) || 1;
-    if (targetColor) {
-      targetColor.quantity -= requiredQty;
-    }
+    targetColor.quantity -= requiredQty;
     eq.stock = getEquipmentTotalStock(eq);
     eq.updatedAt = now;
 

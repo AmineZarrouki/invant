@@ -13,27 +13,33 @@ import {
   Sparkles,
   ExternalLink,
 } from 'lucide-react';
-import { Equipment, Sale } from '@/types/inventory';
+import { Equipment, Sale, MonthlyIncomeRecord } from '@/types/inventory';
 import { CurrencyCode, CURRENCY_CONFIG } from '@/lib/currency';
 
 interface SettingsViewProps {
   equipment: Equipment[];
   sales: Sale[];
+  monthlyIncomes?: MonthlyIncomeRecord[];
   currency: CurrencyCode;
   setCurrency: (c: CurrencyCode) => void;
   onResetDatabase: () => Promise<void>;
-  onImportDatabase: (data: { equipment: Equipment[]; sales: Sale[] }) => Promise<void>;
+  onImportDatabase: (data: {
+    equipment: Equipment[];
+    sales: Sale[];
+    monthlyIncomes?: MonthlyIncomeRecord[];
+  }) => Promise<void>;
 }
 
 export default function SettingsView({
   equipment,
   sales,
+  monthlyIncomes = [],
   currency,
   setCurrency,
   onResetDatabase,
   onImportDatabase,
 }: SettingsViewProps) {
-  const [activeJsonTab, setActiveJsonTab] = useState<'inventory' | 'sales'>('inventory');
+  const [activeJsonTab, setActiveJsonTab] = useState<'inventory' | 'sales' | 'monthly_incomes'>('inventory');
   const [resetting, setResetting] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [storageStatus, setStorageStatus] = useState<{ provider: string; isCloud: boolean } | null>(null);
@@ -52,10 +58,11 @@ export default function SettingsView({
   const handleDownloadBackup = () => {
     try {
       const payload = {
-        version: '1.0',
+        version: '1.1',
         exportedAt: new Date().toISOString(),
         equipment,
         sales,
+        monthlyIncomes,
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -314,13 +321,25 @@ export default function SettingsView({
               >
                 Ventes ({sales.length})
               </button>
+              <button
+                onClick={() => setActiveJsonTab('monthly_incomes')}
+                className={`px-3 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
+                  activeJsonTab === 'monthly_incomes' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Revenus Mensuels ({monthlyIncomes.length})
+              </button>
             </div>
           </div>
 
           <div className="bg-slate-900 rounded-xl p-4 border border-slate-800 max-h-80 overflow-y-auto text-xs font-mono text-slate-200">
             <pre>
               {JSON.stringify(
-                activeJsonTab === 'inventory' ? equipment.slice(0, 10) : sales.slice(0, 10),
+                activeJsonTab === 'inventory'
+                  ? equipment.slice(0, 10)
+                  : activeJsonTab === 'sales'
+                  ? sales.slice(0, 10)
+                  : monthlyIncomes.slice(0, 12),
                 null,
                 2
               )}

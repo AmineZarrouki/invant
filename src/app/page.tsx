@@ -16,7 +16,19 @@ import PackModal from '@/components/PackModal';
 import PackSaleModal from '@/components/PackSaleModal';
 import CartDrawer from '@/components/CartDrawer';
 import Toast, { ToastMessage } from '@/components/Toast';
-import { Equipment, Sale, InventoryStats, DeletionLog, EquipmentPack, CartItem } from '@/types/inventory';
+import {
+  Equipment,
+  Sale,
+  InventoryStats,
+  DeletionLog,
+  EquipmentPack,
+  CartItem,
+  MonthlyIncomeRecord,
+  buildMonthlyIncomeRecords,
+  resolveEquipmentVariantIndices,
+  getFirstInStockVariant,
+  normalizeSizeKey,
+} from '@/types/inventory';
 import { CurrencyCode, formatCurrency } from '@/lib/currency';
 
 const CACHE_KEYS = {
@@ -25,6 +37,7 @@ const CACHE_KEYS = {
   DELETIONS: 'kickboxing_deletions_cache',
   PACKS: 'kickboxing_packs_cache',
   CART: 'kickboxing_cart_cache',
+  MONTHLY_INCOMES: 'kickboxing_monthly_incomes_cache',
 };
 
 function saveLocalCache<T>(key: string, data: T): void {
@@ -59,6 +72,7 @@ export default function Home() {
   const [sales, setSales] = useState<Sale[]>([]);
   const [deletions, setDeletions] = useState<DeletionLog[]>([]);
   const [packs, setPacks] = useState<EquipmentPack[]>([]);
+  const [monthlyIncomes, setMonthlyIncomes] = useState<MonthlyIncomeRecord[]>([]);
   const [stats, setStats] = useState<InventoryStats | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -135,12 +149,9 @@ export default function Home() {
         if (!liveEquip) return cItem;
 
         let liveMaxStock = liveEquip.stock ?? 0;
-        if (cItem.size || cItem.color) {
-          const sz = liveEquip.sizes?.find((s) => s.size === (cItem.size || 'Unique'));
-          if (sz) {
-            const clr = sz.colors.find((c) => c.color === (cItem.color || 'Standard'));
-            if (clr) liveMaxStock = clr.quantity;
-          }
+        const resolved = resolveEquipmentVariantIndices(liveEquip, cItem.size, cItem.color);
+        if (resolved) {
+          liveMaxStock = Number(liveEquip.sizes[resolved.sizeIdx]?.colors[resolved.colorIdx]?.quantity) || 0;
         }
 
         const validQuantity = Math.max(1, Math.min(cItem.quantity, liveMaxStock > 0 ? liveMaxStock : 1));
@@ -246,6 +257,7 @@ export default function Home() {
     const cachedDel = loadLocalCache<DeletionLog[]>(CACHE_KEYS.DELETIONS);
     const cachedPacks = loadLocalCache<EquipmentPack[]>(CACHE_KEYS.PACKS);
     const cachedCart = loadLocalCache<CartItem[]>(CACHE_KEYS.CART);
+    const cachedMonthly = loadLocalCache<MonthlyIncomeRecord[]>(CACHE_KEYS.MONTHLY_INCOMES);
     const hasLocalEdits = typeof window !== 'undefined' && localStorage.getItem('kickboxing_has_user_edits') === 'true';
 
     if (cachedInv && cachedInv.length > 0) {
@@ -255,6 +267,7 @@ export default function Home() {
     if (cachedDel) setDeletions(cachedDel);
     if (cachedPacks) setPacks(cachedPacks);
     if (cachedCart && Array.isArray(cachedCart)) setCart(cachedCart);
+    if (cachedMonthly && Array.isArray(cachedMonthly)) setMonthlyIncomes(cachedMonthly);
 
     try {
       const invRes = await fetch('/api/inventory');
@@ -279,7 +292,11 @@ export default function Home() {
             fetch('/api/backup', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ equipment: cachedInv, sales: cachedSales || [] }),
+              body: JSON.stringify({
+                equipment: cachedInv,
+                sales: cachedSales || [],
+                monthlyIncomes: cachedMonthly || undefined,
+              }),
             }).catch(() => {});
           } else {
             setEquipment(invData.equipment);
@@ -288,7 +305,7 @@ export default function Home() {
           }
         }
 
-        // Optimized single-flight: sync sales, deletions and packs from same payload
+        // Optimized single-flight: sync sales, deletions, packs and monthlyIncomes from same payload
         if (Array.isArray(invData.sales)) {
           setSales(invData.sales);
           saveLocalCache(CACHE_KEYS.SALES, invData.sales);
@@ -300,6 +317,14 @@ export default function Home() {
         if (Array.isArray(invData.packs)) {
           setPacks(invData.packs);
           saveLocalCache(CACHE_KEYS.PACKS, invData.packs);
+        }
+        if (Array.isArray(invData.monthlyIncomes)) {
+          const mergedMonthly =
+            !isCloudActive && hasLocalEdits && cachedMonthly && cachedMonthly.length > 0
+              ? buildMonthlyIncomeRecords(invData.sales || cachedSales || [], cachedMonthly)
+              : invData.monthlyIncomes;
+          setMonthlyIncomes(mergedMonthly);
+          saveLocalCache(CACHE_KEYS.MONTHLY_INCOMES, mergedMonthly);
         }
       }
     } catch (err) {
@@ -315,6 +340,49 @@ export default function Home() {
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  // Automatically keep local monthlyIncomes cache synchronized whenever sales change
+  useEffect(() => {
+    if (loading) return;
+    setMonthlyIncomes((prev) => {
+      const synced = buildMonthlyIncomeRecords(sales, prev);
+      saveLocalCache(CACHE_KEYS.MONTHLY_INCOMES, synced);
+      return JSON.stringify(prev) === JSON.stringify(synced) ? prev : synced;
+    });
+  }, [sales, loading]);
+
+  const handleSaveMonthlyAdjustment = useCallback(
+    async (payload: {
+      monthKey: string;
+      manualIncome: number;
+      extraCharges: number;
+      notes?: string;
+    }) => {
+      try {
+        const res = await fetch('/api/monthly-income', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error);
+
+        if (Array.isArray(data.monthlyIncomes)) {
+          setMonthlyIncomes(data.monthlyIncomes);
+          saveLocalCache(CACHE_KEYS.MONTHLY_INCOMES, data.monthlyIncomes);
+        }
+        if (data.stats) {
+          setStats(data.stats);
+        }
+        markUserEdits();
+        addToast('success', `📊 Bilan du mois (${payload.monthKey}) enregistré avec succès`);
+      } catch (err: any) {
+        addToast('error', err.message || 'Erreur lors de la sauvegarde du bilan mensuel');
+        throw err;
+      }
+    },
+    [addToast]
+  );
 
   // Load / Save preferred currency
   useEffect(() => {
@@ -542,10 +610,13 @@ export default function Home() {
       setEquipment(data.equipment);
       setSales(data.sales);
       setDeletions(data.deletions || []);
+      const nextMonthly = Array.isArray(data.monthlyIncomes) ? data.monthlyIncomes : [];
+      setMonthlyIncomes(nextMonthly);
       setStats(data.stats);
       saveLocalCache(CACHE_KEYS.INVENTORY, data.equipment);
       saveLocalCache(CACHE_KEYS.SALES, data.sales);
       saveLocalCache(CACHE_KEYS.DELETIONS, data.deletions || []);
+      saveLocalCache(CACHE_KEYS.MONTHLY_INCOMES, nextMonthly);
       addToast('success', 'Base de données réinitialisée au stock officiel kickboxing !');
     } catch (err: any) {
       addToast('error', err.message || 'Erreur de réinitialisation');
@@ -553,7 +624,11 @@ export default function Home() {
     }
   };
 
-  const handleImportDatabase = async (importedData: { equipment: Equipment[]; sales: Sale[] }) => {
+  const handleImportDatabase = async (importedData: {
+    equipment: Equipment[];
+    sales: Sale[];
+    monthlyIncomes?: MonthlyIncomeRecord[];
+  }) => {
     try {
       const res = await fetch('/api/backup', {
         method: 'POST',
@@ -565,6 +640,10 @@ export default function Home() {
 
       setEquipment(data.equipment);
       setSales(data.sales);
+      if (Array.isArray(data.monthlyIncomes)) {
+        setMonthlyIncomes(data.monthlyIncomes);
+        saveLocalCache(CACHE_KEYS.MONTHLY_INCOMES, data.monthlyIncomes);
+      }
       setStats(data.stats);
       saveLocalCache(CACHE_KEYS.INVENTORY, data.equipment);
       saveLocalCache(CACHE_KEYS.SALES, data.sales);
@@ -703,7 +782,7 @@ export default function Home() {
           ? item.stock
           : 999;
 
-      const lineId = `${item.id}-${size || 'unique'}-${color || 'standard'}`;
+      const lineId = `${item.id}::${normalizeSizeKey(size)}::${(color ?? '').trim().toLowerCase()}`;
 
       setCart((prev) => {
         const existing = prev.find((c) => c.cartLineId === lineId);
@@ -757,11 +836,13 @@ export default function Home() {
         let current = [...prev];
 
         for (const item of itemsToAdd) {
-          const sizes = item.sizes || [];
-          const firstSize = sizes[0]?.size;
-          const firstColor = sizes[0]?.colors?.[0]?.color;
-          const maxStock = sizes[0]?.colors?.[0]?.quantity || item.stock || 1;
-          const lineId = `${item.id}-${firstSize || 'unique'}-${firstColor || 'standard'}`;
+          const firstAvail = getFirstInStockVariant(item);
+          if (firstAvail.quantity <= 0) continue;
+
+          const firstSize = firstAvail.size;
+          const firstColor = firstAvail.color;
+          const maxStock = firstAvail.quantity;
+          const lineId = `${item.id}::${normalizeSizeKey(firstSize)}::${(firstColor ?? '').trim().toLowerCase()}`;
 
           const existingIndex = current.findIndex((c) => c.cartLineId === lineId);
           if (existingIndex !== -1) {
@@ -930,6 +1011,9 @@ export default function Home() {
             {activeTab === 'dashboard' && (
               <DashboardView
                 stats={stats}
+                sales={sales}
+                monthlyIncomes={monthlyIncomes}
+                onSaveMonthlyAdjustment={handleSaveMonthlyAdjustment}
                 currency={currency}
                 onQuickRestock={(id, amt) => handleAdjustStock(id, amt)}
                 onNavigateToInventory={() => setActiveTab('inventory')}
@@ -1006,6 +1090,8 @@ export default function Home() {
               <SalesHistoryView
                 sales={sales}
                 deletions={deletions}
+                monthlyIncomes={monthlyIncomes}
+                onSaveMonthlyAdjustment={handleSaveMonthlyAdjustment}
                 currency={currency}
                 onRefundSale={handleRefundSale}
                 onRestoreDeletedItem={handleRestoreDeletedItem}
@@ -1018,6 +1104,7 @@ export default function Home() {
               <SettingsView
                 equipment={equipment}
                 sales={sales}
+                monthlyIncomes={monthlyIncomes}
                 currency={currency}
                 setCurrency={handleSetCurrency}
                 onResetDatabase={handleResetDatabase}

@@ -1,5 +1,13 @@
 import { NextResponse } from 'next/server';
-import { updateEquipment, deleteEquipment, getEquipment, getSales, getDeletions, computeInventoryStats } from '@/lib/db';
+import {
+  updateEquipment,
+  deleteEquipment,
+  getEquipment,
+  getSales,
+  getDeletions,
+  getMonthlyIncomes,
+  computeInventoryStats,
+} from '@/lib/db';
 
 export async function PUT(
   request: Request,
@@ -15,7 +23,8 @@ export async function PUT(
     }
 
     const [equipment, sales, deletions] = await Promise.all([getEquipment(), getSales(), getDeletions()]);
-    const stats = computeInventoryStats(equipment, sales, deletions);
+    const monthlyIncomes = await getMonthlyIncomes(sales);
+    const stats = computeInventoryStats(equipment, sales, deletions, monthlyIncomes);
 
     return NextResponse.json({ success: true, item: updated, stats });
   } catch (error) {
@@ -44,7 +53,8 @@ export async function DELETE(
     }
 
     const [equipment, sales, deletions] = await Promise.all([getEquipment(), getSales(), getDeletions()]);
-    const stats = computeInventoryStats(equipment, sales, deletions);
+    const monthlyIncomes = await getMonthlyIncomes(sales);
+    const stats = computeInventoryStats(equipment, sales, deletions, monthlyIncomes);
 
     return NextResponse.json({ success: true, deletedLog: result.deletedLog, stats });
   } catch (error) {

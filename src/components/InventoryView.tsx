@@ -29,7 +29,13 @@ import {
   ShoppingCart,
   ArrowRight,
 } from 'lucide-react';
-import { Equipment, EquipmentPack, CartItem, getPackAvailableStock } from '@/types/inventory';
+import {
+  Equipment,
+  EquipmentPack,
+  CartItem,
+  getPackAvailableStock,
+  getFirstInStockVariant,
+} from '@/types/inventory';
 import { formatCurrency, CurrencyCode, CURRENCY_CONFIG } from '@/lib/currency';
 import { CATEGORY_CONFIG, getStockStatus, getColorSwatch } from '@/lib/categoryColors';
 
@@ -284,33 +290,39 @@ export default function InventoryView({
       }
     }
 
-    // Otherwise open the quick variant & price picker modal
-    const firstColor = sizes[0]?.colors?.[0]?.color || '';
+    // Otherwise open the quick variant & price picker modal preselected to the first in-stock variant
+    const firstAvail = getFirstInStockVariant(item);
     setCartPickingState({
       item,
-      sizeIdx: 0,
-      color: firstColor,
+      sizeIdx: firstAvail.sizeIdx,
+      color: firstAvail.color,
       quantity: 1,
       customPrice: item.sellingPrice || 0,
     });
   };
+
+  const selectedCartVariantStock = useMemo(() => {
+    if (!cartPickingState) return 0;
+    const sz = cartPickingState.item.sizes?.[cartPickingState.sizeIdx];
+    const cl = sz?.colors.find((c) => c.color === cartPickingState.color);
+    return Number(cl?.quantity) || 0;
+  }, [cartPickingState]);
 
   const confirmCartPicking = () => {
     if (!cartPickingState || !onAddToCart) return;
     const { item, sizeIdx, color, quantity, customPrice } = cartPickingState;
     const sizeVariant = item.sizes?.[sizeIdx];
     const colorEntry = sizeVariant?.colors.find((c) => c.color === color);
-    const stock = colorEntry?.quantity || 0;
+    const stock = Number(colorEntry?.quantity) || 0;
+    if (stock <= 0) return;
 
-    if (stock > 0) {
-      onAddToCart(item, {
-        size: sizeVariant?.size,
-        color,
-        quantity: Math.min(quantity, stock),
-        unitPrice: customPrice,
-        maxStock: stock,
-      });
-    }
+    onAddToCart(item, {
+      size: sizeVariant?.size,
+      color,
+      quantity: Math.max(1, Math.min(quantity, stock)),
+      unitPrice: customPrice,
+      maxStock: stock,
+    });
     setCartPickingState(null);
   };
 
@@ -766,7 +778,7 @@ export default function InventoryView({
                                         className="w-2.5 h-2.5 rounded-full border border-slate-300 shrink-0"
                                         style={{ background: getColorSwatch(c.color) }}
                                       />
-                                      <span>{c.color}</span>
+                                      <span>{c.color || 'Sans couleur'}</span>
                                       <strong className="text-slate-900 font-bold">({c.quantity})</strong>
                                     </span>
                                   ))}
@@ -926,7 +938,7 @@ export default function InventoryView({
                                           className="w-2 h-2 rounded-full border border-slate-300"
                                           style={{ background: getColorSwatch(c.color) }}
                                         />
-                                        <span>{c.color}</span>
+                                        <span>{c.color || 'Sans couleur'}</span>
                                         <strong className="text-slate-900 ml-0.5">({c.quantity})</strong>
                                       </span>
                                     ))}
@@ -1403,11 +1415,14 @@ export default function InventoryView({
                           key={idx}
                           type="button"
                           onClick={() => {
-                            const newFirstColor = sz.colors[0]?.color || '';
+                            const inStockCol = sz.colors.find((c) => (Number(c.quantity) || 0) > 0);
+                            const chosenCol = (inStockCol || sz.colors[0]);
+                            const nextMax = Number(chosenCol?.quantity) || 1;
                             setCartPickingState({
                               ...cartPickingState,
                               sizeIdx: idx,
-                              color: newFirstColor,
+                              color: chosenCol?.color ?? '',
+                              quantity: Math.max(1, Math.min(cartPickingState.quantity, nextMax)),
                             });
                           }}
                           className={`px-3 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
@@ -1442,6 +1457,10 @@ export default function InventoryView({
                           setCartPickingState({
                             ...cartPickingState,
                             color: c.color,
+                            quantity: Math.max(
+                              1,
+                              Math.min(cartPickingState.quantity, Math.max(1, Number(c.quantity) || 1))
+                            ),
                           })
                         }
                         className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all border cursor-pointer ${
@@ -1454,7 +1473,7 @@ export default function InventoryView({
                           className="w-2.5 h-2.5 rounded-full border border-slate-300 shrink-0"
                           style={{ background: getColorSwatch(c.color) }}
                         />
-                        <span>{c.color}</span>
+                        <span>{c.color || 'Sans couleur'}</span>
                         <span className="px-1.5 py-0.2 rounded bg-slate-200 text-xs font-bold text-slate-800">
                           {c.quantity} dispo
                         </span>
@@ -1485,21 +1504,35 @@ export default function InventoryView({
                     <input
                       type="number"
                       min="1"
+                      max={Math.max(1, selectedCartVariantStock)}
                       value={cartPickingState.quantity}
                       onChange={(e) => {
                         const val = parseInt(e.target.value) || 1;
-                        setCartPickingState((prev) => (prev ? { ...prev, quantity: Math.max(1, val) } : null));
+                        setCartPickingState((prev) =>
+                          prev
+                            ? {
+                                ...prev,
+                                quantity: Math.max(1, Math.min(Math.max(1, selectedCartVariantStock), val)),
+                              }
+                            : null
+                        );
                       }}
                       className="w-16 text-center font-black text-slate-900 bg-slate-50 border-2 border-slate-200 rounded-xl py-2 text-base"
                     />
                     <button
                       type="button"
+                      disabled={cartPickingState.quantity >= selectedCartVariantStock}
                       onClick={() =>
                         setCartPickingState((prev) =>
-                          prev ? { ...prev, quantity: prev.quantity + 1 } : null
+                          prev
+                            ? {
+                                ...prev,
+                                quantity: Math.min(Math.max(1, selectedCartVariantStock), prev.quantity + 1),
+                              }
+                            : null
                         )
                       }
-                      className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-sm flex items-center justify-center cursor-pointer transition-colors"
+                      className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-sm flex items-center justify-center cursor-pointer transition-colors disabled:opacity-40"
                     >
                       +
                     </button>
@@ -1546,12 +1579,15 @@ export default function InventoryView({
               </button>
               <button
                 type="button"
+                disabled={selectedCartVariantStock <= 0}
                 onClick={confirmCartPicking}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black shadow-md shadow-emerald-600/20 transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black shadow-md shadow-emerald-600/20 transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <ShoppingCart className="w-4 h-4" />
                 <span>
-                  Ajouter au Panier ({formatCurrency(cartPickingState.quantity * cartPickingState.customPrice, currency)})
+                  {selectedCartVariantStock <= 0
+                    ? 'Rupture sur cette variante'
+                    : `Ajouter au Panier (${formatCurrency(cartPickingState.quantity * cartPickingState.customPrice, currency)})`}
                 </span>
               </button>
             </div>
@@ -1597,6 +1633,8 @@ export default function InventoryView({
               </button>
             </div>
 
+            {/* Modal Body: Properly padded & scrollable */}
+            <div className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
             {/* Quantity stepper with quick shortcuts */}
             <div>
               <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-2">
@@ -1729,7 +1767,7 @@ export default function InventoryView({
                         className="w-2.5 h-2.5 rounded-full border border-slate-300 shrink-0"
                         style={{ background: getColorSwatch(c.color) }}
                       />
-                      <span>{c.color}</span>
+                      <span>{c.color || 'Sans couleur'}</span>
                       <span className="px-1.5 py-0.2 rounded bg-slate-200 text-xs font-bold text-slate-800">
                         {c.quantity} pcs actuelles
                       </span>
@@ -1737,6 +1775,7 @@ export default function InventoryView({
                   );
                 })}
               </div>
+            </div>
             </div>
 
             <div className="p-4 sm:p-5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2 shrink-0">

@@ -223,7 +223,7 @@ export const EQUIPMENT_PRESETS: EquipmentPreset[] = [
     brand: 'Full Contact',
     description: 'Vendu par : ensemble de 2 pièces',
     hasSizes: true,
-    sizes: [{ size: 'À renseigner', colors: [{ color: 'Noir / rouge', quantity: 0 }] }],
+    sizes: [{ size: 'À renseigner', colors: [{ color: 'Noir / Rouge', quantity: 0 }] }],
   },
   {
     id: 'preset-pantalon-kickboxing',
@@ -247,8 +247,8 @@ export const EQUIPMENT_PRESETS: EquipmentPreset[] = [
       {
         size: 'À renseigner',
         colors: [
-          { color: 'Rouge / blanc', quantity: 0 },
-          { color: 'Bleu / blanc', quantity: 0 },
+          { color: 'Rouge / Blanc', quantity: 0 },
+          { color: 'Bleu / Blanc', quantity: 0 },
         ],
       },
     ],
@@ -261,7 +261,7 @@ export const EQUIPMENT_PRESETS: EquipmentPreset[] = [
     brand: '',
     description: '',
     hasSizes: true,
-    sizes: [{ size: 'À renseigner', colors: [{ color: 'Noir / blanc / gris', quantity: 0 }] }],
+    sizes: [{ size: 'À renseigner', colors: [{ color: 'Noir / Blanc / Gris', quantity: 0 }] }],
   },
   {
     id: 'preset-ensemble-ufc',
@@ -271,7 +271,7 @@ export const EQUIPMENT_PRESETS: EquipmentPreset[] = [
     brand: '',
     description: 'Vendu par : ensemble de 2 pièces',
     hasSizes: true,
-    sizes: [{ size: 'À renseigner', colors: [{ color: 'Noir / rouge', quantity: 0 }] }],
+    sizes: [{ size: 'À renseigner', colors: [{ color: 'Noir / Rouge', quantity: 0 }] }],
   },
   {
     id: 'preset-casque-integral',
@@ -346,11 +346,17 @@ export default function EquipmentModal({
     return `${catLabel} ${brandStr} ${modelStr}`.replace(/\s+/g, ' ').trim();
   };
 
-  const isColorInPresets = (cName: string) => {
-    if (!cName) return true;
-    return STANDARD_COLORS.some(
-      (p) => p.value.toLowerCase() === (cName || '').trim().toLowerCase()
+  // Normalize color name against STANDARD_COLORS so <select value={color}> always matches exact casing
+  const resolveColorOption = (cName: string): { color: string; isCustom: boolean } => {
+    const trimmed = (cName || '').trim();
+    if (!trimmed) return { color: '', isCustom: false };
+    const matched = STANDARD_COLORS.find(
+      (p) => p.value.toLowerCase() === trimmed.toLowerCase()
     );
+    if (matched) {
+      return { color: matched.value, isCustom: false };
+    }
+    return { color: trimmed, isCustom: true };
   };
 
   // Quick-fill with one of the 8 predefined templates
@@ -372,12 +378,15 @@ export default function EquipmentModal({
         preset.sizes.map((sz, sIdx) => ({
           id: `sz-preset-${sIdx}-${Date.now()}`,
           size: sz.size || '',
-          colors: sz.colors.map((c, cIdx) => ({
-            id: `c-preset-${sIdx}-${cIdx}-${Date.now()}`,
-            color: c.color || '',
-            isCustom: !isColorInPresets(c.color || ''),
-            quantity: c.quantity || 0,
-          })),
+          colors: sz.colors.map((c, cIdx) => {
+            const resolved = resolveColorOption(c.color || '');
+            return {
+              id: `c-preset-${sIdx}-${cIdx}-${Date.now()}`,
+              color: resolved.color,
+              isCustom: resolved.isCustom,
+              quantity: c.quantity || 0,
+            };
+          }),
         }))
       );
     } else {
@@ -396,7 +405,7 @@ export default function EquipmentModal({
       setName(initialData.name);
       setBrand(initialData.brand || '');
       setModel(initialData.model || '');
-      setMinStockAlert(initialData.minStockAlert || 3);
+      setMinStockAlert(initialData.minStockAlert ?? 3);
       setCostPrice(initialData.costPrice || 0);
       setSellingPrice(initialData.sellingPrice || 0);
       setBarcode(initialData.barcode || '');
@@ -404,31 +413,37 @@ export default function EquipmentModal({
       setIsNameManuallyEdited(true);
 
       if (initialData.sizes && initialData.sizes.length > 0) {
-        const hasExplicitSize = initialData.sizes.some(
-          (sz) => sz.size && sz.size.trim() !== '' && sz.size !== 'Unique'
-        );
-        setHasSizes(hasExplicitSize);
+        const isSingleSizeless =
+          initialData.sizes.length === 1 &&
+          (!initialData.sizes[0].size || initialData.sizes[0].size.trim() === '');
+        setHasSizes(!isSingleSizeless);
 
-        if (hasExplicitSize) {
+        if (!isSingleSizeless) {
           setSizesState(
             initialData.sizes.map((sz) => ({
               id: `sz-${Math.random().toString(36).substring(2, 7)}`,
-              size: sz.size || '',
-              colors: (sz.colors || []).map((c) => ({
-                id: `c-${Math.random().toString(36).substring(2, 7)}`,
-                color: c.color || '',
-                isCustom: !isColorInPresets(c.color || ''),
-                quantity: Number(c.quantity) || 0,
-              })),
+              size: sz.size || 'Unique',
+              colors: (sz.colors || []).map((c) => {
+                const resolved = resolveColorOption(c.color || '');
+                return {
+                  id: `c-${Math.random().toString(36).substring(2, 7)}`,
+                  color: resolved.color,
+                  isCustom: resolved.isCustom,
+                  quantity: Number(c.quantity) || 0,
+                };
+              }),
             }))
           );
         } else {
-          const allColors = (initialData.sizes[0]?.colors || []).map((c) => ({
-            id: `c-${Math.random().toString(36).substring(2, 7)}`,
-            color: c.color || '',
-            isCustom: !isColorInPresets(c.color || ''),
-            quantity: Number(c.quantity) || 0,
-          }));
+          const allColors = (initialData.sizes[0]?.colors || []).map((c) => {
+            const resolved = resolveColorOption(c.color || '');
+            return {
+              id: `c-${Math.random().toString(36).substring(2, 7)}`,
+              color: resolved.color,
+              isCustom: resolved.isCustom,
+              quantity: Number(c.quantity) || 0,
+            };
+          });
           setDirectColorsState(
             allColors.length > 0
               ? allColors
@@ -767,25 +782,64 @@ export default function EquipmentModal({
     let finalSizes: SizeVariant[] = [];
 
     if (hasSizes) {
-      finalSizes = sizesState
+      const APPAREL_SIZE_ORDER: Record<string, number> = {
+        xxs: 1,
+        xs: 2,
+        s: 3,
+        m: 4,
+        l: 5,
+        xl: 6,
+        xxl: 7,
+        '2xl': 7,
+        xxxl: 8,
+        '3xl': 8,
+        enfant: 10,
+        'enfant (junior)': 10,
+        junior: 11,
+        adulte: 12,
+        'adulte (senior)': 12,
+        senior: 13,
+        unique: 20,
+      };
+
+      const indexedSizes = sizesState
         .filter((sz) => sz.colors && sz.colors.length > 0)
-        .map((sz) => ({
-          size: sz.size.trim() || 'Unique',
-          colors: sz.colors
-            .filter((c) => c.color !== undefined)
-            .map((c) => ({
-              color: c.color.trim(),
-              quantity: Math.max(0, Number(c.quantity) || 0),
-            })),
+        .map((sz, origIdx) => ({
+          origIdx,
+          variant: {
+            size: sz.size.trim() || 'Unique',
+            colors: sz.colors
+              .filter((c) => c.color !== undefined)
+              .map((c) => ({
+                color: c.color.trim(),
+                quantity: Math.max(0, Number(c.quantity) || 0),
+              })),
+          } as SizeVariant,
         }));
 
-      // Sort naturally so sizes (e.g. 4 oz, 6 oz, 8 oz, ..., 22 oz) appear in clean ascending order
-      finalSizes.sort((a, b) => {
-        const numA = parseInt(a.size || '') || 0;
-        const numB = parseInt(b.size || '') || 0;
-        if (numA && numB) return numA - numB;
-        return (a.size || '').localeCompare(b.size || '');
+      indexedSizes.sort((a, b) => {
+        const strA = (a.variant.size || '').trim().toLowerCase();
+        const strB = (b.variant.size || '').trim().toLowerCase();
+
+        const numMatchA = strA.match(/^(\d+(?:[.,]\d+)?)/);
+        const numMatchB = strB.match(/^(\d+(?:[.,]\d+)?)/);
+        if (numMatchA && numMatchB) {
+          const numA = parseFloat(numMatchA[1].replace(',', '.'));
+          const numB = parseFloat(numMatchB[1].replace(',', '.'));
+          if (numA !== numB) return numA - numB;
+        }
+
+        const rankA = APPAREL_SIZE_ORDER[strA];
+        const rankB = APPAREL_SIZE_ORDER[strB];
+        if (rankA !== undefined && rankB !== undefined) {
+          return rankA - rankB;
+        }
+
+        // Preserve user-entered order for custom size names
+        return a.origIdx - b.origIdx;
       });
+
+      finalSizes = indexedSizes.map((entry) => entry.variant);
     } else {
       finalSizes = [
         {

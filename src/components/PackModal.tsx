@@ -17,7 +17,7 @@ import {
   ArrowRight,
   Info,
 } from 'lucide-react';
-import { Equipment, EquipmentPack, PackItem, SizeVariant } from '@/types/inventory';
+import { Equipment, EquipmentPack, PackItem, getFirstInStockVariant } from '@/types/inventory';
 import { CurrencyCode, formatCurrency, CURRENCY_CONFIG } from '@/lib/currency';
 import { CATEGORY_CONFIG, getColorSwatch } from '@/lib/categoryColors';
 
@@ -72,16 +72,15 @@ export default function PackModal({
       setBarcode('');
       setItems(
         preSelectedEquipment.map((eq) => {
-          const firstSize = eq.sizes?.[0]?.size;
-          const firstColor = eq.sizes?.[0]?.colors?.[0]?.color;
+          const firstAvail = getFirstInStockVariant(eq);
           return {
             equipmentId: eq.id,
             equipmentName: eq.name,
             category: eq.category,
             brand: eq.brand || '',
             model: eq.model || '',
-            size: firstSize && firstSize !== 'Unique' ? firstSize : undefined,
-            color: firstColor,
+            size: firstAvail.size,
+            color: firstAvail.color || undefined,
             quantity: 1,
             originalPrice: Number(eq.sellingPrice) || 0,
             packPrice: Number(eq.sellingPrice) || 0,
@@ -115,10 +114,9 @@ export default function PackModal({
       .slice(0, 8);
   }, [allEquipment, searchTerm]);
 
-  // Add an item to pack
+  // Add an item to pack (default to first in-stock variant)
   const handleAddItem = (eq: Equipment) => {
-    const firstSize = eq.sizes?.[0]?.size;
-    const firstColor = eq.sizes?.[0]?.colors?.[0]?.color;
+    const firstAvail = getFirstInStockVariant(eq);
 
     const newItem: PackItem = {
       equipmentId: eq.id,
@@ -126,8 +124,8 @@ export default function PackModal({
       category: eq.category,
       brand: eq.brand || '',
       model: eq.model || '',
-      size: firstSize && firstSize !== 'Unique' ? firstSize : undefined,
-      color: firstColor,
+      size: firstAvail.size,
+      color: firstAvail.color || undefined,
       quantity: 1,
       originalPrice: Number(eq.sellingPrice) || 0,
       packPrice: Number(eq.sellingPrice) || 0, // Defaults to original price
@@ -407,8 +405,13 @@ export default function PackModal({
               <div className="space-y-2.5">
                 {items.map((it, idx) => {
                   const eq = allEquipment.find((e) => e.id === it.equipmentId);
-                  const sizesList = eq?.sizes?.map((s) => s.size).filter(Boolean) || [];
-                  const colorsList = eq?.sizes?.flatMap((s) => s.colors.map((c) => c.color)) || [];
+                  const sizesList = (eq?.sizes?.map((s) => s.size).filter(Boolean) as string[]) || [];
+                  const matchedSizeObj = it.size
+                    ? eq?.sizes?.find((s) => (s.size || '').toLowerCase() === it.size?.toLowerCase())
+                    : undefined;
+                  const colorsList = matchedSizeObj
+                    ? matchedSizeObj.colors.map((c) => c.color)
+                    : eq?.sizes?.flatMap((s) => s.colors.map((c) => c.color)) || [];
                   const uniqueColors = Array.from(new Set(colorsList.filter(Boolean)));
 
                   const itemDiff = it.packPrice - it.originalPrice;
@@ -439,7 +442,17 @@ export default function PackModal({
                           {sizesList.length > 0 ? (
                             <select
                               value={it.size || ''}
-                              onChange={(e) => handleUpdateItem(idx, { size: e.target.value || undefined })}
+                              onChange={(e) => {
+                                const nextSize = e.target.value || undefined;
+                                const nextSzObj = nextSize
+                                  ? eq?.sizes?.find((s) => (s.size || '').toLowerCase() === nextSize.toLowerCase())
+                                  : undefined;
+                                const validColor =
+                                  nextSzObj && it.color && !nextSzObj.colors.some((c) => c.color === it.color)
+                                    ? nextSzObj.colors[0]?.color || undefined
+                                    : it.color;
+                                handleUpdateItem(idx, { size: nextSize, color: validColor });
+                              }}
                               className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-700 cursor-pointer focus:outline-none focus:border-blue-500"
                             >
                               <option value="">Taille : au choix / libre</option>

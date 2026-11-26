@@ -1,5 +1,12 @@
 import { NextResponse } from 'next/server';
-import { adjustEquipmentStock, getEquipment, getSales, computeInventoryStats } from '@/lib/db';
+import {
+  adjustEquipmentStock,
+  getEquipment,
+  getSales,
+  getDeletions,
+  getMonthlyIncomes,
+  computeInventoryStats,
+} from '@/lib/db';
 
 export async function POST(
   request: Request,
@@ -22,8 +29,13 @@ export async function POST(
       return NextResponse.json({ success: false, error: 'Équipement non trouvé' }, { status: 404 });
     }
 
-    const [equipment, sales] = await Promise.all([getEquipment(), getSales()]);
-    const stats = computeInventoryStats(equipment, sales);
+    const [equipment, sales, deletions] = await Promise.all([
+      getEquipment(),
+      getSales(),
+      getDeletions(),
+    ]);
+    const monthlyIncomes = await getMonthlyIncomes(sales);
+    const stats = computeInventoryStats(equipment, sales, deletions, monthlyIncomes);
 
     return NextResponse.json({ success: true, item: updated, stats });
   } catch (error) {

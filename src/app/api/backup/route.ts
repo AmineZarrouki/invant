@@ -1,14 +1,24 @@
 import { NextResponse } from 'next/server';
-import { getEquipment, getSales, saveEquipmentList, saveSalesList, computeInventoryStats } from '@/lib/db';
+import {
+  getEquipment,
+  getSales,
+  getMonthlyIncomes,
+  saveEquipmentList,
+  saveSalesList,
+  syncMonthlyIncomesWithSales,
+  computeInventoryStats,
+} from '@/lib/db';
 
 export async function GET() {
   try {
     const [equipment, sales] = await Promise.all([getEquipment(), getSales()]);
+    const monthlyIncomes = await getMonthlyIncomes(sales);
     const payload = {
-      version: '1.0',
+      version: '1.1',
       exportedAt: new Date().toISOString(),
       equipment,
       sales,
+      monthlyIncomes,
     };
     return new NextResponse(JSON.stringify(payload, null, 2), {
       headers: {
@@ -35,9 +45,12 @@ export async function POST(request: Request) {
     }
 
     const [equipment, sales] = await Promise.all([getEquipment(), getSales()]);
-    const stats = computeInventoryStats(equipment, sales);
+    const monthlyIncomes = Array.isArray(data.monthlyIncomes)
+      ? await syncMonthlyIncomesWithSales(sales, data.monthlyIncomes)
+      : await getMonthlyIncomes(sales);
+    const stats = computeInventoryStats(equipment, sales, [], monthlyIncomes);
 
-    return NextResponse.json({ success: true, equipment, sales, stats });
+    return NextResponse.json({ success: true, equipment, sales, monthlyIncomes, stats });
   } catch (error) {
     console.error('API Backup POST error:', error);
     return NextResponse.json({ success: false, error: 'Erreur lors de l’importation' }, { status: 500 });
