@@ -38,6 +38,13 @@ interface SalesHistoryViewProps {
   onChangeSubTab?: (tab: 'sales' | 'deletions') => void;
 }
 
+const PAYMENT_LABELS: Record<string, string> = {
+  cash: 'Espèces',
+  card: 'Carte',
+  transfer: 'Virement',
+  autre: 'Autre',
+};
+
 export default function SalesHistoryView({
   sales,
   deletions,
@@ -131,16 +138,16 @@ export default function SalesHistoryView({
       s.paymentMethod,
     ]);
 
-    const csvContent =
-      'data:text/csv;charset=utf-8,' +
-      [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const csvString = [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+    const blob = new Blob(['\uFEFF' + csvString], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `kickboxing-ventes-${new Date().toISOString().slice(0, 10)}.csv`);
+    link.href = url;
+    link.download = `kickboxing-ventes-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -283,6 +290,7 @@ export default function SalesHistoryView({
               <option value="cash">Espèces</option>
               <option value="card">Carte bancaire</option>
               <option value="transfer">Virement</option>
+              <option value="autre">Autre</option>
             </select>
           </div>
 
@@ -325,7 +333,9 @@ export default function SalesHistoryView({
                         <td className="py-4 px-4 border-r border-slate-200/60">
                           <div className="font-bold text-slate-900">{sale.equipmentName}</div>
                           <div className="text-xs text-slate-500 mt-0.5 font-medium">
-                            {sale.brand} • {sale.size} • {sale.color}
+                            {[sale.brand, sale.size, sale.color || 'Sans couleur']
+                              .filter(Boolean)
+                              .join(' • ')}
                           </div>
                         </td>
                         <td className="py-4 px-3 border-r border-slate-200/60">
@@ -346,8 +356,8 @@ export default function SalesHistoryView({
                           {sale.buyerName || 'Client'}
                         </td>
                         <td className="py-4 px-3 border-r border-slate-200/60">
-                          <span className="capitalize px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 shadow-sm">
-                            {sale.paymentMethod}
+                          <span className="px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 shadow-sm">
+                            {PAYMENT_LABELS[sale.paymentMethod] || sale.paymentMethod}
                           </span>
                         </td>
                         <td className="py-4 px-4 text-right">

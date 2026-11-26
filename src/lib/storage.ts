@@ -1,4 +1,5 @@
 import fs from 'fs/promises';
+import fsSync from 'fs';
 import path from 'path';
 import os from 'os';
 
@@ -11,6 +12,7 @@ export interface StorageAdapter {
   set(key: string, value: any): Promise<boolean>;
   getProviderName(): string;
   isCloud(): boolean;
+  isEphemeral?(): boolean;
   ping?(): Promise<boolean>;
 }
 
@@ -69,15 +71,16 @@ export class UpstashRedisAdapter implements StorageAdapter {
   }
 
   async get(key: string): Promise<any | null> {
-    // 1. Check in-memory cache for 0ms immediate response
+    // 1. Check in-memory cache for 0ms immediate response (return deep clone to prevent in-place mutation)
     const cached = memoryCache.get(key);
     if (cached && Date.now() - cached.cachedAt < CACHE_TTL_MS) {
-      return cached.data;
+      return structuredClone(cached.data);
     }
 
     // 2. In-flight request deduplication (prevents concurrent duplicate requests)
     if (inFlightRequests.has(key)) {
-      return await inFlightRequests.get(key);
+      const res = await inFlightRequests.get(key);
+      return res !== null && res !== undefined ? structuredClone(res) : null;
     }
 
     const fetchPromise = (async () => {
@@ -108,8 +111,8 @@ export class UpstashRedisAdapter implements StorageAdapter {
           }
         }
 
-        // Cache the successful result
-        memoryCache.set(key, { data: parsed, cachedAt: Date.now() });
+        // Cache a clean clone of the successful result
+        memoryCache.set(key, { data: structuredClone(parsed), cachedAt: Date.now() });
         return parsed;
       } catch (err) {
         console.error(`[Upstash] Error getting key "${key}":`, err);
@@ -120,7 +123,8 @@ export class UpstashRedisAdapter implements StorageAdapter {
     })();
 
     inFlightRequests.set(key, fetchPromise);
-    return await fetchPromise;
+    const finalRes = await fetchPromise;
+    return finalRes !== null && finalRes !== undefined ? structuredClone(finalRes) : null;
   }
 
   async set(key: string, value: any): Promise<boolean> {
@@ -133,8 +137,8 @@ export class UpstashRedisAdapter implements StorageAdapter {
         return false;
       }
 
-      // Write-through in-memory update for 0ms subsequent reads
-      memoryCache.set(key, { data: value, cachedAt: Date.now() });
+      // Write-through in-memory update (deep-cloned) for 0ms subsequent reads
+      memoryCache.set(key, { data: structuredClone(value), cachedAt: Date.now() });
 
       const res = await fetch(`${this.url}/set/${key}`, {
         method: 'POST',
@@ -165,6 +169,9 @@ export class UpstashRedisAdapter implements StorageAdapter {
  * to /tmp in serverless environments (Vercel, Netlify, AWS Lambda)
  * to prevent "EROFS: read-only file system" errors.
  */
+// Per-key write serialization queue so concurrent writes never interleave or corrupt JSON files
+const fileWriteQueues = new Map<string, Promise<void>>();
+
 export class FileSystemAdapter implements StorageAdapter {
   private baseDir: string;
   private isFallbackTmp: boolean = false;
@@ -194,6 +201,10 @@ export class FileSystemAdapter implements StorageAdapter {
     return false;
   }
 
+  isEphemeral(): boolean {
+    return this.isFallbackTmp;
+  }
+
   private async ensureDir(): Promise<void> {
     try {
       await fs.mkdir(this.baseDir, { recursive: true });
@@ -207,10 +218,18 @@ export class FileSystemAdapter implements StorageAdapter {
   }
 
   private getFilePath(key: string): string {
-    return path.join(this.baseDir, `${key}.json`);
+    // Sanitize key to prevent path traversal
+    const safeKey = key.replace(/[^a-zA-Z0-9_-]/g, '_');
+    return path.join(this.baseDir, `${safeKey}.json`);
   }
 
   async get(key: string): Promise<any | null> {
+    // Wait for any in-progress write on this key so we never read a partial file
+    const pendingWrite = fileWriteQueues.get(key);
+    if (pendingWrite) {
+      await pendingWrite.catch(() => {});
+    }
+
     await this.ensureDir();
     const filePath = this.getFilePath(key);
 
@@ -218,9 +237,23 @@ export class FileSystemAdapter implements StorageAdapter {
       const raw = await fs.readFile(filePath, 'utf-8');
       return JSON.parse(raw);
     } catch (err: any) {
+      if (err.code !== 'ENOENT') {
+        // Retry once after 30ms if Windows had a transient file lock
+        try {
+          await new Promise((r) => setTimeout(r, 30));
+          const retryRaw = await fs.readFile(filePath, 'utf-8');
+          return JSON.parse(retryRaw);
+        } catch (retryErr: any) {
+          if (retryErr.code !== 'ENOENT') {
+            throw retryErr;
+          }
+        }
+      }
+
       if (this.isFallbackTmp) {
         try {
-          const projectPath = path.join(process.cwd(), 'data', `${key}.json`);
+          const safeKey = key.replace(/[^a-zA-Z0-9_-]/g, '_');
+          const projectPath = path.join(process.cwd(), 'data', `${safeKey}.json`);
           const raw = await fs.readFile(projectPath, 'utf-8');
           const parsed = JSON.parse(raw);
           await fs.writeFile(filePath, raw, 'utf-8');
@@ -234,24 +267,58 @@ export class FileSystemAdapter implements StorageAdapter {
   }
 
   async set(key: string, value: any): Promise<boolean> {
-    await this.ensureDir();
-    let filePath = this.getFilePath(key);
+    const serialized = JSON.stringify(value, null, 2);
+    const prevQueue = fileWriteQueues.get(key) || Promise.resolve();
 
-    try {
-      await fs.writeFile(filePath, JSON.stringify(value, null, 2), 'utf-8');
-      return true;
-    } catch (err: any) {
-      if (err.code === 'EROFS' || err.code === 'EACCES') {
-        this.baseDir = path.join(os.tmpdir(), 'kickbox-data');
-        this.isFallbackTmp = true;
-        await fs.mkdir(this.baseDir, { recursive: true });
-        filePath = this.getFilePath(key);
-        await fs.writeFile(filePath, JSON.stringify(value, null, 2), 'utf-8');
-        return true;
-      }
-      console.error(`[FSAdapter] Failed to write ${filePath}:`, err);
-      return false;
+    let writeSuccess = false;
+    const nextQueue = prevQueue
+      .catch(() => {})
+      .then(async () => {
+        await this.ensureDir();
+        let filePath = this.getFilePath(key);
+        let tempPath = `${filePath}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 6)}.tmp`;
+
+        try {
+          await fs.writeFile(tempPath, serialized, 'utf-8');
+          try {
+            await fs.rename(tempPath, filePath);
+          } catch (renameErr: any) {
+            // On Windows, rename can transiently throw EPERM/EACCES if antivirus scans the target; fallback to direct write
+            if (renameErr.code === 'EPERM' || renameErr.code === 'EACCES' || renameErr.code === 'EBUSY') {
+              await fs.writeFile(filePath, serialized, 'utf-8');
+              await fs.unlink(tempPath).catch(() => {});
+            } else {
+              throw renameErr;
+            }
+          }
+          writeSuccess = true;
+        } catch (err: any) {
+          await fs.unlink(tempPath).catch(() => {});
+          if (err.code === 'EROFS' || err.code === 'EACCES') {
+            this.baseDir = path.join(os.tmpdir(), 'kickbox-data');
+            this.isFallbackTmp = true;
+            await fs.mkdir(this.baseDir, { recursive: true });
+            filePath = this.getFilePath(key);
+            tempPath = `${filePath}.${Date.now()}.tmp`;
+            await fs.writeFile(tempPath, serialized, 'utf-8');
+            await fs.rename(tempPath, filePath).catch(async () => {
+              await fs.writeFile(filePath, serialized, 'utf-8');
+              await fs.unlink(tempPath).catch(() => {});
+            });
+            writeSuccess = true;
+          } else {
+            console.error(`[FSAdapter] Failed to write ${filePath}:`, err);
+            writeSuccess = false;
+          }
+        }
+      });
+
+    fileWriteQueues.set(key, nextQueue);
+    await nextQueue;
+    if (fileWriteQueues.get(key) === nextQueue) {
+      fileWriteQueues.delete(key);
     }
+    return writeSuccess;
   }
 }
 
@@ -315,7 +382,21 @@ export function getStorageAdapter(customCreds?: CloudCredentials): StorageAdapte
     return cachedAdapter;
   }
 
-  // 2. Check for in-memory runtime credentials
+  // 2. Check for in-memory or persisted runtime credentials (survives server restarts)
+  if (!runtimeCredentials) {
+    try {
+      if (fsSync.existsSync(RUNTIME_CONFIG_FILE)) {
+        const raw = fsSync.readFileSync(RUNTIME_CONFIG_FILE, 'utf-8');
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.url && parsed.token) {
+          runtimeCredentials = parsed;
+        }
+      }
+    } catch {
+      // Ignore missing or unreadable runtime config
+    }
+  }
+
   if (runtimeCredentials && runtimeCredentials.url && runtimeCredentials.token) {
     cachedAdapter = new UpstashRedisAdapter(runtimeCredentials.url, runtimeCredentials.token);
     return cachedAdapter;

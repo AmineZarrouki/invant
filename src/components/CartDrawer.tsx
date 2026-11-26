@@ -497,6 +497,16 @@ export default function CartDrawer({
                 )}
               </div>
 
+              {/* Warning if any cart item has unitPrice === 0 */}
+              {cart.some((item) => Number(item.unitPrice) <= 0) && (
+                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                  <span>
+                    Un ou plusieurs articles sont à 0 {CURRENCY_CONFIG[currency]?.symbol || currency}. Vérifiez le prix unitaire avant d&apos;encaisser.
+                  </span>
+                </div>
+              )}
+
               {/* Main Submit Button */}
               <button
                 type="submit"

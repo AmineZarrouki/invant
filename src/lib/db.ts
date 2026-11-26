@@ -17,6 +17,19 @@ import { INITIAL_EQUIPMENT, INITIAL_SALES } from './initialData';
 import { getStorageAdapter } from './storage';
 import { CATEGORY_CONFIG } from './categoryColors';
 
+// Global async transaction mutex to serialize read-modify-write mutations and prevent lost updates
+let dbMutationChain: Promise<any> = Promise.resolve();
+
+function withDbLock<T>(fn: () => Promise<T>): Promise<T> {
+  const next = dbMutationChain.catch(() => {}).then(fn);
+  dbMutationChain = next;
+  return next;
+}
+
+function roundMoney(val: number): number {
+  return Math.round((Number(val) || 0) * 100) / 100;
+}
+
 /**
  * Normalizes an equipment object to ensure sizes and colors are properly structured.
  * Also attaches the dynamic computed `stock` for runtime display.
@@ -250,56 +263,64 @@ export async function upsertMonthlyIncomeMeta(input: {
 }
 
 export async function addEquipment(item: Omit<Equipment, 'id' | 'createdAt' | 'updatedAt' | 'stock'>): Promise<Equipment> {
-  const items = await getEquipment();
-  const now = new Date().toISOString();
-  
-  const newItem: Equipment = {
-    ...item,
-    id: `eq-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-    sizes: (item.sizes || []).map((sz) => ({
-      ...(sz.size ? { size: sz.size.trim() } : {}),
-      colors: (sz.colors || []).map((c) => ({
-        color: c.color.trim(),
-        quantity: Math.max(0, Number(c.quantity) || 0),
-      })),
-    })),
-    createdAt: now,
-    updatedAt: now,
-  };
-  newItem.stock = getEquipmentTotalStock(newItem);
+  return withDbLock(async () => {
+    const items = await getEquipment();
+    const now = new Date().toISOString();
 
-  items.unshift(newItem);
-  await saveEquipmentList(items);
-  return newItem;
-}
-
-export async function updateEquipment(id: string, updates: Partial<Equipment>): Promise<Equipment | null> {
-  const items = await getEquipment();
-  const index = items.findIndex((i) => i.id === id);
-  if (index === -1) return null;
-
-  const current = items[index];
-  const newSizes = updates.sizes
-    ? updates.sizes.map((sz) => ({
+    const newItem: Equipment = {
+      ...item,
+      id: `eq-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+      costPrice: roundMoney(item.costPrice),
+      sellingPrice: roundMoney(item.sellingPrice),
+      sizes: (item.sizes || []).map((sz) => ({
         ...(sz.size ? { size: sz.size.trim() } : {}),
         colors: (sz.colors || []).map((c) => ({
           color: c.color.trim(),
           quantity: Math.max(0, Number(c.quantity) || 0),
         })),
-      }))
-    : current.sizes;
+      })),
+      createdAt: now,
+      updatedAt: now,
+    };
+    newItem.stock = getEquipmentTotalStock(newItem);
 
-  const updated: Equipment = {
-    ...current,
-    ...updates,
-    sizes: newSizes,
-    updatedAt: new Date().toISOString(),
-  };
-  updated.stock = getEquipmentTotalStock(updated);
-  items[index] = updated;
+    items.unshift(newItem);
+    await saveEquipmentList(items);
+    return newItem;
+  });
+}
 
-  await saveEquipmentList(items);
-  return updated;
+export async function updateEquipment(id: string, updates: Partial<Equipment>): Promise<Equipment | null> {
+  return withDbLock(async () => {
+    const items = await getEquipment();
+    const index = items.findIndex((i) => i.id === id);
+    if (index === -1) return null;
+
+    const current = items[index];
+    const newSizes = updates.sizes
+      ? updates.sizes.map((sz) => ({
+          ...(sz.size ? { size: sz.size.trim() } : {}),
+          colors: (sz.colors || []).map((c) => ({
+            color: c.color.trim(),
+            quantity: Math.max(0, Number(c.quantity) || 0),
+          })),
+        }))
+      : current.sizes;
+
+    const updated: Equipment = {
+      ...current,
+      ...updates,
+      costPrice: updates.costPrice !== undefined ? roundMoney(updates.costPrice) : current.costPrice,
+      sellingPrice: updates.sellingPrice !== undefined ? roundMoney(updates.sellingPrice) : current.sellingPrice,
+      sizes: newSizes,
+      updatedAt: new Date().toISOString(),
+    };
+    updated.stock = getEquipmentTotalStock(updated);
+    items[index] = updated;
+
+    await saveEquipmentList(items);
+    return updated;
+  });
 }
 
 export async function getDeletions(): Promise<DeletionLog[]> {
@@ -322,71 +343,81 @@ export async function saveDeletionsList(logs: DeletionLog[]): Promise<void> {
 }
 
 export async function deleteEquipment(id: string, reason?: string): Promise<{ success: boolean; deletedLog?: DeletionLog }> {
-  const items = await getEquipment();
-  const eq = items.find((i) => i.id === id);
-  if (!eq) return { success: false };
+  return withDbLock(async () => {
+    const items = await getEquipment();
+    const eq = items.find((i) => i.id === id);
+    if (!eq) return { success: false };
 
-  const totalStock = getEquipmentTotalStock(eq);
+    const totalStock = getEquipmentTotalStock(eq);
 
-  // Create deletion archive log
-  const deletedLog: DeletionLog = {
-    id: `del-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-    equipmentId: eq.id,
-    equipmentName: eq.name,
-    category: eq.category,
-    brand: eq.brand,
-    model: eq.model,
-    sizes: JSON.parse(JSON.stringify(eq.sizes || [])),
-    stockAtDeletion: totalStock,
-    costPrice: eq.costPrice || 0,
-    sellingPrice: eq.sellingPrice || 0,
-    barcode: eq.barcode,
-    description: eq.description,
-    deletedAt: new Date().toISOString(),
-    deletedReason: reason || 'Suppression manuelle',
-  };
+    // Create deletion archive log (preserving minStockAlert as well)
+    const deletedLog: DeletionLog = {
+      id: `del-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+      equipmentId: eq.id,
+      equipmentName: eq.name,
+      category: eq.category,
+      brand: eq.brand,
+      model: eq.model,
+      sizes: JSON.parse(JSON.stringify(eq.sizes || [])),
+      stockAtDeletion: totalStock,
+      minStockAlert: eq.minStockAlert ?? 3,
+      costPrice: eq.costPrice || 0,
+      sellingPrice: eq.sellingPrice || 0,
+      barcode: eq.barcode,
+      description: eq.description,
+      deletedAt: new Date().toISOString(),
+      deletedReason: reason || 'Suppression manuelle',
+    };
 
-  const deletions = await getDeletions();
-  deletions.unshift(deletedLog);
-  await saveDeletionsList(deletions);
+    const deletions = await getDeletions();
+    deletions.unshift(deletedLog);
+    await saveDeletionsList(deletions);
 
-  // Remove from active inventory
-  const filtered = items.filter((i) => i.id !== id);
-  await saveEquipmentList(filtered);
+    // Remove from active inventory
+    const filtered = items.filter((i) => i.id !== id);
+    await saveEquipmentList(filtered);
 
-  return { success: true, deletedLog };
+    return { success: true, deletedLog };
+  });
 }
 
 export async function restoreDeletedEquipment(deletionId: string): Promise<Equipment | null> {
-  const deletions = await getDeletions();
-  const index = deletions.findIndex((d) => d.id === deletionId);
-  if (index === -1) return null;
+  return withDbLock(async () => {
+    const deletions = await getDeletions();
+    const index = deletions.findIndex((d) => d.id === deletionId);
+    if (index === -1) return null;
 
-  const [log] = deletions.splice(index, 1);
-  await saveDeletionsList(deletions);
+    const [log] = deletions.splice(index, 1);
+    await saveDeletionsList(deletions);
 
-  const restored: Equipment = {
-    id: log.equipmentId,
-    name: log.equipmentName,
-    category: log.category,
-    brand: log.brand,
-    model: log.model,
-    sizes: log.sizes || [],
-    minStockAlert: 3,
-    costPrice: log.costPrice,
-    sellingPrice: log.sellingPrice,
-    barcode: log.barcode,
-    description: log.description,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  };
-  restored.stock = getEquipmentTotalStock(restored);
+    const items = await getEquipment();
+    const idAlreadyExists = items.some((i) => i.id === log.equipmentId);
+    const safeId = idAlreadyExists
+      ? `${log.equipmentId}-restored-${Date.now().toString(36)}`
+      : log.equipmentId;
 
-  const items = await getEquipment();
-  items.unshift(restored);
-  await saveEquipmentList(items);
+    const restored: Equipment = {
+      id: safeId,
+      name: log.equipmentName,
+      category: log.category,
+      brand: log.brand,
+      model: log.model,
+      sizes: log.sizes || [],
+      minStockAlert: log.minStockAlert ?? 3,
+      costPrice: log.costPrice,
+      sellingPrice: log.sellingPrice,
+      barcode: log.barcode,
+      description: log.description,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    restored.stock = getEquipmentTotalStock(restored);
 
-  return restored;
+    items.unshift(restored);
+    await saveEquipmentList(items);
+
+    return restored;
+  });
 }
 
 export async function adjustEquipmentStock(
@@ -394,7 +425,8 @@ export async function adjustEquipmentStock(
   delta: number,
   options?: { size?: string; color?: string }
 ): Promise<Equipment | null> {
-  const items = await getEquipment();
+  return withDbLock(async () => {
+    const items = await getEquipment();
   const index = items.findIndex((i) => i.id === id);
   if (index === -1) return null;
 
@@ -445,6 +477,7 @@ export async function adjustEquipmentStock(
 
   await saveEquipmentList(items);
   return eq;
+  });
 }
 
 export async function recordSale(saleInput: {
@@ -457,7 +490,8 @@ export async function recordSale(saleInput: {
   paymentMethod?: 'cash' | 'card' | 'transfer' | 'autre';
   notes?: string;
 }): Promise<{ sale: Sale; updatedEquipment: Equipment }> {
-  const items = await getEquipment();
+  return withDbLock(async () => {
+    const items = await getEquipment();
   const eqIndex = items.findIndex((i) => i.id === saleInput.equipmentId);
   if (eqIndex === -1) {
     throw new Error('Équipement non trouvé');
@@ -495,10 +529,10 @@ export async function recordSale(saleInput: {
 
   // Record sale
   const sales = await getSales();
-  const unitPrice = saleInput.unitPrice !== undefined ? saleInput.unitPrice : eq.sellingPrice;
-  const totalPrice = unitPrice * saleInput.quantity;
-  const costTotal = (eq.costPrice || 0) * saleInput.quantity;
-  const profit = totalPrice - costTotal;
+  const unitPrice = roundMoney(saleInput.unitPrice !== undefined ? saleInput.unitPrice : eq.sellingPrice);
+  const totalPrice = roundMoney(unitPrice * saleInput.quantity);
+  const costTotal = roundMoney((eq.costPrice || 0) * saleInput.quantity);
+  const profit = roundMoney(totalPrice - costTotal);
 
   const newSale: Sale = {
     id: `sale-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
@@ -523,6 +557,7 @@ export async function recordSale(saleInput: {
   await saveSalesList(sales);
 
   return { sale: newSale, updatedEquipment: eq };
+  });
 }
 
 export async function recordBatchSale(batchInput: {
@@ -537,6 +572,7 @@ export async function recordBatchSale(batchInput: {
   paymentMethod?: 'cash' | 'card' | 'transfer' | 'autre';
   notes?: string;
 }): Promise<{ sales: Sale[]; updatedEquipment: Equipment[] }> {
+  return withDbLock(async () => {
   if (!batchInput.items || batchInput.items.length === 0) {
     throw new Error('Le panier est vide');
   }
@@ -601,10 +637,10 @@ export async function recordBatchSale(batchInput: {
     eq.stock = getEquipmentTotalStock(eq);
     eq.updatedAt = now;
 
-    const unitPrice = target.unitPrice !== undefined ? target.unitPrice : eq.sellingPrice;
-    const totalPrice = unitPrice * qty;
-    const costTotal = (eq.costPrice || 0) * qty;
-    const profit = totalPrice - costTotal;
+    const unitPrice = roundMoney(target.unitPrice !== undefined ? target.unitPrice : eq.sellingPrice);
+    const totalPrice = roundMoney(unitPrice * qty);
+    const costTotal = roundMoney((eq.costPrice || 0) * qty);
+    const profit = roundMoney(totalPrice - costTotal);
 
     const newSale: Sale = {
       id: `sale-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
@@ -636,9 +672,11 @@ export async function recordBatchSale(batchInput: {
     sales: newSales,
     updatedEquipment: items,
   };
+  });
 }
 
 export async function refundSale(saleId: string): Promise<{ success: boolean; refundedSale: Sale }> {
+  return withDbLock(async () => {
   const sales = await getSales();
   const saleIndex = sales.findIndex((s) => s.id === saleId);
   if (saleIndex === -1) {
@@ -687,6 +725,7 @@ export async function refundSale(saleId: string): Promise<{ success: boolean; re
   }
 
   return { success: true, refundedSale };
+  });
 }
 
 export function computeInventoryStats(
@@ -867,11 +906,12 @@ export async function resetDatabase(): Promise<{
   return { equipment: eqWithStock, sales: INITIAL_SALES, deletions: [], monthlyIncomes };
 }
 
-export function getStorageStatus(): { provider: string; isCloud: boolean } {
+export function getStorageStatus(): { provider: string; isCloud: boolean; isEphemeral: boolean } {
   const adapter = getStorageAdapter();
   return {
     provider: adapter.getProviderName(),
     isCloud: adapter.isCloud(),
+    isEphemeral: Boolean(adapter.isEphemeral?.()),
   };
 }
 
@@ -989,12 +1029,13 @@ export async function recordPackSale(
     notes?: string;
     variantSelections?: Record<string, { size?: string; color?: string }>;
   }
-): Promise<{ sales: Sale[]; updatedEquipment: Equipment[] }> {
-  const packs = await getPacks();
-  const pack = packs.find((p) => p.id === packId);
-  if (!pack) {
-    throw new Error('Pack non trouvé');
-  }
+): Promise<{ sales: Sale[]; allSales: Sale[]; pack: EquipmentPack; updatedEquipment: Equipment[] }> {
+  return withDbLock(async () => {
+    const packs = await getPacks();
+    const pack = packs.find((p) => p.id === packId);
+    if (!pack) {
+      throw new Error('Pack non trouvé');
+    }
 
   const equipmentList = await getEquipment();
   const createdSales: Sale[] = [];
@@ -1120,6 +1161,7 @@ export async function recordPackSale(
   sales.unshift(...createdSales);
   await saveSalesList(sales);
 
-  return { sales: createdSales, updatedEquipment: equipmentList };
+  return { sales: createdSales, allSales: sales, pack, updatedEquipment: equipmentList };
+  });
 }
 

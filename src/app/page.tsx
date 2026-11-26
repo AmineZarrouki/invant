@@ -275,56 +275,68 @@ export default function Home() {
 
       if (invData.success) {
         const isCloudActive = Boolean(invData.isCloud);
+        const isEphemeralServer = Boolean(invData.isEphemeral);
         setStorageStatus({
           provider: invData.provider || (isCloudActive ? 'Upstash Redis Cloud' : 'Local / Serverless'),
           isCloud: isCloudActive,
         });
 
-        if (isCloudActive) {
-          // Cloud database is connected: server is single source of truth
-          setEquipment(invData.equipment);
-          setStats(invData.stats);
-          saveLocalCache(CACHE_KEYS.INVENTORY, invData.equipment);
-        } else {
-          // Serverless fallback: if user has local edits, NEVER let stale server seed wipe them!
-          if (hasLocalEdits && cachedInv && cachedInv.length > 0) {
-            setEquipment(cachedInv);
-            fetch('/api/backup', {
+        // Only restore from browser cache if running on an ephemeral /tmp serverless instance that cold-started empty
+        const serverLooksColdReset =
+          isEphemeralServer &&
+          !isCloudActive &&
+          hasLocalEdits &&
+          cachedInv &&
+          cachedInv.length > 0 &&
+          (!Array.isArray(invData.sales) || invData.sales.length === 0) &&
+          Array.isArray(cachedSales) &&
+          cachedSales.length > 0;
+
+        if (serverLooksColdReset) {
+          setEquipment(cachedInv);
+          try {
+            const backupRes = await fetch('/api/backup', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 equipment: cachedInv,
                 sales: cachedSales || [],
+                packs: cachedPacks || [],
+                deletions: cachedDel || [],
                 monthlyIncomes: cachedMonthly || undefined,
               }),
-            }).catch(() => {});
-          } else {
-            setEquipment(invData.equipment);
+            });
+            const backupData = await backupRes.json();
+            if (backupData.success && backupData.stats) {
+              setStats(backupData.stats);
+            } else {
+              setStats(invData.stats);
+            }
+          } catch {
             setStats(invData.stats);
-            saveLocalCache(CACHE_KEYS.INVENTORY, invData.equipment);
           }
-        }
+        } else {
+          // Local disk (data/) and Upstash Cloud are both persistent: server is source of truth & ALWAYS set stats!
+          setEquipment(invData.equipment);
+          setStats(invData.stats);
+          saveLocalCache(CACHE_KEYS.INVENTORY, invData.equipment);
 
-        // Optimized single-flight: sync sales, deletions, packs and monthlyIncomes from same payload
-        if (Array.isArray(invData.sales)) {
-          setSales(invData.sales);
-          saveLocalCache(CACHE_KEYS.SALES, invData.sales);
-        }
-        if (Array.isArray(invData.deletions)) {
-          setDeletions(invData.deletions);
-          saveLocalCache(CACHE_KEYS.DELETIONS, invData.deletions);
-        }
-        if (Array.isArray(invData.packs)) {
-          setPacks(invData.packs);
-          saveLocalCache(CACHE_KEYS.PACKS, invData.packs);
-        }
-        if (Array.isArray(invData.monthlyIncomes)) {
-          const mergedMonthly =
-            !isCloudActive && hasLocalEdits && cachedMonthly && cachedMonthly.length > 0
-              ? buildMonthlyIncomeRecords(invData.sales || cachedSales || [], cachedMonthly)
-              : invData.monthlyIncomes;
-          setMonthlyIncomes(mergedMonthly);
-          saveLocalCache(CACHE_KEYS.MONTHLY_INCOMES, mergedMonthly);
+          if (Array.isArray(invData.sales)) {
+            setSales(invData.sales);
+            saveLocalCache(CACHE_KEYS.SALES, invData.sales);
+          }
+          if (Array.isArray(invData.deletions)) {
+            setDeletions(invData.deletions);
+            saveLocalCache(CACHE_KEYS.DELETIONS, invData.deletions);
+          }
+          if (Array.isArray(invData.packs)) {
+            setPacks(invData.packs);
+            saveLocalCache(CACHE_KEYS.PACKS, invData.packs);
+          }
+          if (Array.isArray(invData.monthlyIncomes)) {
+            setMonthlyIncomes(invData.monthlyIncomes);
+            saveLocalCache(CACHE_KEYS.MONTHLY_INCOMES, invData.monthlyIncomes);
+          }
         }
       }
     } catch (err) {
@@ -410,9 +422,11 @@ export default function Home() {
         const data = await res.json();
         if (!data.success) throw new Error(data.error);
 
-        const updated = equipment.map((i) => (i.id === editingItem.id ? data.item : i));
-        setEquipment(updated);
-        saveLocalCache(CACHE_KEYS.INVENTORY, updated);
+        setEquipment((prev) => {
+          const updated = prev.map((i) => (i.id === editingItem.id ? data.item : i));
+          saveLocalCache(CACHE_KEYS.INVENTORY, updated);
+          return updated;
+        });
         markUserEdits();
         setStats(data.stats);
         addToast('success', `✏️ "${data.item.name}" mis à jour avec succès`);
@@ -426,9 +440,11 @@ export default function Home() {
         const data = await res.json();
         if (!data.success) throw new Error(data.error);
 
-        const updated = [data.item, ...equipment];
-        setEquipment(updated);
-        saveLocalCache(CACHE_KEYS.INVENTORY, updated);
+        setEquipment((prev) => {
+          const updated = [data.item, ...prev];
+          saveLocalCache(CACHE_KEYS.INVENTORY, updated);
+          return updated;
+        });
         markUserEdits();
         setStats(data.stats);
         addToast('success', `✅ Nouvel équipement "${data.item.name}" ajouté avec succès`);
@@ -569,14 +585,22 @@ export default function Home() {
       const data = await res.json();
       if (!data.success) throw new Error(data.error);
 
-      const updatedSales = [data.sale, ...sales];
-      setSales(updatedSales);
-      saveLocalCache(CACHE_KEYS.SALES, updatedSales);
-      const updatedEq = equipment.map((i) =>
-        i.id === data.updatedEquipment.id ? data.updatedEquipment : i
-      );
-      setEquipment(updatedEq);
-      saveLocalCache(CACHE_KEYS.INVENTORY, updatedEq);
+      setSales((prev) => {
+        const updatedSales = [data.sale, ...prev];
+        saveLocalCache(CACHE_KEYS.SALES, updatedSales);
+        return updatedSales;
+      });
+      setEquipment((prev) => {
+        const updatedEq = prev.map((i) =>
+          i.id === data.updatedEquipment.id ? data.updatedEquipment : i
+        );
+        saveLocalCache(CACHE_KEYS.INVENTORY, updatedEq);
+        return updatedEq;
+      });
+      if (Array.isArray(data.monthlyIncomes)) {
+        setMonthlyIncomes(data.monthlyIncomes);
+        saveLocalCache(CACHE_KEYS.MONTHLY_INCOMES, data.monthlyIncomes);
+      }
       markUserEdits();
       setStats(data.stats);
       addToast('success', `Vente enregistrée : ${data.sale.quantity}x ${data.sale.equipmentName}`);
@@ -627,6 +651,8 @@ export default function Home() {
   const handleImportDatabase = async (importedData: {
     equipment: Equipment[];
     sales: Sale[];
+    packs?: EquipmentPack[];
+    deletions?: DeletionLog[];
     monthlyIncomes?: MonthlyIncomeRecord[];
   }) => {
     try {
@@ -640,6 +666,14 @@ export default function Home() {
 
       setEquipment(data.equipment);
       setSales(data.sales);
+      if (Array.isArray(data.packs)) {
+        setPacks(data.packs);
+        saveLocalCache(CACHE_KEYS.PACKS, data.packs);
+      }
+      if (Array.isArray(data.deletions)) {
+        setDeletions(data.deletions);
+        saveLocalCache(CACHE_KEYS.DELETIONS, data.deletions);
+      }
       if (Array.isArray(data.monthlyIncomes)) {
         setMonthlyIncomes(data.monthlyIncomes);
         saveLocalCache(CACHE_KEYS.MONTHLY_INCOMES, data.monthlyIncomes);
@@ -739,17 +773,30 @@ export default function Home() {
         setEquipment(data.updatedEquipment);
         saveLocalCache(CACHE_KEYS.INVENTORY, data.updatedEquipment);
       }
-      if (Array.isArray(data.sales)) {
-        setSales(data.sales);
-        saveLocalCache(CACHE_KEYS.SALES, data.sales);
+      if (Array.isArray(data.allSales)) {
+        setSales(data.allSales);
+        saveLocalCache(CACHE_KEYS.SALES, data.allSales);
+      } else if (Array.isArray(data.sales)) {
+        setSales((prev) => {
+          const combined = [...data.sales, ...prev];
+          saveLocalCache(CACHE_KEYS.SALES, combined);
+          return combined;
+        });
+      }
+      if (Array.isArray(data.monthlyIncomes)) {
+        setMonthlyIncomes(data.monthlyIncomes);
+        saveLocalCache(CACHE_KEYS.MONTHLY_INCOMES, data.monthlyIncomes);
       }
       if (data.stats) {
         setStats(data.stats);
       }
       markUserEdits();
+      const targetPack = packs.find((p) => p.id === saleData.packId);
+      const packNameLabel = data.packName || targetPack?.name || 'Pack';
+      const packTotalVal = data.totalPackPrice ?? targetPack?.totalPackPrice ?? 0;
       addToast(
         'success',
-        `🎉 Vente de pack enregistrée : "${data.packName}" (${formatCurrency(data.totalPackPrice, currency)})`
+        `🎉 Vente de pack enregistrée : "${packNameLabel}" (${formatCurrency(packTotalVal, currency)})`
       );
     } catch (err: any) {
       addToast('error', err.message || 'Erreur lors de la vente du pack');
@@ -953,9 +1000,15 @@ export default function Home() {
           saveLocalCache(CACHE_KEYS.INVENTORY, data.updatedEquipment);
         }
         if (Array.isArray(data.sales)) {
-          const combinedSales = [...data.sales, ...sales];
-          setSales(combinedSales);
-          saveLocalCache(CACHE_KEYS.SALES, combinedSales);
+          setSales((prev) => {
+            const combinedSales = [...data.sales, ...prev];
+            saveLocalCache(CACHE_KEYS.SALES, combinedSales);
+            return combinedSales;
+          });
+        }
+        if (Array.isArray(data.monthlyIncomes)) {
+          setMonthlyIncomes(data.monthlyIncomes);
+          saveLocalCache(CACHE_KEYS.MONTHLY_INCOMES, data.monthlyIncomes);
         }
         if (data.stats) {
           setStats(data.stats);
@@ -1104,6 +1157,8 @@ export default function Home() {
               <SettingsView
                 equipment={equipment}
                 sales={sales}
+                packs={packs}
+                deletions={deletions}
                 monthlyIncomes={monthlyIncomes}
                 currency={currency}
                 setCurrency={handleSetCurrency}

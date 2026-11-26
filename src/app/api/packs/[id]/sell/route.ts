@@ -29,6 +29,9 @@ export async function POST(
     return NextResponse.json({
       success: true,
       sales: result.sales,
+      allSales: sales,
+      packName: result.pack.name,
+      totalPackPrice: result.pack.totalPackPrice,
       updatedEquipment: result.updatedEquipment,
       equipment,
       packs,

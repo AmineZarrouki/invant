@@ -30,6 +30,7 @@ export async function GET() {
       monthlyIncomes,
       stats,
       isCloud: storageStatus.isCloud,
+      isEphemeral: storageStatus.isEphemeral,
       provider: storageStatus.provider,
     });
   } catch (error) {

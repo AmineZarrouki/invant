@@ -13,12 +13,14 @@ import {
   Sparkles,
   ExternalLink,
 } from 'lucide-react';
-import { Equipment, Sale, MonthlyIncomeRecord } from '@/types/inventory';
+import { Equipment, Sale, EquipmentPack, DeletionLog, MonthlyIncomeRecord } from '@/types/inventory';
 import { CurrencyCode, CURRENCY_CONFIG } from '@/lib/currency';
 
 interface SettingsViewProps {
   equipment: Equipment[];
   sales: Sale[];
+  packs?: EquipmentPack[];
+  deletions?: DeletionLog[];
   monthlyIncomes?: MonthlyIncomeRecord[];
   currency: CurrencyCode;
   setCurrency: (c: CurrencyCode) => void;
@@ -26,6 +28,8 @@ interface SettingsViewProps {
   onImportDatabase: (data: {
     equipment: Equipment[];
     sales: Sale[];
+    packs?: EquipmentPack[];
+    deletions?: DeletionLog[];
     monthlyIncomes?: MonthlyIncomeRecord[];
   }) => Promise<void>;
 }
@@ -33,6 +37,8 @@ interface SettingsViewProps {
 export default function SettingsView({
   equipment,
   sales,
+  packs = [],
+  deletions = [],
   monthlyIncomes = [],
   currency,
   setCurrency,
@@ -58,10 +64,12 @@ export default function SettingsView({
   const handleDownloadBackup = () => {
     try {
       const payload = {
-        version: '1.1',
+        version: '1.2',
         exportedAt: new Date().toISOString(),
         equipment,
         sales,
+        packs,
+        deletions,
         monthlyIncomes,
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });

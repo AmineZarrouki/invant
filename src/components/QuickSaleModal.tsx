@@ -86,9 +86,13 @@ export default function QuickSaleModal({
     const sizeVariant = equipment?.sizes?.[index];
     if (sizeVariant && sizeVariant.colors.length > 0) {
       const firstInStock = sizeVariant.colors.find((c) => (Number(c.quantity) || 0) > 0);
-      setSelectedColor((firstInStock || sizeVariant.colors[0]).color);
+      const chosen = firstInStock || sizeVariant.colors[0];
+      setSelectedColor(chosen.color);
+      const maxAvail = Math.max(1, Number(chosen.quantity) || 1);
+      setQuantity((q) => Math.max(1, Math.min(q, maxAvail)));
     } else {
       setSelectedColor('');
+      setQuantity(1);
     }
   };
 
@@ -255,7 +259,11 @@ export default function QuickSaleModal({
                     <button
                       key={c.color}
                       type="button"
-                      onClick={() => setSelectedColor(c.color)}
+                      onClick={() => {
+                        setSelectedColor(c.color);
+                        const maxAvail = Math.max(1, Number(c.quantity) || 1);
+                        setQuantity((q) => Math.max(1, Math.min(q, maxAvail)));
+                      }}
                       className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all border ${
                         isSelected
                           ? 'bg-blue-50 text-blue-700 border-blue-400 shadow-sm'

@@ -70,6 +70,7 @@ export interface DeletionLog {
   model?: string;
   sizes: SizeVariant[];
   stockAtDeletion: number;
+  minStockAlert?: number;
   costPrice: number;
   sellingPrice: number;
   barcode?: string;

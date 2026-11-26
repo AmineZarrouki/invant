@@ -1,6 +1,13 @@
 import { NextResponse } from 'next/server';
-import { getStorageStatus, getEquipment, saveEquipmentList, getSales, saveSalesList } from '@/lib/db';
-import { UpstashRedisAdapter, setRuntimeCloudCredentials, getStorageAdapter } from '@/lib/storage';
+import {
+  getStorageStatus,
+  getEquipment,
+  getSales,
+  getPacks,
+  getDeletions,
+  getMonthlyIncomes,
+} from '@/lib/db';
+import { UpstashRedisAdapter, setRuntimeCloudCredentials } from '@/lib/storage';
 
 export async function GET() {
   try {
@@ -78,13 +85,24 @@ export async function POST(request: Request) {
         );
       }
 
-      // Check if remote cloud is empty. If empty, seed with current inventory
+      // Check if remote cloud is empty. If empty, seed with all local data (without runtime stock field)
       const existingRemoteInv = await tempAdapter.get('inventory');
       if (!existingRemoteInv || !Array.isArray(existingRemoteInv) || existingRemoteInv.length === 0) {
-        const localEquipment = await getEquipment();
-        await tempAdapter.set('inventory', localEquipment);
-        const localSales = await getSales();
-        await tempAdapter.set('sales', localSales);
+        const [localEquipment, localSales, localPacks, localDeletions] = await Promise.all([
+          getEquipment(),
+          getSales(),
+          getPacks(),
+          getDeletions(),
+        ]);
+        const localMonthly = await getMonthlyIncomes(localSales);
+        const cleanEquipment = localEquipment.map(({ stock: _stock, ...rest }) => rest);
+        await Promise.all([
+          tempAdapter.set('inventory', cleanEquipment),
+          tempAdapter.set('sales', localSales),
+          tempAdapter.set('packs', localPacks),
+          tempAdapter.set('deletions', localDeletions),
+          tempAdapter.set('monthly_incomes', localMonthly),
+        ]);
       }
 
       await setRuntimeCloudCredentials({ url, token });
