@@ -167,15 +167,15 @@ function formatCompactAxisValue(val: number, symbol: string): string {
 const EXPENSE_TYPE_BADGE: Record<string, { label: string; className: string }> = {
   new_item: {
     label: 'Nouvel article',
-    className: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    className: 'bg-indigo-500/15 text-indigo-300 border-indigo-400/25',
   },
   restock: {
     label: 'Réapprovisionnement',
-    className: 'bg-blue-50 text-blue-700 border-blue-200',
+    className: 'bg-sky-500/15 text-sky-300 border-sky-400/25',
   },
   manual: {
     label: 'Dépense manuelle',
-    className: 'bg-slate-100 text-slate-700 border-slate-200',
+    className: 'bg-white/[0.06] text-slate-300 border-white/10',
   },
 };
 
@@ -656,24 +656,24 @@ export default function InventoryExpensesChart({
     itemExpensesBreakdown.length > 0 ? itemExpensesBreakdown[0].totalSpent : 1;
 
   return (
-    <div className="rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5 space-y-5">
+    <div className="rounded-3xl obsidian-card p-5 sm:p-6 space-y-5">
       {/* 1. HEADER & CONTROLS */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-600 to-orange-500 text-white flex items-center justify-center shadow-md shadow-rose-500/20 shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 to-orange-500 text-white flex items-center justify-center shadow-[0_0_22px_-4px_rgba(244,63,94,0.55)] shrink-0">
             <Receipt className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+              <h3 className="text-base sm:text-lg font-black text-white tracking-tight">
                 {tr("Graphique des Dépenses d'Achat Matériel", 'مخطط مصاريف شراء المعدات')}
               </h3>
-              <span className="inline-flex items-center gap-1 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 shadow-xs">
-                <TrendingDown className="w-3 h-3 text-rose-600" />
+              <span className="inline-flex items-center gap-1 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-400/25">
+                <TrendingDown className="w-3 h-3 text-rose-400" />
                 <span>{tr("Prix d'achat uniquement", 'بسعر الشراء فقط')}</span>
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-400 mt-0.5">
               {tr(
                 "Chaque ajout au stock ou réapprovisionnement est comptabilisé automatiquement à son prix d'achat fournisseur (et non au prix de vente) pour suivre vos investissements réels.",
                 'يتم احتساب كل إضافة أو إعادة تزويد للمخزون تلقائياً بسعر الشراء (وليس سعر البيع) لمتابعة استثماراتك الفعلية.'
@@ -683,14 +683,14 @@ export default function InventoryExpensesChart({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 bg-slate-100 border border-slate-200 p-1 rounded-xl text-xs">
+          <div className="flex items-center gap-1 bg-[#0E1117] border border-white/[0.08] p-1 rounded-xl text-xs">
             <button
               type="button"
               onClick={() => setChartView('monthly')}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
                 chartView === 'monthly'
-                  ? 'bg-rose-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-gradient-to-r from-sky-400 to-blue-600 text-white shadow-[0_0_14px_-3px_rgba(56,189,248,0.55)]'
+                  : 'text-slate-400 hover:text-white'
               }`}
             >
               <BarChart3 className="w-3.5 h-3.5" />
@@ -701,8 +701,8 @@ export default function InventoryExpensesChart({
               onClick={() => setChartView('by_item')}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
                 chartView === 'by_item'
-                  ? 'bg-rose-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-gradient-to-r from-sky-400 to-blue-600 text-white shadow-[0_0_14px_-3px_rgba(56,189,248,0.55)]'
+                  : 'text-slate-400 hover:text-white'
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
@@ -717,24 +717,24 @@ export default function InventoryExpensesChart({
                 onClick={() => setShowProfitOverlay((v) => !v)}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                   showProfitOverlay
-                    ? 'bg-emerald-50 border-emerald-300 text-emerald-800 shadow-xs'
-                    : 'bg-slate-50 border-slate-200 text-slate-500 hover:text-slate-800'
+                    ? 'bg-sky-500/15 border-sky-400/35 text-sky-300'
+                    : 'bg-[#0E1117] border-white/[0.08] text-slate-400 hover:text-white'
                 }`}
                 title={tr('Comparer avec la courbe du bénéfice net des ventes', 'مقارنة مع منحنى الربح الصافي للمبيعات')}
               >
                 <span
                   className={`w-2 h-2 rounded-full ${
-                    showProfitOverlay ? 'bg-emerald-500' : 'bg-slate-400'
+                    showProfitOverlay ? 'bg-sky-400' : 'bg-slate-600'
                   }`}
                 />
                 <span>{tr('Profit Ventes', 'ربح المبيعات')}</span>
               </button>
 
-              <div className="flex items-center gap-1 bg-slate-100 border border-slate-200 rounded-xl p-1" dir="ltr">
+              <div className="flex items-center gap-1 bg-[#0E1117] border border-white/[0.08] rounded-xl p-1" dir="ltr">
                 <button
                   type="button"
                   onClick={() => setSelectedYear((y) => y - 1)}
-                  className="p-1.5 rounded-lg hover:bg-white text-slate-700 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg hover:bg-white/[0.08] text-slate-300 transition-colors cursor-pointer"
                   title={tr('Année précédente', 'السنة السابقة')}
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -742,7 +742,7 @@ export default function InventoryExpensesChart({
                 <select
                   value={selectedYear}
                   onChange={(e) => setSelectedYear(Number(e.target.value))}
-                  className="px-2 py-1 bg-transparent text-xs font-black text-slate-900 outline-none cursor-pointer"
+                  className="px-2 py-1 bg-transparent text-xs font-black text-white outline-none cursor-pointer"
                   aria-label={tr("Choisir l'année des dépenses", 'اختر سنة المصاريف')}
                 >
                   {availableYears.map((yr) => (
@@ -757,7 +757,7 @@ export default function InventoryExpensesChart({
                 <button
                   type="button"
                   onClick={() => setSelectedYear((y) => y + 1)}
-                  className="p-1.5 rounded-lg hover:bg-white text-slate-700 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg hover:bg-white/[0.08] text-slate-300 transition-colors cursor-pointer"
                   title={tr('Année suivante', 'السنة القادمة')}
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -770,10 +770,10 @@ export default function InventoryExpensesChart({
             <button
               type="button"
               onClick={openImportStockModal}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-black transition-colors cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/12 hover:bg-sky-500/20 border border-sky-400/25 text-sky-300 text-xs font-black transition-colors cursor-pointer"
               title={tr('Importer les achats des articles déjà présents dans votre stock', 'استيراد مشتريات المعدات الموجودة في المخزون')}
             >
-              <Upload className="w-3.5 h-3.5 text-indigo-600" />
+              <Upload className="w-3.5 h-3.5 text-sky-400" />
               <span>{tr('Importer du stock', 'استيراد من المخزون')}</span>
             </button>
           )}
@@ -782,7 +782,7 @@ export default function InventoryExpensesChart({
             <button
               type="button"
               onClick={openManualExpenseModal}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black transition-colors cursor-pointer shadow-sm shadow-rose-500/20"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-black transition-colors cursor-pointer shadow-[0_0_16px_-4px_rgba(244,63,94,0.55)]"
             >
               <Plus className="w-3.5 h-3.5 stroke-[3]" />
               <span>{tr('Dépense', 'مصروف')}</span>
@@ -793,36 +793,36 @@ export default function InventoryExpensesChart({
 
       {/* 2. SUMMARY PILLS */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200/80 flex items-center justify-between">
+        <div className="p-3.5 rounded-2xl bg-[#181216] border border-rose-400/20 flex items-center justify-between">
           <div>
-            <span className="text-[11px] font-black uppercase tracking-wider text-rose-700">
+            <span className="text-[11px] font-black uppercase tracking-wider text-rose-400">
               {tr(`Achats Matériel (${selectedYear})`, `مشتريات المعدات (${selectedYear})`)}
             </span>
-            <div className="text-lg sm:text-xl font-black text-rose-700 mt-0.5">
+            <div className="text-lg sm:text-xl font-black text-rose-300 mt-0.5 tabular-nums">
               −{formatCurrency(yearTotals.spent, currency)}
             </div>
-            <span className="text-[11px] text-slate-600 font-medium">
+            <span className="text-[11px] text-slate-400 font-medium">
               {yearTotals.count} {tr('achat(s)', 'عملية شراء')} · {yearTotals.units} {tr("pcs au prix d'achat", 'قطعة بسعر الشراء')}
             </span>
           </div>
-          <div className="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shadow-sm">
+          <div className="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-400/30 flex items-center justify-center">
             <PackagePlus className="w-4 h-4" />
           </div>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 flex items-center justify-between">
+        <div className="p-3.5 rounded-2xl bg-[#10131A] border border-white/[0.08] flex items-center justify-between">
           <div>
-            <span className="text-[11px] font-black uppercase tracking-wider text-slate-600">
+            <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">
               {tr('Total Investi (Cumulé)', 'إجمالي الاستثمار التراكمي')}
             </span>
-            <div className="text-lg sm:text-xl font-black text-slate-900 mt-0.5">
+            <div className="text-lg sm:text-xl font-black text-white mt-0.5 tabular-nums">
               {formatCurrency(allTimeTotals.spent, currency)}
             </div>
-            <span className="text-[11px] text-slate-500 font-medium">
+            <span className="text-[11px] text-slate-400 font-medium">
               {allTimeTotals.count} {tr('opérations', 'عملية')} · {allTimeTotals.units} {tr('pièces achetées', 'قطعة مشتراة')}
             </span>
           </div>
-          <div className="w-9 h-9 rounded-xl bg-slate-800 text-white flex items-center justify-center shadow-sm">
+          <div className="w-9 h-9 rounded-xl bg-white/[0.08] text-slate-200 border border-white/10 flex items-center justify-center">
             <Receipt className="w-4 h-4" />
           </div>
         </div>
@@ -830,35 +830,37 @@ export default function InventoryExpensesChart({
         <div
           className={`p-3.5 rounded-2xl border flex items-center justify-between ${
             yearTotals.netBalance >= 0
-              ? 'bg-emerald-50/60 border-emerald-200/80'
-              : 'bg-rose-50/80 border-rose-300'
+              ? 'bg-[#0F1722] border-sky-400/25'
+              : 'bg-[#181216] border-rose-400/25'
           }`}
         >
           <div>
             <span
               className={`text-[11px] font-black uppercase tracking-wider ${
-                yearTotals.netBalance >= 0 ? 'text-emerald-800' : 'text-rose-800'
+                yearTotals.netBalance >= 0 ? 'text-sky-300' : 'text-rose-400'
               }`}
             >
               {tr(`Profit Ventes − Achats (${selectedYear})`, `ربح المبيعات − المشتريات (${selectedYear})`)}
             </span>
             <div
-              className={`text-lg sm:text-xl font-black mt-0.5 ${
-                yearTotals.netBalance >= 0 ? 'text-emerald-700' : 'text-rose-700'
+              className={`text-lg sm:text-xl font-black mt-0.5 tabular-nums ${
+                yearTotals.netBalance >= 0 ? 'text-sky-300' : 'text-rose-400'
               }`}
             >
               {yearTotals.netBalance >= 0 ? '+' : ''}
               {formatCurrency(yearTotals.netBalance, currency)}
             </div>
-            <span className="text-[11px] text-slate-600 font-medium">
+            <span className="text-[11px] text-slate-400 font-medium">
               {yearTotals.netBalance >= 0
-                ? tr('🟢 Achats amortis par le profit', '🟢 الأرباح غطّت المشتريات')
+                ? tr('🔵 Achats amortis par le profit', '🔵 الأرباح غطّت المشتريات')
                 : tr('🔴 En déficit sur les achats', '🔴 عجز في تغطية المشتريات')}
             </span>
           </div>
           <div
-            className={`w-9 h-9 rounded-xl text-white flex items-center justify-center shadow-sm ${
-              yearTotals.netBalance >= 0 ? 'bg-emerald-600' : 'bg-rose-600'
+            className={`w-9 h-9 rounded-xl text-white flex items-center justify-center ${
+              yearTotals.netBalance >= 0
+                ? 'bg-gradient-to-br from-sky-400 to-blue-600 shadow-[0_0_16px_-3px_rgba(56,189,248,0.55)]'
+                : 'bg-rose-500/20 text-rose-300 border border-rose-400/30'
             }`}
           >
             {yearTotals.netBalance >= 0 ? (
@@ -873,7 +875,7 @@ export default function InventoryExpensesChart({
       {/* 3. CHART BODY (MONTHLY BAR+CURVE OR PER-ITEM BARS) */}
       {chartView === 'monthly' ? (
         <div
-          className="relative rounded-2xl bg-gradient-to-b from-slate-50/80 to-white border border-slate-200/90 p-2 sm:p-4 select-none"
+          className="relative rounded-2xl obsidian-chart-surface border border-white/[0.07] p-2 sm:p-4 select-none"
           onMouseLeave={() => setHoveredIdx(null)}
         >
           <svg
@@ -884,12 +886,12 @@ export default function InventoryExpensesChart({
           >
             <defs>
               <linearGradient id="expenseBarGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#e11d48" stopOpacity="0.95" />
-                <stop offset="100%" stopColor="#fb7185" stopOpacity="0.72" />
+                <stop offset="0%" stopColor="#fb7185" stopOpacity="0.95" />
+                <stop offset="100%" stopColor="#e11d48" stopOpacity="0.55" />
               </linearGradient>
               <linearGradient id="expenseBarHoverGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#be123c" stopOpacity="1" />
-                <stop offset="100%" stopColor="#f43f5e" stopOpacity="0.88" />
+                <stop offset="0%" stopColor="#fda4af" stopOpacity="1" />
+                <stop offset="100%" stopColor="#f43f5e" stopOpacity="0.85" />
               </linearGradient>
             </defs>
 
@@ -901,7 +903,7 @@ export default function InventoryExpensesChart({
                   y1={tick.y}
                   x2={svgWidth - padRight}
                   y2={tick.y}
-                  stroke={idx === 0 ? '#cbd5e1' : '#e2e8f0'}
+                  stroke={idx === 0 ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.06)'}
                   strokeWidth={idx === 0 ? 1.5 : 1}
                   strokeDasharray={idx === 0 ? undefined : '4 4'}
                 />
@@ -909,7 +911,7 @@ export default function InventoryExpensesChart({
                   x={padLeft - 10}
                   y={tick.y + 4}
                   textAnchor="end"
-                  className="fill-slate-500 text-[11px] font-bold"
+                  className="fill-slate-400 text-[11px] font-bold"
                 >
                   {formatCompactAxisValue(tick.value, currencySymbol)}
                 </text>
@@ -924,8 +926,8 @@ export default function InventoryExpensesChart({
                 width={colSlotWidth - 8}
                 height={plotHeight}
                 rx={10}
-                fill="#fff1f2"
-                opacity="0.75"
+                fill="#38bdf8"
+                opacity="0.08"
               />
             )}
 
@@ -954,7 +956,7 @@ export default function InventoryExpensesChart({
                         y={Math.max(padTop - 6, topY - 6)}
                         textAnchor="middle"
                         className={`text-[10px] font-black ${
-                          isHovered ? 'fill-rose-700' : 'fill-rose-600/85'
+                          isHovered ? 'fill-rose-300' : 'fill-rose-400/90'
                         }`}
                       >
                         {formatCompactAxisValue(m.totalSpent, currencySymbol)}
@@ -967,7 +969,7 @@ export default function InventoryExpensesChart({
                       width={barWidth}
                       height={3}
                       rx={1.5}
-                      fill="#e2e8f0"
+                      fill="rgba(255,255,255,0.08)"
                     />
                   )}
 
@@ -977,27 +979,27 @@ export default function InventoryExpensesChart({
                     textAnchor="middle"
                     className={`text-[11px] transition-colors ${
                       isHovered
-                        ? 'fill-rose-700 font-black'
+                        ? 'fill-sky-300 font-black'
                         : isCurrentMonth
-                        ? 'fill-slate-900 font-black'
+                        ? 'fill-white font-black'
                         : 'fill-slate-500 font-semibold'
                     }`}
                   >
                     {m.shortLabel}
                   </text>
-                  {isCurrentMonth && <circle cx={cx} cy={baselineY + 31} r={2.5} fill="#e11d48" />}
+                  {isCurrentMonth && <circle cx={cx} cy={baselineY + 31} r={2.5} fill="#38bdf8" />}
                 </g>
               );
             })}
 
-            {/* Optional Sales Profit Overlay Curve */}
+            {/* Optional Sales Profit Overlay Curve (Luminous Sky Blue) */}
             {showProfitOverlay && (
               <>
                 <path
                   d={profitLinePath}
                   fill="none"
-                  stroke="#10b981"
-                  strokeWidth="2.6"
+                  stroke="#38bdf8"
+                  strokeWidth="2.8"
                   strokeLinecap="round"
                   strokeDasharray="6 3"
                 />
@@ -1010,8 +1012,8 @@ export default function InventoryExpensesChart({
                       cx={profitPoints[idx].x}
                       cy={profitPoints[idx].y}
                       r={isHovered ? 5.5 : 3.5}
-                      fill="#ffffff"
-                      stroke="#10b981"
+                      fill="#0e1117"
+                      stroke="#38bdf8"
                       strokeWidth={isHovered ? 2.8 : 2}
                     />
                   );
@@ -1055,7 +1057,7 @@ export default function InventoryExpensesChart({
                 <span
                   className={`text-[11px] font-black px-2 py-0.5 rounded-lg border ${
                     hoveredMonth.balance >= 0
-                      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                      ? 'bg-sky-500/20 text-sky-300 border-sky-400/40'
                       : 'bg-rose-500/20 text-rose-300 border-rose-500/40'
                   }`}
                 >
@@ -1103,8 +1105,8 @@ export default function InventoryExpensesChart({
 
                 <div className="pt-2 border-t border-slate-700/80 space-y-1">
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-emerald-300 font-semibold">{tr('Bénéfice net ventes :', 'صافي ربح المبيعات:')}</span>
-                    <span className="text-emerald-400 font-black">
+                    <span className="text-sky-300 font-semibold">{tr('Bénéfice net ventes :', 'صافي ربح المبيعات:')}</span>
+                    <span className="text-sky-400 font-black">
                       +{formatCurrency(hoveredMonth.salesProfit, currency)}
                     </span>
                   </div>
@@ -1112,7 +1114,7 @@ export default function InventoryExpensesChart({
                     <span className="text-slate-300 font-bold">{tr('Profit − Achats du mois :', 'الربح − مشتريات الشهر:')}</span>
                     <span
                       className={`font-black ${
-                        hoveredMonth.balance >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                        hoveredMonth.balance >= 0 ? 'text-sky-400' : 'text-rose-400'
                       }`}
                     >
                       {hoveredMonth.balance >= 0 ? '+' : ''}
@@ -1125,7 +1127,7 @@ export default function InventoryExpensesChart({
           )}
 
           {/* Legend */}
-          <div className="mt-2 px-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 font-semibold">
+          <div className="mt-2 px-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 font-semibold">
             <div className="flex items-center gap-4">
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-3 h-3 rounded bg-rose-500 inline-block" />
@@ -1133,7 +1135,7 @@ export default function InventoryExpensesChart({
               </span>
               {showProfitOverlay && (
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-4 h-0.5 bg-emerald-500 border-t-2 border-dashed border-emerald-500 inline-block" />
+                  <span className="w-4 h-0.5 bg-sky-400 border-t-2 border-dashed border-sky-400 inline-block" />
                   <span>{tr('Bénéfice net des ventes', 'الربح الصافي للمبيعات')}</span>
                 </span>
               )}
@@ -1143,11 +1145,11 @@ export default function InventoryExpensesChart({
         </div>
       ) : (
         /* PER-ITEM VISUAL BAR GRAPH */
-        <div className="rounded-2xl bg-slate-50/80 border border-slate-200 p-4 space-y-3">
+        <div className="rounded-2xl bg-[#0F1218] border border-white/[0.07] p-4 space-y-3">
           {itemExpensesBreakdown.length === 0 ? (
-            <div className="py-10 text-center text-slate-500 text-xs space-y-2">
-              <Receipt className="w-8 h-8 mx-auto text-slate-300" />
-              <p className="font-bold text-slate-700">
+            <div className="py-10 text-center text-slate-400 text-xs space-y-2">
+              <Receipt className="w-8 h-8 mx-auto text-slate-600" />
+              <p className="font-bold text-slate-200">
                 {tr('Aucun achat matériel enregistré pour le moment.', 'لا توجد مشتريات معدات مسجلة حتى الآن.')}
               </p>
               <p>
@@ -1165,28 +1167,28 @@ export default function InventoryExpensesChart({
                 return (
                   <div
                     key={item.key}
-                    className="p-3 rounded-xl bg-white border border-slate-200 hover:border-rose-300 transition-all shadow-xs space-y-2"
+                    className="p-3 rounded-xl bg-[#141821] border border-white/[0.07] hover:border-rose-400/35 transition-all space-y-2"
                   >
                     <div className="flex items-center justify-between gap-3 flex-wrap">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xs font-black text-slate-900 truncate">
+                          <span className="text-xs font-black text-white truncate">
                             {catCfg?.icon || '📦'} {item.name}
                           </span>
                           {item.brand && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-white/[0.06] text-slate-300 border border-white/10">
                               {item.brand}
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-slate-500 mt-0.5 font-medium">
-                          <strong className="text-slate-800">{item.totalUnits} {tr('pcs', 'قطعة')}</strong> ×{' '}
-                          <strong className="text-rose-700">
+                        <div className="text-[11px] text-slate-400 mt-0.5 font-medium">
+                          <strong className="text-slate-200">{item.totalUnits} {tr('pcs', 'قطعة')}</strong> ×{' '}
+                          <strong className="text-rose-400">
                             {formatCurrency(item.avgUnitCost, currency)}
                           </strong>{' '}
                           ({tr("prix d'achat", 'سعر الشراء')})
                           {item.sellingPrice && item.sellingPrice > 0 ? (
-                            <span className="mx-2 text-slate-400">
+                            <span className="mx-2 text-slate-500">
                               · {tr('Prix de vente affiché :', 'سعر البيع المحدد:')} {formatCurrency(item.sellingPrice, currency)}
                             </span>
                           ) : null}
@@ -1194,18 +1196,18 @@ export default function InventoryExpensesChart({
                       </div>
 
                       <div className="shrink-0">
-                        <div className="text-sm font-black text-rose-700">
+                        <div className="text-sm font-black text-rose-400 tabular-nums">
                           −{formatCurrency(item.totalSpent, currency)}
                         </div>
-                        <div className="text-[10px] text-slate-400 font-semibold">
+                        <div className="text-[10px] text-slate-500 font-semibold">
                           {item.entriesCount} {tr('opération(s)', 'عملية')}
                         </div>
                       </div>
                     </div>
 
-                    <div className="w-full bg-rose-100/70 rounded-full h-2.5 overflow-hidden">
+                    <div className="w-full bg-white/[0.06] rounded-full h-2.5 overflow-hidden">
                       <div
-                        className="h-2.5 rounded-full bg-gradient-to-r from-rose-600 to-orange-500 transition-all duration-500"
+                        className="h-2.5 rounded-full bg-gradient-to-r from-rose-500 to-orange-400 transition-all duration-500"
                         style={{ width: `${widthPct}%` }}
                       />
                     </div>
@@ -1218,14 +1220,14 @@ export default function InventoryExpensesChart({
       )}
 
       {/* 4. COLLAPSIBLE DETAILED EXPENSES LEDGER */}
-      <div className="border-t border-slate-200 pt-3">
+      <div className="border-t border-white/[0.07] pt-3">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setShowLedger((v) => !v)}
-            className="flex items-center gap-2 text-xs font-black text-slate-700 hover:text-rose-700 transition-colors cursor-pointer"
+            className="flex items-center gap-2 text-xs font-black text-slate-200 hover:text-rose-300 transition-colors cursor-pointer"
           >
-            <Table className="w-4 h-4 text-rose-600" />
+            <Table className="w-4 h-4 text-rose-400" />
             <span>
               {tr(`Journal détaillé des achats matériel (${expenses.length})`, `السجل المفصل لمشتريات المعدات (${expenses.length})`)}
             </span>
@@ -1240,7 +1242,7 @@ export default function InventoryExpensesChart({
             <button
               type="button"
               onClick={exportExpensesCSV}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-slate-300 text-xs font-bold border border-white/[0.08] transition-colors cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>{tr('Export CSV', 'تصدير CSV')}</span>
@@ -1249,15 +1251,15 @@ export default function InventoryExpensesChart({
         </div>
 
         {showLedger && (
-          <div className="mt-3 overflow-x-auto rounded-2xl border border-slate-200">
+          <div className="mt-3 overflow-x-auto rounded-2xl border border-white/[0.08]">
             {expenses.length === 0 ? (
-              <div className="p-6 text-center text-xs text-slate-500">
+              <div className="p-6 text-center text-xs text-slate-400">
                 {tr("Aucune dépense d'achat enregistrée.", 'لا توجد مصاريف شراء مسجلة.')}
               </div>
             ) : (
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-100/90 border-b border-slate-200 text-[11px] font-black uppercase text-slate-600">
+                  <tr className="bg-[#0F1218] border-b border-white/[0.07] text-[11px] font-black uppercase text-slate-400">
                     <th className="py-3 px-3.5">{tr('Date', 'التاريخ')}</th>
                     <th className="py-3 px-3.5">{tr('Article / Matériel', 'المنتج / المعدة')}</th>
                     <th className="py-3 px-3">{tr('Type', 'النوع')}</th>
@@ -1267,7 +1269,7 @@ export default function InventoryExpensesChart({
                     {onDeleteExpense && <th className="py-3 px-3 text-right">{tr('Action', 'إجراء')}</th>}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200">
+                <tbody className="divide-y divide-white/[0.06] bg-[#12151C]">
                   {expenses.slice(0, 50).map((exp) => {
                     const badge = EXPENSE_TYPE_BADGE[exp.expenseType] || EXPENSE_TYPE_BADGE.manual;
                     const badgeLabel =
@@ -1277,13 +1279,13 @@ export default function InventoryExpensesChart({
                         ? tr('Réapprovisionnement', 'إعادة تزويد')
                         : tr('Dépense manuelle', 'مصروف يدوي');
                     return (
-                      <tr key={exp.id} className="hover:bg-rose-50/30 transition-colors">
-                        <td className="py-3 px-3.5 text-slate-500 whitespace-nowrap font-medium">
+                      <tr key={exp.id} className="hover:bg-white/[0.03] transition-colors">
+                        <td className="py-3 px-3.5 text-slate-400 whitespace-nowrap font-medium">
                           {formatLocaleDate(exp.date, lang)}
                         </td>
                         <td className="py-3 px-3.5">
-                          <div className="font-bold text-slate-900">{exp.equipmentName}</div>
-                          <div className="text-[11px] text-slate-500">
+                          <div className="font-bold text-white">{exp.equipmentName}</div>
+                          <div className="text-[11px] text-slate-400">
                             {[exp.brand, exp.size, exp.color, exp.notes]
                               .filter(Boolean)
                               .join(' · ')}
@@ -1296,13 +1298,13 @@ export default function InventoryExpensesChart({
                             {badgeLabel}
                           </span>
                         </td>
-                        <td className="py-3 px-3 text-right font-black text-slate-900">
+                        <td className="py-3 px-3 text-right font-black text-white tabular-nums">
                           +{exp.quantity}
                         </td>
-                        <td className="py-3 px-3 text-right font-bold text-slate-700">
+                        <td className="py-3 px-3 text-right font-bold text-slate-300 tabular-nums">
                           {formatCurrency(exp.unitCost, currency)}
                         </td>
-                        <td className="py-3 px-3.5 text-right font-black text-rose-700">
+                        <td className="py-3 px-3.5 text-right font-black text-rose-400 tabular-nums">
                           −{formatCurrency(exp.totalCost, currency)}
                         </td>
                         {onDeleteExpense && (
@@ -1311,7 +1313,7 @@ export default function InventoryExpensesChart({
                               type="button"
                               onClick={() => handleDeleteRow(exp)}
                               disabled={deletingId === exp.id}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer disabled:opacity-40"
+                              className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/15 transition-colors cursor-pointer disabled:opacity-40"
                               title={tr('Supprimer cette dépense', 'حذف هذا المصروف')}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -1332,18 +1334,18 @@ export default function InventoryExpensesChart({
       {isAddModalOpen &&
         typeof document !== 'undefined' &&
         createPortal(
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
-            <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden text-slate-900">
-              <div className="flex items-center justify-between p-5 border-b border-slate-100 bg-slate-50/70 shrink-0">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-md animate-fadeIn">
+            <div className="bg-[#14171E] border border-white/10 rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden text-slate-100">
+              <div className="flex items-center justify-between p-5 border-b border-white/[0.07] bg-[#101319] shrink-0">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-400/30 flex items-center justify-center">
                     <Receipt className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-base font-black text-slate-900">
+                    <h4 className="text-base font-black text-white">
                       {tr("Enregistrer une Dépense d'Achat", 'تسجيل مصروف شراء')}
                     </h4>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[11px] text-slate-400">
                       {tr("Saisissez le prix d'achat fournisseur (hors prix de vente)", 'أدخل سعر الشراء من المورّد (وليس سعر البيع)')}
                     </p>
                   </div>
@@ -1351,7 +1353,7 @@ export default function InventoryExpensesChart({
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl cursor-pointer"
+                  className="p-2 text-slate-400 hover:text-white hover:bg-white/[0.08] rounded-xl cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1359,19 +1361,19 @@ export default function InventoryExpensesChart({
 
               <form onSubmit={handleSaveManualExpense} className="p-5 space-y-4 overflow-y-auto flex-1">
                 {expenseError && (
-                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+                  <div className="p-3 rounded-xl bg-rose-500/12 border border-rose-400/30 text-rose-300 text-xs font-bold">
                     {expenseError}
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-300 mb-1">
                     {tr('Associer à un article existant (facultatif)', 'ربط بمنتج موجود (اختياري)')}
                   </label>
                   <select
                     value={draftEquipmentId}
                     onChange={(e) => handleSelectExistingEquipment(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-rose-500 focus:bg-white cursor-pointer"
+                    className="w-full bg-[#0D1016] border border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-sky-400 cursor-pointer"
                   >
                     <option value="">{tr('-- Achat / Matériel personnalisé --', '-- شراء / معدة مخصصة --')}</option>
                     {equipment.map((eq) => (
@@ -1385,7 +1387,7 @@ export default function InventoryExpensesChart({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-bold text-slate-300 mb-1">
                       {tr('Nom du matériel *', 'اسم المعدة *')}
                     </label>
                     <input
@@ -1394,25 +1396,25 @@ export default function InventoryExpensesChart({
                       value={draftName}
                       onChange={(e) => setDraftName(e.target.value)}
                       placeholder={tr('ex: Gants Venum Challenger', 'مثال: قفازات Venum')}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-rose-500 focus:bg-white"
+                      className="w-full bg-[#0D1016] border border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-sky-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-bold text-slate-300 mb-1">
                       {tr("Date d'achat", 'تاريخ الشراء')}
                     </label>
                     <input
                       type="date"
                       value={draftDate}
                       onChange={(e) => setDraftDate(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-rose-500 focus:bg-white"
+                      className="w-full bg-[#0D1016] border border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-sky-400"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                    <label className="block text-xs font-bold text-slate-300 mb-1">
                       {tr('Quantité achetée *', 'الكمية المشتراة *')}
                     </label>
                     <input
@@ -1421,11 +1423,11 @@ export default function InventoryExpensesChart({
                       required
                       value={draftQty}
                       onChange={(e) => setDraftQty(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-black text-slate-900 focus:outline-none focus:border-rose-500 focus:bg-white"
+                      className="w-full bg-[#0D1016] border border-white/10 rounded-xl px-3 py-2 text-xs font-black text-white focus:outline-none focus:border-sky-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-rose-700 mb-1">
+                    <label className="block text-xs font-bold text-rose-300 mb-1">
                       {tr(`Prix d'achat unitaire (${currencySymbol}) *`, `سعر الشراء للوحدة (${currencySymbol}) *`)}
                     </label>
                     <input
@@ -1435,13 +1437,13 @@ export default function InventoryExpensesChart({
                       required
                       value={draftUnitCost}
                       onChange={(e) => setDraftUnitCost(e.target.value)}
-                      className="w-full bg-white border-2 border-rose-400 rounded-xl px-3 py-2 text-xs font-black text-rose-700 focus:outline-none focus:border-rose-600"
+                      className="w-full bg-[#0D1016] border border-rose-400/50 rounded-xl px-3 py-2 text-xs font-black text-rose-300 focus:outline-none focus:border-rose-400"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-slate-300 mb-1">
                     {tr('Notes / Fournisseur (facultatif)', 'ملاحظات / المورّد (اختياري)')}
                   </label>
                   <input
@@ -1449,15 +1451,15 @@ export default function InventoryExpensesChart({
                     value={draftNotes}
                     onChange={(e) => setDraftNotes(e.target.value)}
                     placeholder={tr('ex: Commande grossiste Casablanca...', 'مثال: طلبية بالجملة من المورّد...')}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-900 focus:outline-none focus:border-rose-500 focus:bg-white"
+                    className="w-full bg-[#0D1016] border border-white/10 rounded-xl px-3 py-2 text-xs font-medium text-white focus:outline-none focus:border-sky-400"
                   />
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-between">
-                  <span className="text-xs font-bold text-rose-900">
+                <div className="p-3.5 rounded-2xl bg-rose-500/12 border border-rose-400/25 flex items-center justify-between">
+                  <span className="text-xs font-bold text-rose-200">
                     {tr('Total dépense enregistrée :', 'إجمالي المصروف المسجل:')}
                   </span>
-                  <span className="text-base font-black text-rose-700">
+                  <span className="text-base font-black text-rose-300 tabular-nums">
                     −
                     {formatCurrency(
                       Math.max(0, (parseInt(draftQty, 10) || 0) * (parseFloat(draftUnitCost) || 0)),
@@ -1466,18 +1468,18 @@ export default function InventoryExpensesChart({
                   </span>
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/[0.07]">
                   <button
                     type="button"
                     onClick={() => setIsAddModalOpen(false)}
-                    className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 text-xs font-bold cursor-pointer"
                   >
                     {tr('Annuler', 'إلغاء')}
                   </button>
                   <button
                     type="submit"
                     disabled={savingExpense}
-                    className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow-md shadow-rose-500/20 disabled:opacity-50 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-black shadow-[0_0_18px_-4px_rgba(244,63,94,0.55)] disabled:opacity-50 cursor-pointer"
                   >
                     <Check className="w-4 h-4" />
                     <span>{savingExpense ? tr('Enregistrement...', 'جارٍ الحفظ...') : tr('Enregistrer', 'حفظ')}</span>
@@ -1493,18 +1495,18 @@ export default function InventoryExpensesChart({
       {isImportModalOpen &&
         typeof document !== 'undefined' &&
         createPortal(
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
-            <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden text-slate-900">
-              <div className="flex items-center justify-between p-5 border-b border-slate-100 bg-slate-50/70 shrink-0">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-md animate-fadeIn">
+            <div className="bg-[#14171E] border border-white/10 rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden text-slate-100">
+              <div className="flex items-center justify-between p-5 border-b border-white/[0.07] bg-[#101319] shrink-0">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-400/25 flex items-center justify-center">
                     <Upload className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-base font-black text-slate-900">
+                    <h4 className="text-base font-black text-white">
                       {tr('Importer les Achats depuis le Stock Existant', 'استيراد المشتريات من المخزون الحالي')}
                     </h4>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[11px] text-slate-400">
                       {tr(
                         "Cochez les équipements déjà ajoutés que vous souhaitez comptabiliser dans le graphique des dépenses (au prix d'achat).",
                         'حدّد المعدات المضافة مسبقاً التي تريد احتسابها في مخطط المصاريف (بسعر الشراء).'
@@ -1515,22 +1517,22 @@ export default function InventoryExpensesChart({
                 <button
                   type="button"
                   onClick={() => setIsImportModalOpen(false)}
-                  className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl cursor-pointer"
+                  className="p-2 text-slate-400 hover:text-white hover:bg-white/[0.08] rounded-xl cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="px-5 py-3 bg-indigo-50/60 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-2 shrink-0 text-xs">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-bold text-indigo-900">{tr('Quantité initiale :', 'الكمية الأولية:')}</span>
+              <div className="px-5 py-3 bg-[#101520] border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-2 shrink-0 text-xs">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="font-bold text-sky-300">{tr('Quantité initiale :', 'الكمية الأولية:')}</span>
                   <button
                     type="button"
                     onClick={() => switchImportQtyMode('stock_plus_sold')}
                     className={`px-2.5 py-1 rounded-lg font-bold cursor-pointer ${
                       importQtyMode === 'stock_plus_sold'
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-white text-indigo-700 border border-indigo-200'
+                        ? 'btn-blue-gradient'
+                        : 'bg-white/[0.06] text-slate-300 border border-white/10'
                     }`}
                   >
                     {tr('Stock + Vendus (total acheté)', 'المخزون + المباع (إجمالي الشراء)')}
@@ -1540,8 +1542,8 @@ export default function InventoryExpensesChart({
                     onClick={() => switchImportQtyMode('current_stock')}
                     className={`px-2.5 py-1 rounded-lg font-bold cursor-pointer ${
                       importQtyMode === 'current_stock'
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-white text-indigo-700 border border-indigo-200'
+                        ? 'btn-blue-gradient'
+                        : 'bg-white/[0.06] text-slate-300 border border-white/10'
                     }`}
                   >
                     {tr('Stock restant seul', 'المخزون المتبقي فقط')}
@@ -1558,15 +1560,15 @@ export default function InventoryExpensesChart({
                       });
                       setSelectedImportIds(all);
                     }}
-                    className="text-indigo-700 font-black hover:underline cursor-pointer"
+                    className="text-sky-400 font-black hover:underline cursor-pointer"
                   >
                     {tr('Tout cocher', 'تحديد الكل')}
                   </button>
-                  <span className="text-slate-300">|</span>
+                  <span className="text-slate-600">|</span>
                   <button
                     type="button"
                     onClick={() => setSelectedImportIds({})}
-                    className="text-slate-500 font-bold hover:underline cursor-pointer"
+                    className="text-slate-400 font-bold hover:underline cursor-pointer"
                   >
                     {tr('Tout décocher', 'إلغاء التحديد')}
                   </button>
@@ -1575,7 +1577,7 @@ export default function InventoryExpensesChart({
 
               <div className="p-5 space-y-2 overflow-y-auto flex-1">
                 {importError && (
-                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold mb-2">
+                  <div className="p-3 rounded-xl bg-rose-500/12 border border-rose-400/30 text-rose-300 text-xs font-bold mb-2">
                     {importError}
                   </div>
                 )}
@@ -1592,8 +1594,8 @@ export default function InventoryExpensesChart({
                       key={eq.id}
                       className={`p-3 rounded-2xl border flex items-center justify-between gap-3 transition-all ${
                         checked
-                          ? 'bg-indigo-50/50 border-indigo-300 shadow-xs'
-                          : 'bg-slate-50/60 border-slate-200'
+                          ? 'bg-sky-500/10 border-sky-400/35'
+                          : 'bg-[#10131A] border-white/[0.07]'
                       }`}
                     >
                       <label className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
@@ -1607,24 +1609,24 @@ export default function InventoryExpensesChart({
                               [eq.id]: e.target.checked,
                             }))
                           }
-                          className="w-4 h-4 accent-indigo-600 rounded cursor-pointer shrink-0"
+                          className="w-4 h-4 accent-sky-500 rounded cursor-pointer shrink-0"
                         />
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-xs font-black text-slate-900 truncate">
+                            <span className="text-xs font-black text-white truncate">
                               {eq.name}
                             </span>
                             {alreadyInExpenses && (
-                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/25">
                                 {tr('Déjà enregistré', 'مسجّل مسبقاً')}
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] text-slate-500">
+                          <div className="text-[11px] text-slate-400">
                             {tr('Ajouté le', 'أضيف في')}{' '}
                             {eq.createdAt ? formatLocaleDate(eq.createdAt, lang) : '—'} ·{' '}
                             {tr("Prix d'achat :", 'سعر الشراء:')}{' '}
-                            <strong className="text-rose-700">
+                            <strong className="text-rose-400">
                               {formatCurrency(cost, currency)}
                             </strong>
                           </div>
@@ -1642,10 +1644,10 @@ export default function InventoryExpensesChart({
                               [eq.id]: Math.max(0, parseInt(e.target.value, 10) || 0),
                             }))
                           }
-                          className="w-16 bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs font-black text-center text-slate-900"
+                          className="w-16 bg-[#0D1016] border border-white/10 rounded-lg px-2 py-1 text-xs font-black text-center text-white"
                           title={tr('Quantité achetée', 'الكمية المشتراة')}
                         />
-                        <div className="w-24 text-right text-xs font-black text-rose-700">
+                        <div className="w-24 text-right text-xs font-black text-rose-400 tabular-nums">
                           {formatCurrency(lineTotal, currency)}
                         </div>
                       </div>
@@ -1654,12 +1656,12 @@ export default function InventoryExpensesChart({
                 })}
               </div>
 
-              <div className="p-4 sm:p-5 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+              <div className="p-4 sm:p-5 border-t border-white/[0.07] bg-[#101319] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
                 <div className="text-xs">
-                  <span className="text-slate-600 font-semibold">
+                  <span className="text-slate-400 font-semibold">
                     {selectedImportSummary.count} {tr('article(s)', 'منتج')} · {selectedImportSummary.totalUnits} {tr('pcs', 'قطعة')} :
                   </span>{' '}
-                  <strong className="text-rose-700 text-sm font-black">
+                  <strong className="text-rose-400 text-sm font-black tabular-nums">
                     −{formatCurrency(selectedImportSummary.totalCost, currency)}
                   </strong>
                 </div>
@@ -1667,7 +1669,7 @@ export default function InventoryExpensesChart({
                   <button
                     type="button"
                     onClick={() => setIsImportModalOpen(false)}
-                    className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 text-xs font-bold cursor-pointer"
                   >
                     {tr('Annuler', 'إلغاء')}
                   </button>
@@ -1675,7 +1677,7 @@ export default function InventoryExpensesChart({
                     type="button"
                     onClick={handleConfirmImportStock}
                     disabled={importingStock || selectedImportSummary.count === 0}
-                    className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shadow-md shadow-indigo-500/20 disabled:opacity-40 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl btn-blue-gradient text-xs font-black disabled:opacity-40 cursor-pointer"
                   >
                     <Check className="w-4 h-4" />
                     <span>

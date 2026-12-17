@@ -915,14 +915,14 @@ export default function EquipmentModal({
     return (
       <div
         key={colorItem.id}
-        className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 hover:border-slate-300 transition-colors"
+        className="p-3 rounded-xl bg-[#0F1218] border border-white/[0.08] space-y-2 hover:border-white/[0.18] transition-colors"
       >
         <div className="flex flex-col sm:flex-row sm:items-center gap-3">
           {/* Color Selection via Dropdown (no need to type) */}
           <div className="flex-1 flex items-center gap-2">
             {/* Visual Swatch Circle */}
             <div
-              className="w-6 h-6 rounded-full shrink-0 border border-slate-300 shadow-sm"
+              className="w-6 h-6 rounded-full shrink-0 border border-white/[0.12] shadow-sm"
               style={{ background: swatch }}
               title={colorItem.color}
             />
@@ -937,7 +937,7 @@ export default function EquipmentModal({
                     onUpdate({ color: e.target.value, isCustom: false });
                   }
                 }}
-                className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600 cursor-pointer shadow-sm"
+                className="w-full bg-[#14171E] border border-white/[0.12] rounded-lg px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-sky-400 cursor-pointer shadow-sm"
               >
                 <option value="">{tr('Couleur non spécifiée (laisser vide)', 'لون غير محدد (اتركه فارغاً)')}</option>
                 <optgroup label={tr('Couleurs Classiques', 'الألوان الكلاسيكية')}>
@@ -961,7 +961,7 @@ export default function EquipmentModal({
                     </option>
                   ))}
                 </optgroup>
-                <option value="__custom__" className="text-blue-600 font-bold">
+                <option value="__custom__" className="text-sky-400 font-bold">
                   {tr('+ Autre couleur (saisie personnalisée)...', '+ لون آخر (إدخال يدوي)...')}
                 </option>
               </select>
@@ -974,12 +974,12 @@ export default function EquipmentModal({
                   value={colorItem.color}
                   onChange={(e) => onUpdate({ color: e.target.value })}
                   placeholder="Tapez le nom de la couleur..."
-                  className="w-full bg-white border border-blue-500 rounded-lg px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none shadow-sm"
+                  className="w-full bg-[#14171E] border border-sky-400/50 rounded-lg px-3 py-2 text-xs font-bold text-white focus:outline-none shadow-sm"
                 />
                 <button
                   type="button"
                   onClick={() => onUpdate({ isCustom: false, color: 'Noir' })}
-                  className="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold whitespace-nowrap"
+                  className="px-2.5 py-1.5 rounded-lg bg-white/[0.10] hover:bg-white/[0.16] text-slate-300 text-xs font-semibold whitespace-nowrap"
                   title="Revenir à la liste déroulante"
                 >
                   Liste
@@ -990,13 +990,13 @@ export default function EquipmentModal({
 
           {/* Flexible Quantity Controls: Type 1, 10, 100 or use quick stepper/boosters */}
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-slate-600">{tr('Quantité :', 'الكمية:')}</span>
+            <span className="text-xs font-bold text-slate-400">{tr('Quantité :', 'الكمية:')}</span>
 
             {/* Stepper -1 */}
             <button
               type="button"
               onClick={() => onUpdate({ quantity: Math.max(0, colorItem.quantity - 1) })}
-              className="w-7 h-7 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center font-bold text-xs transition-colors"
+              className="w-7 h-7 rounded-lg bg-white/[0.10] hover:bg-white/[0.16] text-slate-300 flex items-center justify-center font-bold text-xs transition-colors"
             >
               <Minus className="w-3.5 h-3.5" />
             </button>
@@ -1008,14 +1008,14 @@ export default function EquipmentModal({
               required
               value={colorItem.quantity}
               onChange={(e) => onUpdate({ quantity: Math.max(0, parseInt(e.target.value) || 0) })}
-              className="w-16 bg-white border border-slate-300 rounded-lg px-2 py-1 text-sm text-slate-900 font-black text-center focus:outline-none focus:border-blue-600 shadow-sm"
+              className="w-16 bg-[#14171E] border border-white/[0.12] rounded-lg px-2 py-1 text-sm text-white font-black text-center focus:outline-none focus:border-sky-400 shadow-sm"
             />
 
             {/* Stepper +1 */}
             <button
               type="button"
               onClick={() => onUpdate({ quantity: colorItem.quantity + 1 })}
-              className="w-7 h-7 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center justify-center font-bold text-xs transition-colors"
+              className="w-7 h-7 rounded-lg bg-white/[0.10] hover:bg-white/[0.16] text-slate-300 flex items-center justify-center font-bold text-xs transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
             </button>
@@ -1027,7 +1027,7 @@ export default function EquipmentModal({
                   key={step}
                   type="button"
                   onClick={() => onUpdate({ quantity: colorItem.quantity + step })}
-                  className="px-2 py-1 rounded-md bg-white hover:bg-blue-50 hover:text-blue-700 border border-slate-200 text-xs font-bold text-slate-700 transition-colors shadow-sm"
+                  className="px-2 py-1 rounded-md bg-[#14171E] hover:bg-sky-500/15 hover:text-sky-300 border border-white/[0.08] text-xs font-bold text-slate-300 transition-colors shadow-sm"
                   title={`Ajouter +${step} pièces`}
                 >
                   +{step}
@@ -1039,7 +1039,7 @@ export default function EquipmentModal({
             <button
               type="button"
               onClick={onRemove}
-              className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors ml-1"
+              className="p-1.5 text-slate-400 hover:text-rose-300 hover:bg-rose-500/15 rounded-lg transition-colors ml-1"
               title="Supprimer cette couleur"
             >
               <Trash2 className="w-4 h-4" />
@@ -1051,26 +1051,26 @@ export default function EquipmentModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
-      <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-3xl shadow-2xl shadow-slate-900/15 overflow-hidden text-slate-900 animate-scaleUp ring-1 ring-slate-900/10 flex flex-col max-h-[92vh] sm:max-h-[88vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-md animate-fadeIn">
+      <div className="bg-[#14171E] border border-white/[0.08] rounded-3xl w-full max-w-3xl shadow-2xl shadow-slate-900/15 overflow-hidden text-white animate-scaleUp ring-1 ring-slate-900/10 flex flex-col max-h-[92vh] sm:max-h-[88vh]">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50 shrink-0">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-white/[0.08] bg-[#0F1218] shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 text-blue-600 flex items-center justify-center font-bold text-lg shadow-sm">
+            <div className="w-10 h-10 rounded-xl bg-sky-500/12 border border-sky-400/25 text-sky-400 flex items-center justify-center font-bold text-lg shadow-sm">
               {activeCategoryCfg?.icon || '📦'}
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
+              <h3 className="text-base sm:text-lg font-black text-white tracking-tight flex items-center gap-2">
                 <span>
                   {initialData
                     ? tr('Modifier l’Équipement', 'تعديل المعدة')
                     : tr('Nouveau Matériel Kickboxing', 'إضافة معدة جديدة')}
                 </span>
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/12 text-sky-300 border border-sky-400/25 font-bold">
                   {totalCalculatedQuantity} {tr('pcs au total', 'قطعة إجمالاً')}
                 </span>
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-400">
                 {tr(
                   'Choix des couleurs par liste déroulante et réglage libre des quantités (1, 10, 100 pcs...).',
                   'اختر الألوان من القائمة واضبط الكميات بحرية (1، 10، 100...).'
@@ -1080,7 +1080,7 @@ export default function EquipmentModal({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-white/[0.08] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -1089,7 +1089,7 @@ export default function EquipmentModal({
         {/* Modal Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-6 max-h-[82vh] overflow-y-auto">
           {error && (
-            <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-3 font-semibold">
+            <div className="p-4 rounded-xl bg-rose-500/12 border border-rose-400/25 text-rose-400 text-xs flex items-center gap-3 font-semibold">
               <AlertCircle className="w-5 h-5 flex-shrink-0 text-rose-500" />
               <span>{error}</span>
             </div>
@@ -1097,17 +1097,17 @@ export default function EquipmentModal({
 
           {/* QUICK PRESETS (8 ARTICLES TYPES) */}
           {!initialData && (
-            <div className="p-4 rounded-2xl bg-gradient-to-br from-blue-50/90 via-slate-50 to-indigo-50/90 border border-blue-200/70 shadow-xs space-y-2.5">
+            <div className="p-4 rounded-2xl obsidian-featured-blue space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-5 h-5 rounded-md bg-blue-600 text-white flex items-center justify-center shadow-xs">
+                  <div className="w-5 h-5 rounded-md bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-600 text-white flex items-center justify-center shadow-xs">
                     <Sparkles className="w-3 h-3" />
                   </div>
-                  <span className="text-xs font-black text-slate-900 uppercase tracking-wide">
+                  <span className="text-xs font-black text-white uppercase tracking-wide">
                     {tr('Modèles suggérés & remplissage rapide (8 articles)', 'نماذج سريعة للتعبئة التلقائية (8 منتجات)')}
                   </span>
                 </div>
-                <span className="text-[11px] text-blue-700 font-bold hidden sm:inline">
+                <span className="text-[11px] text-sky-400 font-bold hidden sm:inline">
                   {tr('Cliquez pour pré-remplir la fiche', 'اضغط لملء الاستمارة تلقائياً')}
                 </span>
               </div>
@@ -1117,18 +1117,18 @@ export default function EquipmentModal({
                     key={preset.id}
                     type="button"
                     onClick={() => applyPreset(preset)}
-                    className="p-2.5 rounded-xl bg-white hover:bg-blue-600 text-slate-800 hover:text-white border border-slate-200 hover:border-blue-600 transition-all text-start shadow-xs flex flex-col justify-between group active:scale-95"
+                    className="p-2.5 rounded-xl bg-[#14171E] hover:bg-sky-500 text-slate-200 hover:text-white border border-white/[0.08] hover:border-blue-600 transition-all text-start shadow-xs flex flex-col justify-between group active:scale-95"
                     title={`${tr('Pré-remplir avec :', 'تعبئة بـ:')} ${preset.name}`}
                   >
                     <div className="flex items-center justify-between w-full">
                       <span className="text-xs font-black truncate">{preset.name}</span>
                     </div>
                     <div className="flex items-center justify-between gap-1 mt-1 text-[10px]">
-                      <span className="px-1.5 py-0.5 rounded-md bg-slate-100 group-hover:bg-blue-500 font-bold truncate">
+                      <span className="px-1.5 py-0.5 rounded-md bg-[#181C25] group-hover:bg-blue-500 font-bold truncate">
                         {getCategoryBadge(preset.category, lang)}
                       </span>
                       {preset.brand ? (
-                        <span className="text-slate-500 group-hover:text-blue-100 font-semibold truncate">
+                        <span className="text-slate-400 group-hover:text-blue-100 font-semibold truncate">
                           {preset.brand}
                         </span>
                       ) : (
@@ -1145,7 +1145,7 @@ export default function EquipmentModal({
 
           {/* STEP 1: CATEGORY SELECTION */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
               {tr('1. Catégorie d’Équipement', '1. فئة المعدة')}
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-2">
@@ -1158,8 +1158,8 @@ export default function EquipmentModal({
                     onClick={() => handleCategoryChange(t.id)}
                     className={`p-3 rounded-xl border flex flex-col items-center gap-2 text-center transition-all ${
                       isSelected
-                        ? 'bg-blue-50 border-blue-600 text-blue-900 shadow-sm ring-2 ring-blue-500/20 font-bold'
-                        : 'bg-slate-50 border-slate-200 text-slate-600 hover:border-slate-300 hover:text-slate-900'
+                        ? 'bg-sky-500/12 border-sky-400/60 text-sky-200 shadow-sm ring-2 ring-sky-400/25 font-bold'
+                        : 'bg-[#0F1218] border-white/[0.08] text-slate-400 hover:border-white/[0.18] hover:text-white'
                     }`}
                   >
                     <span className="text-2xl">{t.icon}</span>
@@ -1173,7 +1173,7 @@ export default function EquipmentModal({
           {/* STEP 2: GENERAL DETAILS */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center justify-between">
+              <label className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center justify-between">
                 <span>{tr('Marque / Fabricant', 'العلامة التجارية')}</span>
                 <span className="text-[10px] font-normal text-slate-400">{tr('(optionnel si sans marque)', '(اختياري)')}</span>
               </label>
@@ -1187,12 +1187,12 @@ export default function EquipmentModal({
                   }
                 }}
                 placeholder={tr('ex: Venum, Fairtex, Full Contact (ou laisser vide)', 'مثال: Venum، Fairtex (أو اتركه فارغاً)')}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white"
+                className="w-full bg-[#0F1218] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 focus:bg-[#141923]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+              <label className="block text-xs font-bold text-slate-300 mb-1.5">
                 {tr('Modèle / Gamme', 'الموديل / الصنف')}
               </label>
               <input
@@ -1205,18 +1205,18 @@ export default function EquipmentModal({
                   }
                 }}
                 placeholder="ex: Challenger, BX1010, SHPA20"
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white"
+                className="w-full bg-[#0F1218] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 focus:bg-[#141923]"
               />
             </div>
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-bold text-slate-700">
+              <label className="text-xs font-bold text-slate-300">
                 {tr('Désignation Commerciale du Produit *', 'اسم المنتج *')}
               </label>
               {!isNameManuallyEdited && (
-                <span className="text-xs text-blue-600 font-semibold flex items-center gap-1">
+                <span className="text-xs text-sky-400 font-semibold flex items-center gap-1">
                   <Sparkles className="w-3.5 h-3.5" /> {tr('Nom auto-généré', 'اسم تلقائي')}
                 </span>
               )}
@@ -1230,18 +1230,18 @@ export default function EquipmentModal({
                 setIsNameManuallyEdited(true);
               }}
               placeholder={tr('ex: Gants Venum Challenger', 'مثال: قفازات Venum Challenger')}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 font-extrabold placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white"
+              className="w-full bg-[#0F1218] border border-white/[0.08] rounded-xl px-4 py-2.5 text-sm text-white font-extrabold placeholder-slate-500 focus:outline-none focus:border-sky-400 focus:bg-[#141923]"
             />
           </div>
 
-          <div className="p-5 rounded-2xl bg-slate-50/80 border border-slate-200 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div className="p-5 rounded-2xl bg-[#0F1218]/85 border border-white/[0.08] shadow-md shadow-black/50 ring-1 ring-white/[0.05] space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
               <div>
-                <h4 className="text-sm font-black text-slate-900 flex items-center gap-2">
-                  <Palette className="w-4 h-4 text-blue-600" />
+                <h4 className="text-sm font-black text-white flex items-center gap-2">
+                  <Palette className="w-4 h-4 text-sky-400" />
                   <span>{tr('Gestion des Tailles, Couleurs & Quantités', 'إدارة المقاسات والألوان والكميات')}</span>
                 </h4>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-400 mt-0.5">
                   {tr(
                     'Sélectionnez les couleurs dans la liste déroulante et ajustez les quantités (1, 10, 100 pcs...).',
                     'اختر الألوان من القائمة واضبط الكميات (1، 10، 100...).'
@@ -1249,7 +1249,7 @@ export default function EquipmentModal({
                 </p>
               </div>
 
-              <label className="flex items-center gap-2.5 cursor-pointer bg-white border border-slate-200 px-3.5 py-2 rounded-xl hover:border-slate-300 transition-colors shadow-sm">
+              <label className="flex items-center gap-2.5 cursor-pointer bg-[#14171E] border border-white/[0.08] px-3.5 py-2 rounded-xl hover:border-white/[0.18] transition-colors shadow-sm">
                 <input
                   type="checkbox"
                   checked={hasSizes}
@@ -1272,16 +1272,16 @@ export default function EquipmentModal({
                       ]);
                     }
                   }}
-                  className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 bg-white"
+                  className="w-4 h-4 rounded border-white/[0.12] text-sky-400 focus:ring-blue-500 bg-[#14171E]"
                 />
-                <span className="text-xs font-bold text-slate-800">
+                <span className="text-xs font-bold text-slate-200">
                   {tr('Cet équipement a des tailles (ex: 12oz, M, L)', 'هذه المعدة لها مقاسات (مثل 12oz, M, L)')}
                 </span>
               </label>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-white border border-slate-200 shadow-sm">
-              <span className="text-xs font-bold text-slate-700">
+            <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-[#14171E] border border-white/[0.08] shadow-sm">
+              <span className="text-xs font-bold text-slate-300">
                 {tr('Quantité par défaut pour nouvelles couleurs :', 'الكمية الافتراضية للألوان الجديدة:')}
               </span>
               <div className="flex items-center gap-1.5">
@@ -1292,8 +1292,8 @@ export default function EquipmentModal({
                     onClick={() => setNewColorDefaultQty(preset)}
                     className={`px-3 py-1 rounded-lg text-xs font-extrabold transition-all ${
                       newColorDefaultQty === preset
-                        ? 'bg-blue-600 text-white shadow-sm ring-1 ring-blue-400'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200'
+                        ? 'bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-600 text-white shadow-sm ring-1 ring-blue-400'
+                        : 'bg-[#181C25] text-slate-300 hover:bg-white/[0.14] border border-white/[0.08]'
                     }`}
                   >
                     {preset} pcs
@@ -1306,16 +1306,16 @@ export default function EquipmentModal({
             {hasSizes ? (
               <div className="space-y-4">
                 {/* Size preset chips for quick addition */}
-                <div className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-sm space-y-2.5">
+                <div className="p-3.5 rounded-xl bg-[#14171E] border border-white/[0.08] shadow-sm space-y-2.5">
                   <div className="flex items-center justify-between flex-wrap gap-2">
-                    <span className="text-xs font-black uppercase text-slate-700 tracking-wider">
+                    <span className="text-xs font-black uppercase text-slate-300 tracking-wider">
                       {category === 'gants' ? 'Tailles de Gants disponibles (4 oz à 22 oz) :' : 'Tailles suggérées :'}
                     </span>
                     {category === 'gants' && (
                       <button
                         type="button"
                         onClick={addAllStandardGloveSizes}
-                        className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 text-xs font-black transition-all shadow-sm cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-sky-500/12 hover:bg-sky-500 text-sky-400 hover:text-white border border-sky-400/25 text-xs font-black transition-all shadow-sm cursor-pointer"
                         title="Ajouter automatiquement toutes les tailles standard de 4 oz à 22 oz"
                       >
                         ⚡ Tout ajouter (4 à 22 oz)
@@ -1335,8 +1335,8 @@ export default function EquipmentModal({
                           onClick={() => addSize(szPreset)}
                           className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all shadow-sm cursor-pointer border ${
                             isAlreadyAdded
-                              ? 'bg-blue-50 text-blue-800 border-blue-300'
-                              : 'bg-white hover:bg-slate-100 text-slate-800 border-slate-200 hover:border-slate-300'
+                              ? 'bg-sky-500/12 text-sky-300 border-sky-400/35'
+                              : 'bg-[#14171E] hover:bg-white/[0.08] text-slate-200 border-white/[0.08] hover:border-white/[0.18]'
                           }`}
                         >
                           {isAlreadyAdded ? `✓ ${szPreset}` : `+ ${szPreset}`}
@@ -1352,7 +1352,7 @@ export default function EquipmentModal({
                             addSize(e.target.value);
                           }
                         }}
-                        className="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-white text-xs font-bold text-slate-700 border border-slate-300 focus:outline-none focus:border-blue-600 shadow-sm cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-[#0F1218] hover:bg-white/[0.08] text-xs font-bold text-slate-300 border border-white/[0.12] focus:outline-none focus:border-sky-400 shadow-sm cursor-pointer"
                       >
                         <option value="">+ Autre taille (4 à 22 oz)...</option>
                         {ALL_GLOVE_SIZES_RANGE.map((sz) => (
@@ -1370,12 +1370,12 @@ export default function EquipmentModal({
                   {sizesState.map((sizeEntry) => (
                     <div
                       key={sizeEntry.id}
-                      className="p-4 rounded-xl bg-white border border-slate-200 space-y-3 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5"
+                      className="p-4 rounded-xl bg-[#14171E] border border-white/[0.08] space-y-3 shadow-md shadow-black/50 ring-1 ring-white/[0.05]"
                     >
                       {/* Size row */}
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2 flex-1 max-w-md">
-                          <span className="text-xs font-extrabold text-blue-600 shrink-0">Taille :</span>
+                          <span className="text-xs font-extrabold text-sky-400 shrink-0">Taille :</span>
                           {category === 'gants' && (
                             <select
                               value={ALL_GLOVE_SIZES_RANGE.includes(sizeEntry.size) ? sizeEntry.size : '__custom__'}
@@ -1384,7 +1384,7 @@ export default function EquipmentModal({
                                   updateSizeName(sizeEntry.id, e.target.value);
                                 }
                               }}
-                              className="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-black text-blue-900 focus:outline-none focus:border-blue-600 shadow-sm cursor-pointer"
+                              className="bg-[#14171E] border border-white/[0.12] rounded-lg px-2.5 py-1.5 text-xs font-black text-sky-200 focus:outline-none focus:border-sky-400 shadow-sm cursor-pointer"
                             >
                               <option value="__custom__">Choisir (4 - 22 oz)...</option>
                               <optgroup label="Tailles Paires (Standards)">
@@ -1410,13 +1410,13 @@ export default function EquipmentModal({
                             value={sizeEntry.size}
                             onChange={(e) => updateSizeName(sizeEntry.id, e.target.value)}
                             placeholder={category === 'gants' ? 'ex: 12 oz' : 'ex: 12 oz, S, M, 4,5m'}
-                            className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-900 font-extrabold focus:outline-none focus:border-blue-600 flex-1 min-w-[70px]"
+                            className="bg-[#0F1218] border border-white/[0.08] rounded-lg px-3 py-1.5 text-xs text-white font-extrabold focus:outline-none focus:border-sky-400 flex-1 min-w-[70px]"
                           />
                         </div>
 
                         {/* Quick bulk apply to this size */}
                         <div className="flex items-center gap-2">
-                          <span className="text-xs text-slate-500 font-semibold hidden sm:inline">
+                          <span className="text-xs text-slate-400 font-semibold hidden sm:inline">
                             Remplir tout à :
                           </span>
                           <div className="flex items-center gap-1">
@@ -1425,7 +1425,7 @@ export default function EquipmentModal({
                                 key={qty}
                                 type="button"
                                 onClick={() => applyBulkQuantityToSize(sizeEntry.id, qty)}
-                                className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 border border-slate-200"
+                                className="px-2 py-0.5 rounded bg-[#181C25] hover:bg-white/[0.14] text-xs font-bold text-slate-300 border border-white/[0.08]"
                                 title={`Définir ${qty} pcs pour toutes les couleurs de ${sizeEntry.size}`}
                               >
                                 {qty}
@@ -1433,9 +1433,9 @@ export default function EquipmentModal({
                             ))}
                           </div>
 
-                          <span className="text-xs text-slate-600 font-bold pl-2 border-l border-slate-200">
+                          <span className="text-xs text-slate-400 font-bold pl-2 border-l border-white/[0.08]">
                             Total :{' '}
-                            <strong className="text-blue-700 font-black">
+                            <strong className="text-sky-400 font-black">
                               {sizeEntry.colors.reduce((s, c) => s + (Number(c.quantity) || 0), 0)} pcs
                             </strong>
                           </span>
@@ -1443,7 +1443,7 @@ export default function EquipmentModal({
                           <button
                             type="button"
                             onClick={() => removeSize(sizeEntry.id)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors ml-1"
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-300 hover:bg-rose-500/15 transition-colors ml-1"
                             title="Supprimer cette taille"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -1452,8 +1452,8 @@ export default function EquipmentModal({
                       </div>
 
                       {/* Colors of this size */}
-                      <div className="space-y-2 pt-2 border-t border-slate-200">
-                        <span className="text-xs font-bold text-slate-700 block">
+                      <div className="space-y-2 pt-2 border-t border-white/[0.08]">
+                        <span className="text-xs font-bold text-slate-300 block">
                           Couleurs sélectionnées pour la taille "{sizeEntry.size || 'Sans nom'}" :
                         </span>
 
@@ -1472,9 +1472,9 @@ export default function EquipmentModal({
                           <button
                             type="button"
                             onClick={() => addColorToSize(sizeEntry.id, 'Noir', newColorDefaultQty)}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 transition-colors"
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#181C25] hover:bg-white/[0.14] text-slate-300 text-xs font-bold border border-white/[0.08] transition-colors"
                           >
-                            <Plus className="w-3.5 h-3.5 text-blue-600" />
+                            <Plus className="w-3.5 h-3.5 text-sky-400" />
                             <span>Ajouter une couleur ({newColorDefaultQty} pcs)</span>
                           </button>
                         </div>
@@ -1487,9 +1487,9 @@ export default function EquipmentModal({
                 <button
                   type="button"
                   onClick={() => addSize()}
-                  className="w-full py-3 rounded-xl border border-dashed border-slate-300 hover:border-blue-500 bg-white hover:bg-blue-50/50 text-slate-700 hover:text-blue-600 text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
+                  className="w-full py-3 rounded-xl border border-dashed border-white/[0.12] hover:border-blue-500 bg-[#14171E] hover:bg-sky-500/10 text-slate-300 hover:text-sky-300 text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
                 >
-                  <Plus className="w-4 h-4 text-blue-600" />
+                  <Plus className="w-4 h-4 text-sky-400" />
                   <span>Ajouter une autre taille</span>
                 </button>
               </div>
@@ -1497,18 +1497,18 @@ export default function EquipmentModal({
               /* CASE B: WITHOUT SIZES (COULEURS SEULEMENT) */
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-700 block">
+                  <span className="text-xs font-bold text-slate-300 block">
                     Couleurs disponibles :
                   </span>
 
-                  <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                  <div className="flex items-center gap-1.5 text-xs text-slate-400">
                     <span>Remplir tout à :</span>
                     {[10, 50, 100].map((qty) => (
                       <button
                         key={qty}
                         type="button"
                         onClick={() => applyBulkQuantityToDirect(qty)}
-                        className="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 border border-slate-200"
+                        className="px-2 py-0.5 rounded bg-[#181C25] hover:bg-white/[0.14] text-xs font-bold text-slate-300 border border-white/[0.08]"
                       >
                         {qty} pcs
                       </button>
@@ -1529,33 +1529,33 @@ export default function EquipmentModal({
                 <button
                   type="button"
                   onClick={() => addDirectColor('Noir', newColorDefaultQty)}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200 transition-colors shadow-sm"
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#14171E] hover:bg-white/[0.08] text-slate-300 text-xs font-bold border border-white/[0.08] transition-colors shadow-sm"
                 >
-                  <Plus className="w-4 h-4 text-blue-600" />
+                  <Plus className="w-4 h-4 text-sky-400" />
                   <span>Ajouter une couleur ({newColorDefaultQty} pcs)</span>
                 </button>
               </div>
             )}
 
             {/* Total Stock Summary Banner */}
-            <div className="flex items-center justify-between p-3.5 rounded-xl bg-blue-50 border border-blue-200">
-              <span className="text-xs font-bold text-blue-900">
+            <div className="flex items-center justify-between p-3.5 rounded-xl bg-sky-500/12 border border-sky-400/25">
+              <span className="text-xs font-bold text-sky-200">
                 {tr('Stock total calculé (somme de toutes les couleurs) :', 'إجمالي المخزون المحسوب (مجموع جميع الألوان):')}
               </span>
-              <span className="text-base font-black text-blue-700">
+              <span className="text-base font-black text-sky-400">
                 {totalCalculatedQuantity} {tr('pièces', 'قطعة')}
               </span>
             </div>
           </div>
 
           {/* STEP 4: ALERT LIMIT & PRICING */}
-          <div className="p-5 rounded-2xl bg-slate-50/80 border border-slate-200 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5 space-y-3">
-            <h4 className="text-xs font-black uppercase text-slate-700 tracking-wider">
+          <div className="p-5 rounded-2xl bg-[#0F1218]/85 border border-white/[0.08] shadow-md shadow-black/50 ring-1 ring-white/[0.05] space-y-3">
+            <h4 className="text-xs font-black uppercase text-slate-300 tracking-wider">
               {tr('Tarification & Alertes', 'التسعير والتنبيهات')}
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-bold text-emerald-700 mb-1.5">
+                <label className="block text-xs font-bold text-sky-400 mb-1.5">
                   {tr(`Prix de Vente Client (${currSymbol}) *`, `سعر البيع للزبون (${currSymbol}) *`)}
                 </label>
                 <input
@@ -1566,13 +1566,13 @@ export default function EquipmentModal({
                   value={sellingPrice}
                   onChange={(e) => setSellingPrice(parseFloat(e.target.value) || 0)}
                   placeholder={tr("Ce que l'adhérent paie", 'السعر الذي يدفعه الزبون')}
-                  className="w-full bg-white border-2 border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-emerald-800 font-black focus:outline-none focus:border-emerald-600 shadow-sm"
+                  className="w-full bg-[#14171E] border-2 border-sky-400/50 rounded-xl px-3.5 py-2.5 text-sm text-sky-300 font-black focus:outline-none focus:border-sky-400 shadow-sm"
                 />
-                <p className="text-[11px] text-slate-500 mt-1">{tr("Montant payé par l'élève", 'المبلغ المدفوع من الزبون')}</p>
+                <p className="text-[11px] text-slate-400 mt-1">{tr("Montant payé par l'élève", 'المبلغ المدفوع من الزبون')}</p>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-bold text-slate-300 mb-1.5">
                   {tr(`Prix d’Achat Fournisseur (${currSymbol})`, `سعر الشراء من المورّد (${currSymbol})`)}
                 </label>
                 <input
@@ -1582,13 +1582,13 @@ export default function EquipmentModal({
                   value={costPrice}
                   onChange={(e) => setCostPrice(parseFloat(e.target.value) || 0)}
                   placeholder={tr('Ce que vous avez payé', 'تكلفة الشراء')}
-                  className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-bold focus:outline-none focus:border-blue-600 shadow-sm"
+                  className="w-full bg-[#14171E] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white font-bold focus:outline-none focus:border-sky-400 shadow-sm"
                 />
-                <div className="text-[11px] text-slate-500 mt-1 flex items-center justify-between">
+                <div className="text-[11px] text-slate-400 mt-1 flex items-center justify-between">
                   <span>{tr('Gain net :', 'الربح الصافي:')}</span>
                   <span
                     className={`font-black ${
-                      profitMargin >= 0 ? 'text-emerald-700' : 'text-rose-600'
+                      profitMargin >= 0 ? 'text-sky-400' : 'text-rose-400'
                     }`}
                   >
                     {profitMargin >= 0 ? `+${profitMargin.toFixed(1)}` : profitMargin.toFixed(1)}{' '}
@@ -1599,7 +1599,7 @@ export default function EquipmentModal({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-bold text-slate-300 mb-1.5">
                   {tr('Alerter quand le stock descend à :', 'التنبيه عند انخفاض المخزون إلى:')}
                 </label>
                 <input
@@ -1607,9 +1607,9 @@ export default function EquipmentModal({
                   min="0"
                   value={minStockAlert}
                   onChange={(e) => setMinStockAlert(parseInt(e.target.value) || 0)}
-                  className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-bold focus:outline-none focus:border-blue-600 shadow-sm"
+                  className="w-full bg-[#14171E] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white font-bold focus:outline-none focus:border-sky-400 shadow-sm"
                 />
-                <p className="text-[11px] text-slate-500 mt-1">
+                <p className="text-[11px] text-slate-400 mt-1">
                   {tr('Devient jaune quand il reste ce nombre', 'يظهر باللون الأصفر عند بلوغ هذا الحد')}
                 </p>
               </div>
@@ -1619,8 +1619,8 @@ export default function EquipmentModal({
               <div
                 className={`mt-2 p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-colors ${
                   recordExpense && totalPurchaseExpensePreview > 0
-                    ? 'bg-rose-50/70 border-rose-200'
-                    : 'bg-white border-slate-200'
+                    ? 'bg-rose-500/10 border-rose-400/25'
+                    : 'bg-[#14171E] border-white/[0.08]'
                 }`}
               >
                 <label className="flex items-start gap-2.5 cursor-pointer select-none">
@@ -1631,7 +1631,7 @@ export default function EquipmentModal({
                     className="mt-0.5 w-4 h-4 accent-rose-600 rounded cursor-pointer"
                   />
                   <div>
-                    <span className="text-xs font-black text-slate-900 block">
+                    <span className="text-xs font-black text-white block">
                       {initialData
                         ? tr(
                             `Enregistrer le réapprovisionnement (+${expenseQuantity} pcs) dans le graphique des dépenses`,
@@ -1642,7 +1642,7 @@ export default function EquipmentModal({
                             'تسجيل هذا الشراء في مخطط مصاريف المعدات'
                           )}
                     </span>
-                    <span className="text-[11px] text-slate-600 font-medium">
+                    <span className="text-[11px] text-slate-400 font-medium">
                       {tr(
                         "Calculé uniquement sur le prix d'achat fournisseur (pas le prix de vente) et déduit de la caisse.",
                         'يُحسب فقط بسعر الشراء من المورّد (وليس سعر البيع) ويُخصم من الصندوق.'
@@ -1655,7 +1655,7 @@ export default function EquipmentModal({
                   <div
                     className={`text-sm font-black ${
                       recordExpense && totalPurchaseExpensePreview > 0
-                        ? 'text-rose-700'
+                        ? 'text-rose-400'
                         : 'text-slate-400'
                     }`}
                   >
@@ -1663,7 +1663,7 @@ export default function EquipmentModal({
                       ? `−${formatCurrency(totalPurchaseExpensePreview, currency)}`
                       : '0 ' + currSymbol}
                   </div>
-                  <div className="text-[10px] font-bold text-slate-500">
+                  <div className="text-[10px] font-bold text-slate-400">
                     {expenseQuantity} × {costPrice || 0} {currSymbol}
                   </div>
                 </div>
@@ -1672,14 +1672,14 @@ export default function EquipmentModal({
           </div>
 
           {/* STEP 5: OPTIONAL DETAILS (BARCODE & DESCRIPTION) */}
-          <details className="rounded-2xl bg-slate-50 border border-slate-200 p-4 group">
-            <summary className="text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer flex items-center justify-between list-none">
+          <details className="rounded-2xl bg-[#0F1218] border border-white/[0.08] p-4 group">
+            <summary className="text-xs font-bold text-slate-400 hover:text-white cursor-pointer flex items-center justify-between list-none">
               <span>{tr('➕ Détails avancés (Code-barres, notes...) · Facultatif', '➕ تفاصيل إضافية (الباركود، ملاحظات...) · اختياري')}</span>
               <span className="text-xs text-slate-400 group-open:rotate-180 transition-transform">▼</span>
             </summary>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3 pt-3 border-t border-slate-200">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3 pt-3 border-t border-white/[0.08]">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-slate-300 mb-1">
                   {tr('Code-Barres ou Référence interne', 'الباركود أو المرجع الداخلي')}
                 </label>
                 <input
@@ -1687,12 +1687,12 @@ export default function EquipmentModal({
                   value={barcode}
                   onChange={(e) => setBarcode(e.target.value)}
                   placeholder={tr('ex: GNT-VNM-001 (laisser vide si pas besoin)', 'مثال: GNT-VNM-001 (اختياري)')}
-                  className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 shadow-sm"
+                  className="w-full bg-[#14171E] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 shadow-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-slate-300 mb-1">
                   {tr('Description / Remarques', 'الوصف / ملاحظات')}
                 </label>
                 <input
@@ -1700,25 +1700,25 @@ export default function EquipmentModal({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder={tr('ex: Matière cuir synthétique...', 'مثال: جلد صناعي، طقم قطعتين...')}
-                  className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 shadow-sm"
+                  className="w-full bg-[#14171E] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 shadow-sm"
                 />
               </div>
             </div>
           </details>
 
           {/* Modal Actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-white/[0.08]">
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-[#181C25] hover:bg-white/[0.14] text-slate-300 text-xs font-bold transition-colors cursor-pointer"
             >
               {tr('Annuler', 'إلغاء')}
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-md shadow-blue-500/20 transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+              className="flex items-center gap-2 px-6 py-2.5 rounded-xl btn-blue-gradient font-extrabold text-xs shadow-md shadow-sky-500/30 transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
             >
               <Save className="w-4 h-4" />
               <span>

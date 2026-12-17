@@ -109,9 +109,9 @@ export default function PinLockScreen({ onUnlock, lockReason = 'initial' }: PinL
   }, [pin, loading, handleVerifyPin]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#07090D]/90 backdrop-blur-xl animate-fadeIn">
       <div
-        className={`relative bg-white border-2 border-slate-200 rounded-3xl w-full max-w-sm p-6 sm:p-8 shadow-2xl text-slate-900 flex flex-col items-center space-y-6 transition-transform ${
+        className={`relative bg-[#14171E] border-2 border-white/[0.08] rounded-3xl w-full max-w-sm p-6 sm:p-8 shadow-2xl text-white flex flex-col items-center space-y-6 transition-transform ${
           shake ? 'animate-shake' : ''
         }`}
       >
@@ -119,7 +119,7 @@ export default function PinLockScreen({ onUnlock, lockReason = 'initial' }: PinL
         <button
           type="button"
           onClick={toggleLang}
-          className="absolute top-4 end-4 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 text-xs font-black transition-all cursor-pointer"
+          className="absolute top-4 end-4 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#181C25] hover:bg-sky-500/15 text-slate-300 hover:text-sky-300 border border-white/[0.08] text-xs font-black transition-all cursor-pointer"
           title={tr('Changer de langue', 'تغيير اللغة')}
         >
           <Languages className="w-3.5 h-3.5" />
@@ -128,16 +128,16 @@ export default function PinLockScreen({ onUnlock, lockReason = 'initial' }: PinL
 
         {/* Brand Logo & Title */}
         <div className="flex flex-col items-center text-center space-y-2">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/25 ring-4 ring-blue-500/10 mb-1">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/35 ring-4 ring-sky-400/15 mb-1">
             <Flame className="w-8 h-8 text-white" />
           </div>
-          <h2 className="text-xl font-black text-slate-900 tracking-tight flex items-center gap-1.5 uppercase" dir="ltr">
-            <span>KickBox<strong className="text-blue-600">Stock</strong></span>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+          <h2 className="text-xl font-black text-white tracking-tight flex items-center gap-1.5 uppercase" dir="ltr">
+            <span>KickBox<strong className="text-sky-400">Stock</strong></span>
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/12 text-sky-400 border border-sky-400/25">
               PRO
             </span>
           </h2>
-          <p className="text-xs text-slate-500 font-medium max-w-xs">
+          <p className="text-xs text-slate-400 font-medium max-w-xs">
             {tr(
               "Saisissez votre code PIN à 6 chiffres pour déverrouiller l'accès au club.",
               'أدخل رمز PIN المكون من 6 أرقام لفتح الوصول إلى تطبيق النادي.'
@@ -147,8 +147,8 @@ export default function PinLockScreen({ onUnlock, lockReason = 'initial' }: PinL
 
         {/* Lock Reason Warning Banner */}
         {lockReason === 'inactivity' && (
-          <div className="w-full p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold flex items-center gap-2.5">
-            <Clock className="w-4 h-4 text-amber-600 shrink-0" />
+          <div className="w-full p-3 rounded-2xl bg-amber-500/12 border border-amber-400/25 text-amber-200 text-xs font-bold flex items-center gap-2.5">
+            <Clock className="w-4 h-4 text-amber-400 shrink-0" />
             <span>
               {tr(
                 "Session verrouillée après 10 minutes d'inactivité.",
@@ -167,8 +167,8 @@ export default function PinLockScreen({ onUnlock, lockReason = 'initial' }: PinL
                 key={idx}
                 className={`w-4 h-4 rounded-full transition-all duration-200 ${
                   isFilled
-                    ? 'bg-blue-600 scale-125 shadow-md shadow-blue-500/40'
-                    : 'bg-slate-200 border-2 border-slate-300'
+                    ? 'bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-600 scale-125 shadow-md shadow-blue-500/40'
+                    : 'bg-white/[0.10] border-2 border-white/[0.12]'
                 }`}
               />
             );
@@ -177,15 +177,15 @@ export default function PinLockScreen({ onUnlock, lockReason = 'initial' }: PinL
 
         {/* Error message */}
         {error && (
-          <div className="p-2.5 px-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold text-center w-full animate-fadeIn">
+          <div className="p-2.5 px-3 rounded-xl bg-rose-500/12 border border-rose-400/25 text-rose-400 text-xs font-bold text-center w-full animate-fadeIn">
             {error}
           </div>
         )}
 
         {/* Loading status */}
         {loading && (
-          <div className="flex items-center gap-2 text-xs text-blue-600 font-bold">
-            <div className="w-3.5 h-3.5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+          <div className="flex items-center gap-2 text-xs text-sky-400 font-bold">
+            <div className="w-3.5 h-3.5 border-2 border-sky-400/60 border-t-transparent rounded-full animate-spin" />
             <span>{tr('Vérification du code...', 'جارٍ التحقق من الرمز...')}</span>
           </div>
         )}
@@ -198,7 +198,7 @@ export default function PinLockScreen({ onUnlock, lockReason = 'initial' }: PinL
               type="button"
               disabled={loading}
               onClick={() => handleKeyPress(String(num))}
-              className="h-14 sm:h-16 rounded-2xl bg-slate-50 hover:bg-blue-50 hover:border-blue-300 active:bg-blue-600 active:text-white border border-slate-200 text-xl font-black text-slate-800 transition-all flex items-center justify-center shadow-sm cursor-pointer disabled:opacity-50"
+              className="h-14 sm:h-16 rounded-2xl bg-[#0F1218] hover:bg-sky-500/15 hover:border-sky-400/40 active:bg-blue-600 active:text-white border border-white/[0.08] text-xl font-black text-slate-200 transition-all flex items-center justify-center shadow-sm cursor-pointer disabled:opacity-50"
             >
               {num}
             </button>
@@ -209,7 +209,7 @@ export default function PinLockScreen({ onUnlock, lockReason = 'initial' }: PinL
             type="button"
             disabled={loading || pin.length === 0}
             onClick={handleClear}
-            className="h-14 sm:h-16 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-black text-slate-500 transition-all flex items-center justify-center shadow-sm cursor-pointer disabled:opacity-30"
+            className="h-14 sm:h-16 rounded-2xl bg-[#0F1218] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-black text-slate-400 transition-all flex items-center justify-center shadow-sm cursor-pointer disabled:opacity-30"
           >
             {tr('ANNULER', 'مسح')}
           </button>
@@ -219,7 +219,7 @@ export default function PinLockScreen({ onUnlock, lockReason = 'initial' }: PinL
             type="button"
             disabled={loading}
             onClick={() => handleKeyPress('0')}
-            className="h-14 sm:h-16 rounded-2xl bg-slate-50 hover:bg-blue-50 hover:border-blue-300 active:bg-blue-600 active:text-white border border-slate-200 text-xl font-black text-slate-800 transition-all flex items-center justify-center shadow-sm cursor-pointer disabled:opacity-50"
+            className="h-14 sm:h-16 rounded-2xl bg-[#0F1218] hover:bg-sky-500/15 hover:border-sky-400/40 active:bg-blue-600 active:text-white border border-white/[0.08] text-xl font-black text-slate-200 transition-all flex items-center justify-center shadow-sm cursor-pointer disabled:opacity-50"
           >
             0
           </button>
@@ -229,7 +229,7 @@ export default function PinLockScreen({ onUnlock, lockReason = 'initial' }: PinL
             type="button"
             disabled={loading || pin.length === 0}
             onClick={handleDelete}
-            className="h-14 sm:h-16 rounded-2xl bg-slate-50 hover:bg-rose-50 hover:border-rose-300 border border-slate-200 text-slate-600 hover:text-rose-600 transition-all flex items-center justify-center shadow-sm cursor-pointer disabled:opacity-30"
+            className="h-14 sm:h-16 rounded-2xl bg-[#0F1218] hover:bg-rose-500/15 hover:border-rose-400/40 border border-white/[0.08] text-slate-400 hover:text-rose-300 transition-all flex items-center justify-center shadow-sm cursor-pointer disabled:opacity-30"
             title={tr('Effacer le dernier chiffre', 'حذف الرقم الأخير')}
           >
             <Delete className="w-5 h-5" />
@@ -240,7 +240,7 @@ export default function PinLockScreen({ onUnlock, lockReason = 'initial' }: PinL
         <div className="pt-1 text-center">
           <p className="text-[11px] text-slate-400 font-medium">
             {tr('💡 Code initial : ', '💡 الرمز الأولي: ')}
-            <strong className="text-slate-600 font-bold" dir="ltr">777777</strong>
+            <strong className="text-slate-400 font-bold" dir="ltr">777777</strong>
           </p>
           <p className="text-[10px] text-slate-400 mt-0.5">
             {tr(

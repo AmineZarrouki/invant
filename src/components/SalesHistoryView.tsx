@@ -313,15 +313,15 @@ export default function SalesHistoryView({
   };
 
   return (
-    <div className="space-y-6 animate-fadeIn text-slate-900">
+    <div className="space-y-6 animate-fadeIn text-white">
       {/* Subtab Navigation */}
-      <div className="flex flex-wrap items-center gap-2 p-1.5 bg-white border border-slate-200 rounded-2xl w-fit shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5">
+      <div className="flex flex-wrap items-center gap-2 p-1.5 bg-[#14171E] border border-white/[0.08] rounded-2xl w-fit shadow-md shadow-black/50 ring-1 ring-white/[0.05]">
         <button
           onClick={() => setSubTab('sales')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
             currentSubTab === 'sales'
-              ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              ? 'bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-600 text-white shadow-md shadow-sky-500/30'
+              : 'text-slate-400 hover:text-white hover:bg-white/[0.08]'
           }`}
         >
           <History className="w-4 h-4" />
@@ -330,7 +330,7 @@ export default function SalesHistoryView({
             className={`text-xs px-2 py-0.5 rounded-full font-bold shadow-sm ${
               currentSubTab === 'sales'
                 ? 'bg-white/20 text-white'
-                : 'bg-slate-100 text-slate-700'
+                : 'bg-[#181C25] text-slate-300'
             }`}
           >
             {groupedTransactions.length}
@@ -341,8 +341,8 @@ export default function SalesHistoryView({
           onClick={() => setSubTab('expenses')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
             currentSubTab === 'expenses'
-              ? 'bg-rose-600 text-white shadow-md shadow-rose-500/20'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              ? 'bg-rose-600 text-white shadow-md shadow-rose-500/30'
+              : 'text-slate-400 hover:text-white hover:bg-white/[0.08]'
           }`}
         >
           <Receipt className="w-4 h-4" />
@@ -351,7 +351,7 @@ export default function SalesHistoryView({
             className={`text-xs px-2 py-0.5 rounded-full font-bold shadow-sm ${
               currentSubTab === 'expenses'
                 ? 'bg-white/20 text-white'
-                : 'bg-rose-50 text-rose-700 border border-rose-200'
+                : 'bg-rose-500/12 text-rose-400 border border-rose-400/25'
             }`}
           >
             {expenses.length}
@@ -365,8 +365,8 @@ export default function SalesHistoryView({
           }}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
             currentSubTab === 'audit'
-              ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              ? 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-md shadow-blue-500/30'
+              : 'text-slate-400 hover:text-white hover:bg-white/[0.08]'
           }`}
         >
           <Activity className="w-4 h-4" />
@@ -375,7 +375,7 @@ export default function SalesHistoryView({
             className={`text-xs px-2 py-0.5 rounded-full font-bold shadow-sm ${
               currentSubTab === 'audit'
                 ? 'bg-white/20 text-white'
-                : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                : 'bg-indigo-500/12 text-indigo-300 border border-indigo-400/25'
             }`}
           >
             {auditLogs.length}
@@ -387,7 +387,7 @@ export default function SalesHistoryView({
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
             currentSubTab === 'deletions'
               ? 'bg-slate-800 text-white shadow-md shadow-slate-500/20'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              : 'text-slate-400 hover:text-white hover:bg-white/[0.08]'
           }`}
         >
           <RotateCcw className="w-4 h-4" />
@@ -396,7 +396,7 @@ export default function SalesHistoryView({
             className={`text-xs px-2 py-0.5 rounded-full font-bold shadow-sm ${
               currentSubTab === 'deletions'
                 ? 'bg-white/20 text-white'
-                : 'bg-rose-50 text-rose-700 border border-rose-200'
+                : 'bg-rose-500/12 text-rose-400 border border-rose-400/25'
             }`}
           >
             {deletions.length}
@@ -433,11 +433,11 @@ export default function SalesHistoryView({
         <>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-                <History className="w-6 h-6 text-blue-600" />
+              <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
+                <History className="w-6 h-6 text-sky-400" />
                 <span>{tr('Historique des Ventes & Transactions', 'سجل المبيعات والمعاملات')}</span>
               </h2>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-400 mt-1">
                 {tr(
                   'Journal complet des ventes, réintégration automatique en stock par taille/couleur en cas d’annulation',
                   'سجل كامل للمبيعات مع إعادة تلقائية للمخزون حسب المقاس واللون عند إلغاء أي عملية بيع'
@@ -448,47 +448,47 @@ export default function SalesHistoryView({
             <button
               onClick={exportSalesCSV}
               disabled={sales.length === 0}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors border border-slate-200 disabled:opacity-40 shadow-sm cursor-pointer"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#14171E] hover:bg-white/[0.05] text-slate-300 text-xs font-bold transition-colors border border-white/[0.08] disabled:opacity-40 shadow-sm cursor-pointer"
             >
-              <Download className="w-4 h-4 text-slate-500" />
+              <Download className="w-4 h-4 text-slate-400" />
               <span>{tr('Exporter CSV', 'تصدير CSV')}</span>
             </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5 hover:shadow-lg transition-all">
-              <span className="text-xs uppercase font-bold text-slate-500">
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#14171E] border border-white/[0.08] shadow-md shadow-black/50 ring-1 ring-white/[0.05] hover:shadow-lg transition-all">
+              <span className="text-xs uppercase font-bold text-slate-400">
                 {tr('Total Ventes (Filtrées)', 'إجمالي المبيعات (المصفّاة)')}
               </span>
-              <div className="text-2xl font-black text-slate-900 mt-1">
+              <div className="text-2xl font-black text-white mt-1">
                 {filteredTransactions.length}{' '}
                 {tr(filteredTransactions.length > 1 ? 'ventes' : 'vente', 'عملية بيع')}
               </div>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-400 mt-1">
                 {totalUnits} {tr('articles vendus au dojo', 'قطعة مباعة في النادي')}
               </p>
             </div>
 
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5 hover:shadow-lg transition-all">
-              <span className="text-xs uppercase font-bold text-blue-600">
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#14171E] border border-white/[0.08] shadow-md shadow-black/50 ring-1 ring-white/[0.05] hover:shadow-lg transition-all">
+              <span className="text-xs uppercase font-bold text-sky-400">
                 {tr('Chiffre d’Affaires', 'رقم المعاملات')}
               </span>
-              <div className="text-2xl font-black text-blue-600 mt-1">
+              <div className="text-2xl font-black text-sky-400 mt-1">
                 {formatCurrency(totalRevenue, currency)}
               </div>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-400 mt-1">
                 {tr('Encaissé sur la sélection', 'المبلغ المحصّل من المبيعات المحددة')}
               </p>
             </div>
 
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5 hover:shadow-lg transition-all">
-              <span className="text-xs uppercase font-bold text-emerald-600">
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#14171E] border border-white/[0.08] shadow-md shadow-black/50 ring-1 ring-white/[0.05] hover:shadow-lg transition-all">
+              <span className="text-xs uppercase font-bold text-sky-400">
                 {tr('Marge Nette Réalisée', 'الربح الصافي المحقّق')}
               </span>
-              <div className="text-2xl font-black text-emerald-600 mt-1">
+              <div className="text-2xl font-black text-sky-400 mt-1">
                 +{formatCurrency(totalProfit, currency)}
               </div>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-400 mt-1">
                 {tr('Bénéfice calculé après coût matériel', 'الربح المحسوب بعد خصم تكلفة الشراء')}
               </p>
             </div>
@@ -501,7 +501,7 @@ export default function SalesHistoryView({
             onSaveMonthlyAdjustment={onSaveMonthlyAdjustment}
           />
 
-          <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 flex flex-col sm:flex-row gap-3 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#14171E] border border-white/[0.08] flex flex-col sm:flex-row gap-3 shadow-md shadow-black/50 ring-1 ring-white/[0.05]">
             <div className="flex-1 relative">
               <Search
                 className={`w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 ${
@@ -516,7 +516,7 @@ export default function SalesHistoryView({
                   'Rechercher par article, client, taille, couleur...',
                   'ابحث بالمنتج أو الزبون أو المقاس أو اللون...'
                 )}
-                className={`w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white font-medium shadow-inner ${
+                className={`w-full bg-[#0F1218] border border-white/[0.08] rounded-xl py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 focus:bg-[#141923] font-medium shadow-inner ${
                   isAr ? 'pr-10 pl-4' : 'pl-10 pr-4'
                 }`}
               />
@@ -525,7 +525,7 @@ export default function SalesHistoryView({
             <select
               value={paymentFilter}
               onChange={(e) => setPaymentFilter(e.target.value)}
-              className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-600 focus:bg-white cursor-pointer shadow-sm"
+              className="bg-[#0F1218] border border-white/[0.08] rounded-xl px-3 py-2 text-xs font-bold text-slate-300 focus:outline-none focus:border-sky-400 focus:bg-[#141923] cursor-pointer shadow-sm"
             >
               <option value="all">{tr('Tous les modes de paiement', 'جميع طرق الدفع')}</option>
               <option value="cash">{tr('Espèces', 'نقداً')}</option>
@@ -536,30 +536,30 @@ export default function SalesHistoryView({
           </div>
 
           {filteredTransactions.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-slate-500 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5">
+            <div className="bg-[#14171E] border border-white/[0.08] rounded-2xl p-12 text-center text-slate-400 shadow-md shadow-black/50 ring-1 ring-white/[0.05]">
               <History className="w-10 h-10 mx-auto text-slate-400 mb-2 opacity-50" />
-              <p className="text-sm font-semibold text-slate-700">
+              <p className="text-sm font-semibold text-slate-300">
                 {tr('Aucune vente ne correspond à ces critères.', 'لا توجد مبيعات تطابق هذه المعايير.')}
               </p>
             </div>
           ) : (
-            <div className="bg-white border-2 border-slate-200 rounded-3xl overflow-hidden shadow-lg shadow-slate-200/80 ring-1 ring-slate-900/5">
+            <div className="bg-[#14171E] border-2 border-white/[0.08] rounded-3xl overflow-hidden shadow-lg shadow-black/50 ring-1 ring-white/[0.05]">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b-2 border-slate-300 bg-slate-100/80 text-xs font-black text-slate-700 uppercase tracking-wider">
-                      <th className="py-4 px-4 border-r border-slate-200/80">{tr('Date & Heure', 'التاريخ والوقت')}</th>
-                      <th className="py-4 px-4 border-r border-slate-200/80">{tr('Article(s) Vendu(s)', 'المنتجات المباعة')}</th>
-                      <th className="py-4 px-3 border-r border-slate-200/80">{tr('Qté', 'الكمية')}</th>
-                      <th className="py-4 px-3 border-r border-slate-200/80">{tr('Prix Unit.', 'سعر الوحدة')}</th>
-                      <th className="py-4 px-3 border-r border-slate-200/80">{tr('Montant Total', 'المجموع')}</th>
-                      <th className="py-4 px-3 border-r border-slate-200/80">{tr('Bénéfice', 'الربح')}</th>
-                      <th className="py-4 px-3 border-r border-slate-200/80">{tr('Client', 'الزبون')}</th>
-                      <th className="py-4 px-3 border-r border-slate-200/80">{tr('Paiement', 'الدفع')}</th>
+                    <tr className="border-b-2 border-white/[0.12] bg-[#181C25]/90 text-xs font-black text-slate-300 uppercase tracking-wider">
+                      <th className="py-4 px-4 border-r border-white/[0.08]">{tr('Date & Heure', 'التاريخ والوقت')}</th>
+                      <th className="py-4 px-4 border-r border-white/[0.08]">{tr('Article(s) Vendu(s)', 'المنتجات المباعة')}</th>
+                      <th className="py-4 px-3 border-r border-white/[0.08]">{tr('Qté', 'الكمية')}</th>
+                      <th className="py-4 px-3 border-r border-white/[0.08]">{tr('Prix Unit.', 'سعر الوحدة')}</th>
+                      <th className="py-4 px-3 border-r border-white/[0.08]">{tr('Montant Total', 'المجموع')}</th>
+                      <th className="py-4 px-3 border-r border-white/[0.08]">{tr('Bénéfice', 'الربح')}</th>
+                      <th className="py-4 px-3 border-r border-white/[0.08]">{tr('Client', 'الزبون')}</th>
+                      <th className="py-4 px-3 border-r border-white/[0.08]">{tr('Paiement', 'الدفع')}</th>
                       <th className="py-4 px-4 text-right">{tr('Action', 'إجراء')}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y-2 divide-slate-200 text-xs">
+                  <tbody className="divide-y-2 divide-white/[0.07] text-xs">
                     {filteredTransactions.map((tx) => {
                       const isExpanded = Boolean(expandedKeys[tx.key]);
                       const singleLine = tx.lines[0];
@@ -568,21 +568,21 @@ export default function SalesHistoryView({
                         <React.Fragment key={tx.key}>
                           <tr
                             onClick={tx.isGrouped ? () => toggleExpand(tx.key) : undefined}
-                            className={`border-b-2 border-slate-200 transition-colors ${
+                            className={`border-b-2 border-white/[0.08] transition-colors ${
                               tx.isGrouped
-                                ? 'hover:bg-emerald-50/40 cursor-pointer'
-                                : 'hover:bg-blue-50/40'
-                            } ${isExpanded ? 'bg-emerald-50/30' : ''}`}
+                                ? 'hover:bg-sky-500/[0.08] cursor-pointer'
+                                : 'hover:bg-sky-500/10'
+                            } ${isExpanded ? 'bg-sky-500/[0.08]' : ''}`}
                           >
-                            <td className="py-4 px-4 text-slate-500 whitespace-nowrap border-r border-slate-200/60 font-medium">
+                            <td className="py-4 px-4 text-slate-400 whitespace-nowrap border-r border-white/[0.06] font-medium">
                               {formatLocaleDateTime(tx.date, lang)}
                             </td>
-                            <td className="py-4 px-4 border-r border-slate-200/60">
+                            <td className="py-4 px-4 border-r border-white/[0.06]">
                               {tx.isGrouped ? (
                                 <div className="space-y-1">
                                   <div className="flex items-center gap-2 flex-wrap">
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-black shadow-xs">
-                                      <ShoppingCart className="w-3 h-3 text-emerald-600" />
+                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-500/12 text-sky-300 border border-sky-400/25 text-[11px] font-black shadow-xs">
+                                      <ShoppingCart className="w-3 h-3 text-sky-400" />
                                       <span>
                                         {tr(
                                           `Panier · ${tx.lines.length} articles`,
@@ -595,11 +595,11 @@ export default function SalesHistoryView({
                                         <ChevronDown className="w-3 h-3" />
                                       )}
                                     </span>
-                                    <span className="font-bold text-slate-900">
+                                    <span className="font-bold text-white">
                                       {tx.summaryTitle}
                                     </span>
                                   </div>
-                                  <div className="text-[11px] text-slate-500 font-medium">
+                                  <div className="text-[11px] text-slate-400 font-medium">
                                     {tr(
                                       `Cliquez pour ${isExpanded ? 'masquer' : 'voir'} le détail des ${tx.lines.length} articles`,
                                       `اضغط لـ${isExpanded ? 'إخفاء' : 'عرض'} تفاصيل ${tx.lines.length} أصناف`
@@ -608,10 +608,10 @@ export default function SalesHistoryView({
                                 </div>
                               ) : (
                                 <>
-                                  <div className="font-bold text-slate-900">
+                                  <div className="font-bold text-white">
                                     {singleLine?.equipmentName || tx.summaryTitle}
                                   </div>
-                                  <div className="text-xs text-slate-500 mt-0.5 font-medium">
+                                  <div className="text-xs text-slate-400 mt-0.5 font-medium">
                                     {[singleLine?.brand, singleLine?.size, singleLine?.color]
                                       .filter(Boolean)
                                       .join(' • ')}
@@ -619,31 +619,31 @@ export default function SalesHistoryView({
                                 </>
                               )}
                             </td>
-                            <td className="py-4 px-3 border-r border-slate-200/60 whitespace-nowrap">
-                              <span className="font-black text-slate-900 px-2 py-0.5 rounded bg-slate-100 border border-slate-200 shadow-sm">
+                            <td className="py-4 px-3 border-r border-white/[0.06] whitespace-nowrap">
+                              <span className="font-black text-white px-2 py-0.5 rounded bg-[#181C25] border border-white/[0.08] shadow-sm">
                                 {tx.totalQuantity}x
                               </span>
                             </td>
-                            <td className="py-4 px-3 text-slate-600 font-semibold border-r border-slate-200/60 whitespace-nowrap">
+                            <td className="py-4 px-3 text-slate-400 font-semibold border-r border-white/[0.06] whitespace-nowrap">
                               {tx.isGrouped ? (
-                                <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                                <span className="text-[11px] font-bold text-sky-400 bg-sky-500/12 px-2 py-0.5 rounded border border-sky-400/25">
                                   {tr('Groupé', 'مجمّع')}
                                 </span>
                               ) : (
                                 formatCurrency(singleLine?.unitPrice || 0, currency)
                               )}
                             </td>
-                            <td className="py-4 px-3 font-black text-blue-600 border-r border-slate-200/60 whitespace-nowrap">
+                            <td className="py-4 px-3 font-black text-sky-400 border-r border-white/[0.06] whitespace-nowrap">
                               {formatCurrency(tx.totalPrice, currency)}
                             </td>
-                            <td className="py-4 px-3 font-bold text-emerald-700 border-r border-slate-200/60 whitespace-nowrap">
+                            <td className="py-4 px-3 font-bold text-sky-400 border-r border-white/[0.06] whitespace-nowrap">
                               +{formatCurrency(tx.totalProfit, currency)}
                             </td>
-                            <td className="py-4 px-3 text-slate-800 font-semibold border-r border-slate-200/60">
+                            <td className="py-4 px-3 text-slate-200 font-semibold border-r border-white/[0.06]">
                               {tx.buyerName || tr('Client', 'زبون')}
                             </td>
-                            <td className="py-4 px-3 border-r border-slate-200/60">
-                              <span className="px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 shadow-sm">
+                            <td className="py-4 px-3 border-r border-white/[0.06]">
+                              <span className="px-2 py-0.5 rounded text-xs font-bold bg-[#181C25] text-slate-300 border border-white/[0.08] shadow-sm">
                                 {getPaymentLabel(tx.paymentMethod, lang)}
                               </span>
                             </td>
@@ -654,7 +654,7 @@ export default function SalesHistoryView({
                               <button
                                 onClick={() => handleRefundTransaction(tx)}
                                 disabled={loadingRefundKey === tx.key}
-                                className="flex items-center gap-1 ml-auto px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 text-slate-600 text-xs font-bold transition-colors border border-slate-200 disabled:opacity-40 cursor-pointer shadow-sm"
+                                className="flex items-center gap-1 ml-auto px-2.5 py-1 rounded-lg bg-[#181C25] hover:bg-rose-500/15 hover:text-rose-300 hover:border-rose-400/40 text-slate-400 text-xs font-bold transition-colors border border-white/[0.08] disabled:opacity-40 cursor-pointer shadow-sm"
                                 title={
                                   tx.isGrouped
                                     ? tr(
@@ -679,10 +679,10 @@ export default function SalesHistoryView({
 
                           {/* Expanded detail lines for grouped Panier checkout */}
                           {tx.isGrouped && isExpanded && (
-                            <tr className="bg-slate-50/90 border-b-2 border-slate-200">
+                            <tr className="bg-[#0F1218]/90 border-b-2 border-white/[0.08]">
                               <td colSpan={9} className="px-5 py-3.5">
-                                <div className="rounded-2xl bg-white border border-emerald-200/90 p-3.5 shadow-xs space-y-2">
-                                  <div className="flex items-center justify-between text-[11px] font-black uppercase tracking-wider text-emerald-800 pb-1.5 border-b border-slate-100">
+                                <div className="rounded-2xl bg-[#11141C] border border-sky-400/25 p-3.5 space-y-2">
+                                  <div className="flex items-center justify-between text-[11px] font-black uppercase tracking-wider text-sky-300 pb-1.5 border-b border-white/[0.06]">
                                     <span>
                                       {tr(
                                         `Détail de la vente groupée (${tx.lines.length} articles · ${tx.totalQuantity} pièces)`,
@@ -690,26 +690,26 @@ export default function SalesHistoryView({
                                       )}
                                     </span>
                                     {tx.notes && (
-                                      <span className="normal-case font-medium text-slate-500">
+                                      <span className="normal-case font-medium text-slate-400">
                                         {tr('Note :', 'ملاحظة:')} {tx.notes}
                                       </span>
                                     )}
                                   </div>
-                                  <div className="divide-y divide-slate-100">
+                                  <div className="divide-y divide-white/[0.06]">
                                     {tx.lines.map((line, lIdx) => (
                                       <div
                                         key={`${tx.key}-line-${lIdx}`}
                                         className="py-2 flex items-center justify-between gap-3 flex-wrap text-xs"
                                       >
                                         <div className="flex items-center gap-2.5 min-w-0">
-                                          <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-black text-slate-800 text-[11px]">
+                                          <span className="px-2 py-0.5 rounded bg-[#181C25] border border-white/[0.08] font-black text-slate-200 text-[11px]">
                                             {line.quantity}x
                                           </span>
                                           <div className="min-w-0">
-                                            <span className="font-bold text-slate-900">
+                                            <span className="font-bold text-white">
                                               {line.equipmentName}
                                             </span>
-                                            <span className="text-slate-500 mx-2 text-[11px]">
+                                            <span className="text-slate-400 mx-2 text-[11px]">
                                               {[line.brand, line.size, line.color]
                                                 .filter(Boolean)
                                                 .join(' • ')}
@@ -717,13 +717,13 @@ export default function SalesHistoryView({
                                           </div>
                                         </div>
                                         <div className="flex items-center gap-4 shrink-0 text-[11px]">
-                                          <span className="text-slate-500 font-semibold">
+                                          <span className="text-slate-400 font-semibold">
                                             {formatCurrency(line.unitPrice, currency)} / {tr('u', 'وحدة')}
                                           </span>
-                                          <span className="font-black text-blue-700">
+                                          <span className="font-black text-sky-400">
                                             {formatCurrency(line.totalPrice, currency)}
                                           </span>
-                                          <span className="font-bold text-emerald-700">
+                                          <span className="font-bold text-sky-400">
                                             +{formatCurrency(line.profit, currency)} {tr('net', 'صافي')}
                                           </span>
                                         </div>

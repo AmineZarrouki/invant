@@ -1448,7 +1448,7 @@ export default function Home() {
   );
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col font-sans selection:bg-blue-600 selection:text-white">
+    <div className="min-h-screen bg-[#090B0E] text-slate-100 flex flex-col font-sans selection:bg-sky-500 selection:text-white">
       {/* Top Navigation */}
       <Navbar
         activeTab={activeTab}
@@ -1475,9 +1475,9 @@ export default function Home() {
       {/* Main Content Area */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {loading ? (
-          <div className="min-h-[50vh] flex flex-col items-center justify-center gap-3 text-slate-500">
-            <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-            <p className="text-sm font-bold text-slate-700">
+          <div className="min-h-[50vh] flex flex-col items-center justify-center gap-3 text-slate-400">
+            <div className="w-10 h-10 border-4 border-sky-400 border-t-transparent rounded-full animate-spin shadow-[0_0_20px_rgba(56,189,248,0.4)]"></div>
+            <p className="text-sm font-bold text-slate-300">
               {tr('Chargement de votre stock kickboxing...', 'جارٍ تحميل مخزون الكيك بوكسينغ...')}
             </p>
           </div>

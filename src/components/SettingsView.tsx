@@ -169,14 +169,14 @@ export default function SettingsView({
   };
 
   return (
-    <div className="space-y-6 animate-fadeIn text-slate-900">
+    <div className="space-y-6 animate-fadeIn text-white">
       {/* Header */}
       <div>
-        <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-          <Database className="w-6 h-6 text-blue-600" />
+        <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
+          <Database className="w-6 h-6 text-sky-400" />
           <span>{tr('Gestion de la Base de Données & Paramètres', 'إدارة قاعدة البيانات والإعدادات')}</span>
         </h2>
-        <p className="text-xs text-slate-500 mt-1">
+        <p className="text-xs text-slate-400 mt-1">
           {tr(
             'Persistance des données, sauvegardes JSON, import/export, langue et devises',
             'حفظ البيانات، النسخ الاحتياطي بصيغة JSON، الاستيراد والتصدير، اللغة والعملات'
@@ -185,39 +185,39 @@ export default function SettingsView({
       </div>
 
       {successMsg && (
-        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2 shadow-sm font-semibold">
-          <CheckCircle2 className="w-4 h-4 flex-shrink-0 text-emerald-600" />
+        <div className="p-4 rounded-xl bg-sky-500/12 border border-sky-400/25 text-sky-300 text-xs flex items-center gap-2 shadow-sm font-semibold">
+          <CheckCircle2 className="w-4 h-4 flex-shrink-0 text-sky-400" />
           <span>{successMsg}</span>
         </div>
       )}
 
       {/* Cloud & Storage Status Banner */}
-      <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5 space-y-3">
+      <div className="p-5 rounded-2xl bg-[#14171E] border border-white/[0.08] shadow-md shadow-black/50 ring-1 ring-white/[0.05] space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className={`w-11 h-11 rounded-2xl flex items-center justify-center font-bold shrink-0 ${
               storageStatus?.isCloud
-                ? 'bg-emerald-50 text-emerald-600 border border-emerald-200 shadow-sm'
-                : 'bg-blue-50 text-blue-600 border border-blue-200 shadow-sm'
+                ? 'bg-sky-500/12 text-sky-400 border border-sky-400/25 shadow-sm'
+                : 'bg-sky-500/12 text-sky-400 border border-sky-400/25 shadow-sm'
             }`}>
               {storageStatus?.isCloud ? <Cloud className="w-6 h-6" /> : <Server className="w-6 h-6" />}
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-sm font-black text-slate-900">
+                <h3 className="text-sm font-black text-white">
                   {tr('Moteur de Stockage :', 'محرك التخزين:')} {storageStatus?.provider || tr('Chargement...', 'جارٍ التحميل...')}
                 </h3>
                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
                   storageStatus?.isCloud
-                    ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                    : 'bg-blue-50 text-blue-800 border border-blue-200'
+                    ? 'bg-sky-500/12 text-sky-300 border border-sky-400/25'
+                    : 'bg-sky-500/12 text-sky-300 border border-sky-400/25'
                 }`}>
                   {storageStatus?.isCloud
-                    ? tr('🟢 Cloud Sync', '🟢 مزامنة سحابية')
+                    ? tr('🔵 Cloud Sync', '🔵 مزامنة سحابية')
                     : tr('⚡ Hybride (Local & Hosted)', '⚡ هجين (محلي وسحابي)')}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-400 mt-0.5">
                 {storageStatus?.isCloud
                   ? tr(
                       'Vos données sont sauvegardées en temps réel dans votre base de données Cloud et synchronisées sur tous vos appareils.',
@@ -235,11 +235,11 @@ export default function SettingsView({
             <button
               type="button"
               onClick={onOpenAuditLogs}
-              className="flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-black transition-all shadow-sm shrink-0 cursor-pointer"
+              className="flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-500/12 hover:bg-indigo-500/20 text-indigo-300 border border-indigo-400/25 text-xs font-black transition-all shadow-sm shrink-0 cursor-pointer"
             >
               <Activity className="w-4 h-4" />
               <span>{tr('Journal des Transactions DB', 'سجل معاملات قاعدة البيانات')}</span>
-              <span className="px-1.5 py-0.5 rounded-md bg-indigo-600 text-white text-[10px]">
+              <span className="px-1.5 py-0.5 rounded-md bg-gradient-to-r from-blue-500 to-indigo-600 text-white text-[10px]">
                 {auditLogs.length}
               </span>
             </button>
@@ -248,9 +248,9 @@ export default function SettingsView({
 
         {/* Free Cloud Database Setup Instructions (Collapsible) */}
         {!storageStatus?.isCloud && (
-          <details className="mt-3 p-4 rounded-xl bg-slate-50 border border-slate-200 group">
-            <summary className="cursor-pointer text-xs font-bold text-slate-700 hover:text-blue-600 flex items-center justify-between list-none">
-              <span className="flex items-center gap-1.5 font-black text-blue-700">
+          <details className="mt-3 p-4 rounded-xl bg-[#0F1218] border border-white/[0.08] group">
+            <summary className="cursor-pointer text-xs font-bold text-slate-300 hover:text-sky-300 flex items-center justify-between list-none">
+              <span className="flex items-center gap-1.5 font-black text-sky-400">
                 <Sparkles className="w-4 h-4" />
                 {tr(
                   'Comment activer la synchronisation Cloud gratuite (Upstash Redis) en 3 clics sur Vercel ?',
@@ -259,14 +259,14 @@ export default function SettingsView({
               </span>
               <span className="text-xs text-slate-400 group-open:rotate-180 transition-transform">▼</span>
             </summary>
-            <div className="pt-3 mt-2 border-t border-slate-200 text-xs text-slate-600 space-y-2 leading-relaxed">
+            <div className="pt-3 mt-2 border-t border-white/[0.08] text-xs text-slate-400 space-y-2 leading-relaxed">
               <p>
                 {tr(
                   'Pour synchroniser vos modifications entre plusieurs téléphones ou ordinateurs, Vercel propose une base de données Redis gratuite (Upstash) intégrée :',
                   'لمزامنة تعديلاتك بين عدة هواتف أو حواسيب، يوفر Vercel قاعدة بيانات Redis مجانية (Upstash) مدمجة:'
                 )}
               </p>
-              <ol className="list-decimal list-inside space-y-1 font-medium pl-1 text-slate-700">
+              <ol className="list-decimal list-inside space-y-1 font-medium pl-1 text-slate-300">
                 <li>
                   {tr('Allez sur le tableau de bord de votre projet sur ', 'انتقل إلى لوحة تحكم مشروعك على ')}
                   <strong>vercel.com</strong>.
@@ -289,10 +289,10 @@ export default function SettingsView({
                   {tr('. Vercel ajoute automatiquement les clés de connexion !', '. سيضيف Vercel مفاتيح الاتصال تلقائياً!')}
                 </li>
               </ol>
-              <p className="text-slate-500 text-[11px] pt-1">
+              <p className="text-slate-400 text-[11px] pt-1">
                 {tr(
-                  "Dès la reconnexion, l'application passera automatiquement au statut 🟢 Cloud Sync sans aucune manipulation de code !",
-                  'بمجرد إعادة الاتصال، سينتقل التطبيق تلقائياً إلى حالة 🟢 مزامنة سحابية بدون أي تعديل برمجي!'
+                  "Dès la reconnexion, l'application passera automatiquement au statut 🔵 Cloud Sync sans aucune manipulation de code !",
+                  'بمجرد إعادة الاتصال، سينتقل التطبيق تلقائياً إلى حالة 🔵 مزامنة سحابية بدون أي تعديل برمجي!'
                 )}
               </p>
             </div>
@@ -301,14 +301,14 @@ export default function SettingsView({
       </div>
 
       {/* Language Switcher (FR / العربية) */}
-      <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5">
+      <div className="p-5 rounded-2xl bg-[#14171E] border border-white/[0.08] shadow-md shadow-black/50 ring-1 ring-white/[0.05]">
         <div className="flex items-center gap-2 mb-1">
-          <Languages className="w-4 h-4 text-blue-600" />
-          <h3 className="text-sm font-bold text-slate-900">
+          <Languages className="w-4 h-4 text-sky-400" />
+          <h3 className="text-sm font-bold text-white">
             {tr("Langue de l'interface", 'لغة الواجهة')}
           </h3>
         </div>
-        <p className="text-xs text-slate-500 mb-4">
+        <p className="text-xs text-slate-400 mb-4">
           {tr(
             "Basculez instantanément entre le français et l'arabe (avec adaptation automatique droite-à-gauche RTL).",
             'بدّل فوراً بين اللغة العربية والفرنسية (مع تفعيل تلقائي لاتجاه الكتابة من اليمين إلى اليسار RTL).'
@@ -320,17 +320,17 @@ export default function SettingsView({
             onClick={() => setLang('fr')}
             className={`p-4 rounded-xl border text-start transition-all cursor-pointer flex items-center justify-between ${
               lang === 'fr'
-                ? 'bg-blue-50 text-blue-900 border-blue-600 shadow-sm ring-2 ring-blue-500/20'
-                : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-sky-500/12 text-sky-200 border-sky-400/60 shadow-sm ring-2 ring-sky-400/25'
+                : 'bg-[#0F1218] border-white/[0.08] text-slate-400 hover:text-white hover:bg-white/[0.08]'
             }`}
           >
             <div>
               <div className="text-sm font-black">Français</div>
-              <div className="text-xs text-slate-500 mt-0.5 font-semibold">
+              <div className="text-xs text-slate-400 mt-0.5 font-semibold">
                 {tr('Interface standard (Gauche → Droite)', 'الواجهة الفرنسية (من اليسار إلى اليمين)')}
               </div>
             </div>
-            <span className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-black text-blue-700">
+            <span className="px-2.5 py-1 rounded-lg bg-[#14171E] border border-white/[0.08] text-xs font-black text-sky-400">
               FR
             </span>
           </button>
@@ -340,17 +340,17 @@ export default function SettingsView({
             onClick={() => setLang('ar')}
             className={`p-4 rounded-xl border text-start transition-all cursor-pointer flex items-center justify-between ${
               lang === 'ar'
-                ? 'bg-blue-50 text-blue-900 border-blue-600 shadow-sm ring-2 ring-blue-500/20'
-                : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-sky-500/12 text-sky-200 border-sky-400/60 shadow-sm ring-2 ring-sky-400/25'
+                : 'bg-[#0F1218] border-white/[0.08] text-slate-400 hover:text-white hover:bg-white/[0.08]'
             }`}
           >
             <div>
               <div className="text-sm font-black">العربية</div>
-              <div className="text-xs text-slate-500 mt-0.5 font-semibold">
+              <div className="text-xs text-slate-400 mt-0.5 font-semibold">
                 {tr('Interface arabe complète (RTL)', 'الواجهة العربية الكاملة (من اليمين إلى اليسار)')}
               </div>
             </div>
-            <span className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-black text-blue-700">
+            <span className="px-2.5 py-1 rounded-lg bg-[#14171E] border border-white/[0.08] text-xs font-black text-sky-400">
               AR
             </span>
           </button>
@@ -360,15 +360,15 @@ export default function SettingsView({
       {/* Grid: Actions & Configuration */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Export JSON Card */}
-        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5 flex flex-col justify-between">
+        <div className="p-5 rounded-2xl bg-[#14171E] border border-white/[0.08] shadow-md shadow-black/50 ring-1 ring-white/[0.05] flex flex-col justify-between">
           <div>
-            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 text-blue-600 flex items-center justify-center mb-3">
+            <div className="w-10 h-10 rounded-xl bg-sky-500/12 border border-sky-400/25 text-sky-400 flex items-center justify-center mb-3">
               <Download className="w-5 h-5" />
             </div>
-            <h3 className="text-sm font-bold text-slate-900">
+            <h3 className="text-sm font-bold text-white">
               {tr('Sauvegarde Complète JSON', 'نسخة احتياطية كاملة JSON')}
             </h3>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-400 mt-1">
               {tr(
                 'Téléchargez un fichier JSON contenant tout votre inventaire actuel, vos ventes et le journal des transactions.',
                 'حمّل ملف JSON يحتوي على كامل المخزون الحالي والمبيعات وسجل معاملات قاعدة البيانات.'
@@ -377,7 +377,7 @@ export default function SettingsView({
           </div>
           <button
             onClick={handleDownloadBackup}
-            className="mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-md shadow-blue-500/20 active:scale-95 cursor-pointer"
+            className="mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl btn-blue-gradient text-xs font-bold transition-all shadow-md shadow-sky-500/30 active:scale-95 cursor-pointer"
           >
             <Download className="w-4 h-4" />
             <span>{tr('Télécharger backup.json', 'تحميل backup.json')}</span>
@@ -385,38 +385,38 @@ export default function SettingsView({
         </div>
 
         {/* Import JSON Card */}
-        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5 flex flex-col justify-between">
+        <div className="p-5 rounded-2xl bg-[#14171E] border border-white/[0.08] shadow-md shadow-black/50 ring-1 ring-white/[0.05] flex flex-col justify-between">
           <div>
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-600 flex items-center justify-center mb-3">
+            <div className="w-10 h-10 rounded-xl bg-indigo-500/12 border border-indigo-400/25 text-indigo-400 flex items-center justify-center mb-3">
               <Upload className="w-5 h-5" />
             </div>
-            <h3 className="text-sm font-bold text-slate-900">
+            <h3 className="text-sm font-bold text-white">
               {tr('Restaurer un fichier JSON', 'استعادة ملف JSON')}
             </h3>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-400 mt-1">
               {tr(
                 'Importez un fichier JSON sauvegardé pour restaurer ou mettre à jour le catalogue de matériels.',
                 'استورد ملف JSON محفوظاً لاستعادة أو تحديث كتالوج المعدات.'
               )}
             </p>
           </div>
-          <label className="mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all border border-slate-200 cursor-pointer active:scale-95 shadow-sm">
-            <Upload className="w-4 h-4 text-slate-600" />
+          <label className="mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#181C25] hover:bg-white/[0.14] text-slate-300 text-xs font-bold transition-all border border-white/[0.08] cursor-pointer active:scale-95 shadow-sm">
+            <Upload className="w-4 h-4 text-slate-400" />
             <span>{tr('Sélectionner un JSON', 'اختيار ملف JSON')}</span>
             <input type="file" accept=".json" onChange={handleFileUpload} className="hidden" />
           </label>
         </div>
 
         {/* Reset Database Card */}
-        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5 flex flex-col justify-between">
+        <div className="p-5 rounded-2xl bg-[#14171E] border border-white/[0.08] shadow-md shadow-black/50 ring-1 ring-white/[0.05] flex flex-col justify-between">
           <div>
-            <div className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mb-3">
+            <div className="w-10 h-10 rounded-xl bg-rose-500/12 border border-rose-400/25 text-rose-400 flex items-center justify-center mb-3">
               <RotateCcw className="w-5 h-5" />
             </div>
-            <h3 className="text-sm font-bold text-slate-900">
+            <h3 className="text-sm font-bold text-white">
               {tr('Réinitialiser les Données', 'إعادة ضبط البيانات')}
             </h3>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-400 mt-1">
               {tr(
                 'Remet à zéro l’inventaire avec le stock officiel kickboxing (Venum, Pakka, Fairtex, Baklee, BS, etc.).',
                 'يعيد المخزون إلى الوضع الافتراضي الأصلي لمعدات الكيك بوكسينغ (Venum، Pakka، Fairtex، Baklee، BS...).'
@@ -426,7 +426,7 @@ export default function SettingsView({
           <button
             onClick={handleReset}
             disabled={resetting}
-            className="mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-all shadow-md shadow-rose-500/20 disabled:opacity-40 active:scale-95 cursor-pointer"
+            className="mt-4 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-all shadow-md shadow-rose-500/30 disabled:opacity-40 active:scale-95 cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
             <span>
@@ -439,11 +439,11 @@ export default function SettingsView({
       </div>
 
       {/* Currency Preference */}
-      <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5">
-        <h3 className="text-sm font-bold text-slate-900 mb-1">
+      <div className="p-5 rounded-2xl bg-[#14171E] border border-white/[0.08] shadow-md shadow-black/50 ring-1 ring-white/[0.05]">
+        <h3 className="text-sm font-bold text-white mb-1">
           {tr('Devise d’Affichage', 'عملة العرض')}
         </h3>
-        <p className="text-xs text-slate-500 mb-4">
+        <p className="text-xs text-slate-400 mb-4">
           {tr(
             'Choisissez la devise pour l’affichage des prix, des coûts d’achat, des marges et du chiffre d’affaires.',
             'اختر العملة لعرض الأسعار وتكاليف الشراء وهوامش الربح ورقم المعاملات.'
@@ -456,12 +456,12 @@ export default function SettingsView({
               onClick={() => setCurrency(c)}
               className={`p-3.5 rounded-xl border text-start transition-all cursor-pointer ${
                 currency === c
-                  ? 'bg-blue-50 text-blue-900 border-blue-600 shadow-sm ring-2 ring-blue-500/20'
-                  : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                  ? 'bg-sky-500/12 text-sky-200 border-sky-400/60 shadow-sm ring-2 ring-sky-400/25'
+                  : 'bg-[#0F1218] border-white/[0.08] text-slate-400 hover:text-white hover:bg-white/[0.08]'
               }`}
             >
               <div className="text-xs font-bold">{CURRENCY_CONFIG[c].label}</div>
-              <div className="text-xs text-slate-500 mt-1 font-semibold">
+              <div className="text-xs text-slate-400 mt-1 font-semibold">
                 {tr('Symbole:', 'الرمز:')} {CURRENCY_CONFIG[c].symbol}
               </div>
             </button>
@@ -470,11 +470,11 @@ export default function SettingsView({
       </div>
 
       {/* Live JSON Inspector (Collapsible for advanced users only) */}
-      <details className="p-5 rounded-2xl bg-white border border-slate-200 space-y-4 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5 group">
-        <summary className="cursor-pointer text-xs font-bold text-slate-500 hover:text-slate-800 flex items-center justify-between list-none">
+      <details className="p-5 rounded-2xl bg-[#14171E] border border-white/[0.08] space-y-4 shadow-md shadow-black/50 ring-1 ring-white/[0.05] group">
+        <summary className="cursor-pointer text-xs font-bold text-slate-400 hover:text-white flex items-center justify-between list-none">
           <div className="flex items-center gap-2">
-            <FileCode className="w-4 h-4 text-blue-600" />
-            <span className="font-bold text-slate-700">
+            <FileCode className="w-4 h-4 text-sky-400" />
+            <span className="font-bold text-slate-300">
               {tr(
                 'Outils informatiques avancés (Afficher les fichiers JSON bruts)',
                 'أدوات متقدمة (عرض ملفات JSON الخام)'
@@ -484,16 +484,16 @@ export default function SettingsView({
           <span className="text-xs text-slate-400 group-open:rotate-180 transition-transform">▼</span>
         </summary>
 
-        <div className="pt-4 border-t border-slate-200 space-y-3">
+        <div className="pt-4 border-t border-white/[0.08] space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <span className="text-xs text-slate-600 font-medium">
+            <span className="text-xs text-slate-400 font-medium">
               {tr('Contenu brut stocké dans le fichier :', 'المحتوى الخام المخزن في الملف:')}
             </span>
-            <div className="flex items-center flex-wrap bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs gap-1">
+            <div className="flex items-center flex-wrap bg-[#181C25] p-1 rounded-xl border border-white/[0.08] text-xs gap-1">
               <button
                 onClick={() => setActiveJsonTab('inventory')}
                 className={`px-3 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
-                  activeJsonTab === 'inventory' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                  activeJsonTab === 'inventory' ? 'bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
                 }`}
               >
                 {tr('Stock', 'المخزون')} ({equipment.length})
@@ -501,7 +501,7 @@ export default function SettingsView({
               <button
                 onClick={() => setActiveJsonTab('sales')}
                 className={`px-3 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
-                  activeJsonTab === 'sales' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                  activeJsonTab === 'sales' ? 'bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
                 }`}
               >
                 {tr('Ventes', 'المبيعات')} ({sales.length})
@@ -509,7 +509,7 @@ export default function SettingsView({
               <button
                 onClick={() => setActiveJsonTab('monthly_incomes')}
                 className={`px-3 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
-                  activeJsonTab === 'monthly_incomes' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                  activeJsonTab === 'monthly_incomes' ? 'bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
                 }`}
               >
                 {tr('Revenus Mensuels', 'المداخيل الشهرية')} ({monthlyIncomes.length})
@@ -517,7 +517,7 @@ export default function SettingsView({
               <button
                 onClick={() => setActiveJsonTab('expenses')}
                 className={`px-3 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
-                  activeJsonTab === 'expenses' ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                  activeJsonTab === 'expenses' ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
                 }`}
               >
                 {tr('Achats', 'المشتريات')} ({expenses.length})
@@ -525,7 +525,7 @@ export default function SettingsView({
               <button
                 onClick={() => setActiveJsonTab('audit_logs')}
                 className={`px-3 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
-                  activeJsonTab === 'audit_logs' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                  activeJsonTab === 'audit_logs' ? 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
                 }`}
               >
                 {tr('Journal DB', 'سجل المعاملات')} ({auditLogs.length})

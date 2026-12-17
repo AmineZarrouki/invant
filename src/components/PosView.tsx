@@ -328,21 +328,21 @@ export default function PosView({
   };
 
   return (
-    <div className="space-y-4 animate-fadeIn text-slate-900">
+    <div className="space-y-4 animate-fadeIn text-white">
       {/* Friendly Guide Banner */}
-      <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md shadow-blue-500/5 ring-1 ring-blue-500/10">
+      <div className="p-4 rounded-2xl bg-sky-500/10 border border-sky-400/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md shadow-sky-500/10 ring-1 ring-sky-400/15">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 border border-blue-200 flex items-center justify-center font-bold shadow-sm">
+          <div className="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-400/25 flex items-center justify-center font-bold shadow-sm">
             <ShoppingCart className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2 flex-wrap">
+            <h2 className="text-base sm:text-lg font-black text-white flex items-center gap-2 flex-wrap">
               <span>{tr('Caisse Rapide · Encaisser une vente', 'الصندوق السريع · تحصيل عملية بيع')}</span>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold shadow-sm">
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/12 text-sky-300 border border-sky-400/25 font-bold shadow-sm">
                 {tr('Étape par étape', 'خطوة بخطوة')}
               </span>
             </h2>
-            <p className="text-xs text-slate-600 mt-0.5">
+            <p className="text-xs text-slate-400 mt-0.5">
               {tr(
                 '1️⃣ Cliquez sur un article à gauche → 2️⃣ Choisissez la taille/couleur → 3️⃣ Cliquez sur le gros bouton vert à droite pour valider !',
                 '1️⃣ اضغط على منتج من الكتالوج ← 2️⃣ اختر المقاس واللون ← 3️⃣ اضغط على الزر الأخضر لتأكيد البيع!'
@@ -352,8 +352,8 @@ export default function PosView({
         </div>
 
         {lastSaleReceipt && (
-          <div className="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2 shadow-sm">
-            <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+          <div className="px-3.5 py-2 rounded-xl bg-sky-500/12 border border-sky-400/25 text-sky-300 text-xs font-bold flex items-center gap-2 shadow-sm">
+            <CheckCircle className="w-4 h-4 text-sky-400 shrink-0" />
             <span>
               {tr('Dernière vente :', 'آخر عملية بيع:')} {formatCurrency(lastSaleReceipt.total, currency)}
             </span>
@@ -365,7 +365,7 @@ export default function PosView({
         {/* Product Selection Catalog (Left 7 Cols) */}
         <div className="lg:col-span-7 space-y-4">
           {/* Search & Category Pills */}
-          <div className="p-4 rounded-3xl bg-white border border-slate-200 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5 space-y-3">
+          <div className="p-4 rounded-3xl bg-[#14171E] border border-white/[0.08] shadow-md shadow-black/50 ring-1 ring-white/[0.05] space-y-3">
             <div className="relative">
               <Search className={`w-5 h-5 text-slate-400 absolute top-1/2 -translate-y-1/2 ${isAr ? 'right-4' : 'left-4'}`} />
               <input
@@ -376,7 +376,7 @@ export default function PosView({
                   '🔍 Rechercher un article à vendre (ex: 12oz, Venum, Rouge)...',
                   '🔍 ابحث عن منتج للبيع (مثال: 12oz، Venum، أحمر)...'
                 )}
-                className={`w-full bg-slate-50 border border-slate-200 rounded-2xl py-3 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600 font-medium transition-all shadow-inner ${isAr ? 'pr-12 pl-4' : 'pl-12 pr-4'}`}
+                className={`w-full bg-[#0F1218] border border-white/[0.08] rounded-2xl py-3 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:bg-[#141923] focus:border-sky-400 font-medium transition-all shadow-inner ${isAr ? 'pr-12 pl-4' : 'pl-12 pr-4'}`}
               />
             </div>
 
@@ -403,8 +403,8 @@ export default function PosView({
                   onClick={() => setCategoryFilter(cat.id)}
                   className={`flex items-center gap-1.5 px-3 py-2 rounded-xl font-bold whitespace-nowrap transition-all border cursor-pointer ${
                     categoryFilter === cat.id
-                      ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-500/20'
-                      : 'bg-slate-50 text-slate-700 hover:text-slate-900 border-slate-200 hover:bg-slate-100 shadow-sm'
+                      ? 'bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-600 text-white border-sky-400/60 shadow-md shadow-sky-500/30'
+                      : 'bg-[#0F1218] text-slate-300 hover:text-white border-white/[0.08] hover:bg-white/[0.08] shadow-sm'
                   }`}
                 >
                   <span>{cat.icon}</span>
@@ -416,9 +416,9 @@ export default function PosView({
 
           {/* Product Grid */}
           {availableItems.length === 0 ? (
-            <div className="p-12 text-center text-slate-500 bg-white border border-slate-200 rounded-3xl shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5">
-              <p className="text-sm font-bold text-slate-800">{tr('Aucun article disponible', 'لا توجد منتجات متوفرة')}</p>
-              <p className="text-xs text-slate-500 mt-1">
+            <div className="p-12 text-center text-slate-400 bg-[#14171E] border border-white/[0.08] rounded-3xl shadow-md shadow-black/50 ring-1 ring-white/[0.05]">
+              <p className="text-sm font-bold text-slate-200">{tr('Aucun article disponible', 'لا توجد منتجات متوفرة')}</p>
+              <p className="text-xs text-slate-400 mt-1">
                 {tr(
                   'Tous les articles correspondants sont soit épuisés soit introuvables.',
                   'جميع المنتجات المطابقة إما نفدت من المخزون أو غير موجودة.'
@@ -431,31 +431,31 @@ export default function PosView({
                 <button
                   key={item.id}
                   onClick={() => handleProductCardClick(item)}
-                  className="text-start p-4 rounded-2xl bg-white border border-slate-200 hover:border-blue-400 hover:shadow-xl hover:-translate-y-0.5 transition-all flex flex-col justify-between group active:scale-95 shadow-md shadow-slate-200/70 ring-1 ring-slate-900/5 relative cursor-pointer"
+                  className="text-start p-4 rounded-2xl bg-[#14171E] border border-white/[0.08] hover:border-sky-400/50 hover:shadow-xl hover:-translate-y-0.5 transition-all flex flex-col justify-between group active:scale-95 shadow-md shadow-black/45 ring-1 ring-white/[0.05] relative cursor-pointer"
                 >
                   <div>
-                    <div className="flex items-center justify-between text-xs text-slate-500 mb-1.5">
-                      <span className="font-bold text-slate-700">
+                    <div className="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+                      <span className="font-bold text-slate-300">
                         {item.brand || getCategoryBadge(item.category, lang) || CATEGORY_CONFIG[item.category]?.badge || tr('Matériel', 'معدات')}
                       </span>
-                      <span className="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 font-black border border-emerald-200 shadow-sm">
-                        🟢 {item.stock ?? 0} {tr('dispo', 'متاح')}
+                      <span className="px-2 py-0.5 rounded-lg bg-sky-500/12 text-sky-300 font-black border border-sky-400/25 shadow-sm">
+                        🔵 {item.stock ?? 0} {tr('dispo', 'متاح')}
                       </span>
                     </div>
 
-                    <h4 className="text-xs sm:text-sm font-black text-slate-900 group-hover:text-blue-700 line-clamp-2 leading-snug">
+                    <h4 className="text-xs sm:text-sm font-black text-white group-hover:text-sky-300 line-clamp-2 leading-snug">
                       {item.name}
                     </h4>
 
                     {/* Variants preview */}
-                    <div className="text-xs text-slate-600 mt-2 flex flex-wrap gap-1">
+                    <div className="text-xs text-slate-400 mt-2 flex flex-wrap gap-1">
                       {item.sizes?.map((sz, i) => (
                         <span
                           key={i}
-                          className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-slate-100 rounded-md text-[11px] text-slate-700 border border-slate-200 shadow-sm"
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-[#181C25] rounded-md text-[11px] text-slate-300 border border-white/[0.08] shadow-sm"
                         >
                           {sz.size && sz.size !== 'Unique' ? (
-                            <strong className="text-blue-700">{sz.size}: </strong>
+                            <strong className="text-sky-400">{sz.size}: </strong>
                           ) : null}
                           <span>{sz.colors.map((c) => c.color).join(', ')}</span>
                         </span>
@@ -463,11 +463,11 @@ export default function PosView({
                     </div>
                   </div>
 
-                  <div className="mt-4 pt-2.5 border-t border-slate-100 flex items-center justify-between">
-                    <span className="text-sm font-black text-blue-700">
+                  <div className="mt-4 pt-2.5 border-t border-white/[0.06] flex items-center justify-between">
+                    <span className="text-sm font-black text-sky-400">
                       {formatCurrency(item.sellingPrice, currency)}
                     </span>
-                    <span className="px-3 py-1.5 rounded-xl bg-blue-50 group-hover:bg-blue-600 text-blue-700 group-hover:text-white font-black text-xs flex items-center gap-1 border border-blue-200 transition-all shadow-sm">
+                    <span className="px-3 py-1.5 rounded-xl bg-sky-500/12 group-hover:bg-sky-500 text-sky-400 group-hover:text-white font-black text-xs flex items-center gap-1 border border-sky-400/25 transition-all shadow-sm">
                       <Plus className="w-3.5 h-3.5 stroke-[3]" />
                       <span>{tr('Ajouter', 'إضافة')}</span>
                     </span>
@@ -479,17 +479,17 @@ export default function PosView({
         </div>
 
         {/* Cart & Checkout Panel (Right 5 Cols) */}
-        <div className="lg:col-span-5 bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 flex flex-col justify-between shadow-lg shadow-slate-200/90 ring-1 ring-slate-900/5">
+        <div className="lg:col-span-5 bg-[#14171E] border border-white/[0.08] rounded-3xl p-5 sm:p-6 flex flex-col justify-between shadow-lg shadow-black/50 ring-1 ring-white/[0.05]">
           <div>
             {/* Cart Header */}
-            <div className="flex items-center justify-between pb-3.5 border-b border-slate-200 mb-4">
+            <div className="flex items-center justify-between pb-3.5 border-b border-white/[0.08] mb-4">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold">
+                <div className="w-8 h-8 rounded-xl bg-sky-500/12 text-sky-400 flex items-center justify-center font-bold">
                   <ShoppingCart className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-base font-black text-slate-900">{tr('Ticket de Caisse', 'وصل الصندوق')}</h3>
-                  <p className="text-xs text-slate-500">
+                  <h3 className="text-base font-black text-white">{tr('Ticket de Caisse', 'وصل الصندوق')}</h3>
+                  <p className="text-xs text-slate-400">
                     {tr(`${cart.length} ligne(s) sélectionnée(s)`, `${cart.length} صنف محدد`)}
                   </p>
                 </div>
@@ -498,7 +498,7 @@ export default function PosView({
               {cart.length > 0 && (
                 <button
                   onClick={clearCart}
-                  className="text-xs text-slate-500 hover:text-rose-600 flex items-center gap-1 font-bold py-1 px-2 rounded-lg hover:bg-rose-50 transition-colors"
+                  className="text-xs text-slate-400 hover:text-rose-300 flex items-center gap-1 font-bold py-1 px-2 rounded-lg hover:bg-rose-500/15 transition-colors"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>{tr('Tout vider', 'إفراغ الكل')}</span>
@@ -508,12 +508,12 @@ export default function PosView({
 
             {/* Cart Item List */}
             {cart.length === 0 ? (
-              <div className="text-center py-12 text-slate-400 border-2 border-dashed border-slate-200 rounded-2xl p-6">
+              <div className="text-center py-12 text-slate-400 border-2 border-dashed border-white/[0.08] rounded-2xl p-6">
                 <ShoppingCart className="w-12 h-12 mx-auto mb-2 opacity-30 text-slate-400" />
-                <p className="text-sm font-bold text-slate-700">
+                <p className="text-sm font-bold text-slate-300">
                   {tr("Le ticket est vide pour l'instant", 'الوصل فارغ حالياً')}
                 </p>
-                <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
+                <p className="text-xs text-slate-400 mt-1 max-w-xs mx-auto">
                   {tr(
                     "Cliquez sur un article à gauche dans le catalogue pour l'ajouter à la commande.",
                     'اضغط على منتج في الكتالوج لإضافته إلى الطلب.'
@@ -525,22 +525,22 @@ export default function PosView({
                 {cart.map((line) => (
                   <div
                     key={line.cartLineId}
-                    className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs shadow-sm"
+                    className="flex items-center justify-between p-3 rounded-2xl bg-[#0F1218] border border-white/[0.08] text-xs shadow-sm"
                   >
                     <div className="min-w-0 flex-1 pr-2">
-                      <h5 className="font-black text-slate-900 truncate text-xs sm:text-sm">
+                      <h5 className="font-black text-white truncate text-xs sm:text-sm">
                         {line.equipment.name}
                       </h5>
-                      <div className="text-xs text-slate-600 flex items-center gap-1.5 mt-0.5">
+                      <div className="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">
                         {line.size && (
-                          <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-blue-700 font-bold">
+                          <span className="px-2 py-0.5 rounded-md bg-[#14171E] border border-white/[0.08] text-sky-400 font-bold">
                             {line.size}
                           </span>
                         )}
                         {line.color && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#14171E] border border-white/[0.08] text-slate-300">
                             <span
-                              className="w-2.5 h-2.5 rounded-full border border-slate-300"
+                              className="w-2.5 h-2.5 rounded-full border border-white/[0.12]"
                               style={{ background: getColorSwatch(line.color) }}
                             />
                             <span>{line.color}</span>
@@ -550,7 +550,7 @@ export default function PosView({
 
                       {/* Editable Unit Price per line (User Request) */}
                       <div className="flex items-center gap-1 mt-1.5">
-                        <span className="text-[10px] text-slate-500 font-bold">
+                        <span className="text-[10px] text-slate-400 font-bold">
                           {tr('Prix unitaire :', 'سعر الوحدة:')}
                         </span>
                         <input
@@ -559,9 +559,9 @@ export default function PosView({
                           step="1"
                           value={line.unitPrice}
                           onChange={(e) => updateCartPrice(line.cartLineId, parseFloat(e.target.value) || 0)}
-                          className="w-20 px-1.5 py-0.5 text-xs font-black text-blue-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600 text-right"
+                          className="w-20 px-1.5 py-0.5 text-xs font-black text-sky-300 bg-[#14171E] border border-white/[0.12] rounded-lg focus:outline-none focus:border-sky-400 text-right"
                         />
-                        <span className="text-[10px] text-slate-500 font-bold">
+                        <span className="text-[10px] text-slate-400 font-bold">
                           {CURRENCY_CONFIG[currency]?.symbol || currency}
                         </span>
                       </div>
@@ -569,34 +569,34 @@ export default function PosView({
 
                     {/* Quantity & Delete */}
                     <div className="flex items-center gap-2">
-                      <div className="flex items-center gap-1 bg-white rounded-xl p-1 border border-slate-200">
+                      <div className="flex items-center gap-1 bg-[#14171E] rounded-xl p-1 border border-white/[0.08]">
                         <button
                           onClick={() => updateCartQuantity(line.cartLineId, -1)}
-                          className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center font-black text-xs transition-colors"
+                          className="w-7 h-7 rounded-lg bg-[#181C25] hover:bg-white/[0.14] text-slate-200 flex items-center justify-center font-black text-xs transition-colors"
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
-                        <span className="w-8 text-center font-black text-slate-900 text-sm">
+                        <span className="w-8 text-center font-black text-white text-sm">
                           {line.quantity}
                         </span>
                         <button
                           onClick={() => updateCartQuantity(line.cartLineId, 1)}
                           disabled={line.quantity >= line.maxStock}
-                          className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 flex items-center justify-center font-black text-xs disabled:opacity-30 transition-colors"
+                          className="w-7 h-7 rounded-lg bg-[#181C25] hover:bg-white/[0.14] text-slate-200 flex items-center justify-center font-black text-xs disabled:opacity-30 transition-colors"
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
                       </div>
 
                       <div className="text-right w-16">
-                        <span className="font-black text-blue-700 text-sm block">
+                        <span className="font-black text-sky-400 text-sm block">
                           {formatCurrency(line.quantity * line.unitPrice, currency)}
                         </span>
                       </div>
 
                       <button
                         onClick={() => removeFromCart(line.cartLineId)}
-                        className="p-1.5 text-slate-400 hover:text-rose-600 transition-colors"
+                        className="p-1.5 text-slate-400 hover:text-rose-300 transition-colors"
                         title={tr('Retirer cette ligne', 'إزالة هذا الصنف')}
                       >
                         <Trash2 className="w-4 h-4" />
@@ -609,28 +609,28 @@ export default function PosView({
           </div>
 
           {/* Checkout Form & Total */}
-          <div className="mt-5 pt-4 border-t border-slate-100 space-y-4">
+          <div className="mt-5 pt-4 border-t border-white/[0.06] space-y-4">
             {/* Total Row */}
-            <div className="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200 flex items-baseline justify-between">
+            <div className="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-400/25 flex items-baseline justify-between">
               <div>
-                <span className="text-xs uppercase font-black tracking-wider text-slate-600 block">
+                <span className="text-xs uppercase font-black tracking-wider text-slate-400 block">
                   {tr('Total à payer', 'الإجمالي المستحق')}
                 </span>
-                <span className="text-xs text-slate-500 font-medium">
+                <span className="text-xs text-slate-400 font-medium">
                   {tr(
                     `${cart.reduce((sum, item) => sum + item.quantity, 0)} article(s) au total`,
                     `${cart.reduce((sum, item) => sum + item.quantity, 0)} قطعة بالإجمالي`
                   )}
                 </span>
               </div>
-              <span className="text-3xl font-black text-blue-700">
+              <span className="text-3xl font-black text-sky-400">
                 {formatCurrency(cartTotal, currency)}
               </span>
             </div>
 
             {/* Payment Method Selector */}
             <div>
-              <span className="text-xs font-black uppercase tracking-wider text-slate-600 block mb-1.5">
+              <span className="text-xs font-black uppercase tracking-wider text-slate-400 block mb-1.5">
                 {tr('Moyen de règlement :', 'وسيلة الدفع:')}
               </span>
               <div className="grid grid-cols-4 gap-2">
@@ -649,8 +649,8 @@ export default function PosView({
                       onClick={() => handlePaymentMethodChange(m.id as any)}
                       className={`py-2.5 px-2 rounded-2xl border flex flex-col items-center gap-1 text-xs font-bold transition-all ${
                         isSelected
-                          ? 'bg-blue-600 border-blue-600 text-white shadow-sm'
-                          : 'bg-slate-50 border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-100'
+                          ? 'bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-600 border-sky-400/60 text-white shadow-sm'
+                          : 'bg-[#0F1218] border-white/[0.08] text-slate-300 hover:text-white hover:bg-white/[0.08]'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
@@ -670,7 +670,7 @@ export default function PosView({
                   placeholder={tr("Nom de l'adhérent (optionnel)", 'اسم المنخرط (اختياري)')}
                   value={buyerName}
                   onChange={(e) => handleBuyerNameChange(e.target.value)}
-                  className={`w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600 font-medium transition-colors ${isAr ? 'pr-9 pl-3' : 'pl-9 pr-3'}`}
+                  className={`w-full bg-[#0F1218] border border-white/[0.08] rounded-xl py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:bg-[#141923] focus:border-sky-400 font-medium transition-colors ${isAr ? 'pr-9 pl-3' : 'pl-9 pr-3'}`}
                 />
               </div>
               <div className="relative">
@@ -680,7 +680,7 @@ export default function PosView({
                   placeholder={tr('Remarque (ex: Payé en avance)', 'ملاحظة (مثال: مدفوع مسبقاً)')}
                   value={notes}
                   onChange={(e) => handleNotesChange(e.target.value)}
-                  className={`w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600 font-medium transition-colors ${isAr ? 'pr-9 pl-3' : 'pl-9 pr-3'}`}
+                  className={`w-full bg-[#0F1218] border border-white/[0.08] rounded-xl py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:bg-[#141923] focus:border-sky-400 font-medium transition-colors ${isAr ? 'pr-9 pl-3' : 'pl-9 pr-3'}`}
                 />
               </div>
             </div>
@@ -689,7 +689,7 @@ export default function PosView({
             <button
               onClick={handleCheckout}
               disabled={cart.length === 0 || loading}
-              className="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base shadow-md shadow-emerald-600/20 transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2.5"
+              className="w-full py-4 rounded-2xl btn-blue-gradient font-black text-base shadow-md shadow-sky-500/30 transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2.5"
             >
               <Check className="w-6 h-6 stroke-[3]" />
               <span>
@@ -707,18 +707,18 @@ export default function PosView({
 
       {/* VARIANT PICKER MODAL */}
       {pickingItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white border-2 border-blue-200 rounded-3xl w-full max-w-sm p-6 space-y-5 shadow-2xl text-slate-900 animate-scaleUp">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fadeIn">
+          <div className="bg-[#14171E] border-2 border-sky-400/25 rounded-3xl w-full max-w-sm p-6 space-y-5 shadow-2xl text-white animate-scaleUp">
+            <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
               <div>
-                <h4 className="text-base font-black text-slate-900">{pickingItem.name}</h4>
-                <p className="text-xs text-slate-500">
+                <h4 className="text-base font-black text-white">{pickingItem.name}</h4>
+                <p className="text-xs text-slate-400">
                   {tr('Sélectionnez la taille et la couleur désirées', 'اختر المقاس واللون المطلوبين')}
                 </p>
               </div>
               <button
                 onClick={() => setPickingItem(null)}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-200 hover:bg-white/[0.08]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -727,7 +727,7 @@ export default function PosView({
             {/* Size selection if has sizes */}
             {pickingItem.sizes && pickingItem.sizes.length > 1 && (
               <div>
-                <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-2">
+                <label className="block text-xs font-black uppercase tracking-wider text-slate-300 mb-2">
                   {tr('1. Choisir la taille :', '1. اختر المقاس:')}
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -743,8 +743,8 @@ export default function PosView({
                       }}
                       className={`px-3.5 py-2 rounded-xl text-xs font-black transition-all border ${
                         pickerSizeIndex === idx
-                          ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                          : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-slate-300'
+                          ? 'bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-600 text-white border-sky-400/60 shadow-sm'
+                          : 'bg-[#0F1218] border-white/[0.08] text-slate-300 hover:border-white/[0.18]'
                       }`}
                     >
                       {sz.size || tr('Unique', 'مقاس موحد')}
@@ -756,7 +756,7 @@ export default function PosView({
 
             {/* Color selection */}
             <div>
-              <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-2">
+              <label className="block text-xs font-black uppercase tracking-wider text-slate-300 mb-2">
                 {tr('2. Choisir la couleur :', '2. اختر اللون:')}
               </label>
               <div className="flex flex-wrap gap-2">
@@ -768,16 +768,16 @@ export default function PosView({
                       onClick={() => setPickerColor(c.color)}
                       className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all border ${
                         isSelected
-                          ? 'bg-blue-50 text-blue-700 border-blue-400 shadow-sm'
-                          : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-slate-300'
+                          ? 'bg-sky-500/12 text-sky-400 border-sky-400/40 shadow-sm'
+                          : 'bg-[#0F1218] border-white/[0.08] text-slate-300 hover:border-white/[0.18]'
                       }`}
                     >
                       <span
-                        className="w-3 h-3 rounded-full border border-slate-300 shrink-0"
+                        className="w-3 h-3 rounded-full border border-white/[0.12] shrink-0"
                         style={{ background: getColorSwatch(c.color) }}
                       />
                       <span>{c.color || tr('Sans couleur', 'بدون لون')}</span>
-                      <span className="px-1.5 py-0.2 rounded-md bg-slate-200 text-xs font-black text-slate-800">
+                      <span className="px-1.5 py-0.2 rounded-md bg-white/[0.10] text-xs font-black text-slate-200">
                         {c.quantity} {tr('pcs', 'قطعة')}
                       </span>
                     </button>
@@ -787,25 +787,25 @@ export default function PosView({
             </div>
 
             {/* Price reminder */}
-            <div className="p-3 rounded-2xl bg-blue-50/70 border border-blue-200 flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-700">{tr('Prix unitaire :', 'سعر الوحدة:')}</span>
-              <span className="text-base font-black text-blue-700">
+            <div className="p-3 rounded-2xl bg-sky-500/10 border border-sky-400/25 flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-300">{tr('Prix unitaire :', 'سعر الوحدة:')}</span>
+              <span className="text-base font-black text-sky-400">
                 {formatCurrency(pickingItem.sellingPrice, currency)}
               </span>
             </div>
 
             {/* Confirm add to cart */}
-            <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-200">
+            <div className="pt-2 flex items-center justify-end gap-2 border-t border-white/[0.08]">
               <button
                 onClick={() => setPickingItem(null)}
-                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200"
+                className="px-4 py-2.5 rounded-xl bg-[#181C25] hover:bg-white/[0.14] text-slate-300 text-xs font-bold border border-white/[0.08]"
               >
                 {tr('Annuler', 'إلغاء')}
               </button>
               <button
                 onClick={handlePickerConfirm}
                 disabled={pickerSelectedStock <= 0}
-                className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black flex items-center gap-1.5 shadow-md shadow-blue-500/20 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                className="px-5 py-2.5 rounded-xl btn-blue-gradient text-xs font-black flex items-center gap-1.5 shadow-md shadow-sky-500/30 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Plus className="w-4 h-4 stroke-[3]" />
                 <span>

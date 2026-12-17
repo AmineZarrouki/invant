@@ -457,24 +457,24 @@ export default function MonthlySalesChart({
   const previewNetProfit = previewTotalIncome - previewTotalCharges;
 
   return (
-    <div className="rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5 space-y-5">
+    <div className="rounded-3xl obsidian-card p-5 sm:p-6 space-y-5">
       {/* 1. HEADER & CONTROLS */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 text-white flex items-center justify-center shadow-[0_0_24px_-4px_rgba(56,189,248,0.6)] shrink-0">
             <TrendingUp className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+              <h3 className="text-base sm:text-lg font-black text-white tracking-tight">
                 {tr('Courbe des Ventes & Revenus Mensuels', 'منحنى المبيعات والمداخيل الشهرية')}
               </h3>
-              <span className="inline-flex items-center gap-1 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-xs">
-                <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+              <span className="inline-flex items-center gap-1 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">
+                <CheckCircle2 className="w-3 h-3 text-sky-400" />
                 <span>{tr('Revenus stockés mois par mois', 'المداخيل محفوظة شهراً بشهر')}</span>
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-400 mt-0.5">
               {tr(
                 'Survolez un mois sur la courbe pour voir la part du Bénéfice net par rapport aux Charges sur le revenu du mois.',
                 'مرّر المؤشر على أي شهر لمعرفة نسبة الربح الصافي مقارنة بالتكاليف والمصاريف.'
@@ -486,8 +486,8 @@ export default function MonthlySalesChart({
         {/* Year Selector + Curve Toggles */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Interactive Legend Toggles */}
-          <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 p-1 rounded-xl text-xs">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold shadow-xs">
+          <div className="flex items-center gap-1.5 bg-[#0E1117] border border-white/[0.08] p-1 rounded-xl text-xs">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gradient-to-r from-sky-400 to-blue-600 text-white font-bold shadow-[0_0_14px_-3px_rgba(56,189,248,0.6)]">
               <span className="w-2 h-2 rounded-full bg-white" />
               <span>{tr('Revenu', 'الدخل')}</span>
             </span>
@@ -497,14 +497,14 @@ export default function MonthlySalesChart({
               onClick={() => setShowProfitCurve((v) => !v)}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
                 showProfitCurve
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'text-slate-500 hover:text-slate-800'
+                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/35'
+                  : 'text-slate-400 hover:text-white'
               }`}
               title={tr('Afficher / masquer la courbe du bénéfice net', 'إظهار / إخفاء منحنى الربح الصافي')}
             >
               <span
                 className={`w-2 h-2 rounded-full ${
-                  showProfitCurve ? 'bg-white' : 'bg-emerald-500'
+                  showProfitCurve ? 'bg-cyan-400' : 'bg-cyan-500/50'
                 }`}
               />
               <span>{tr('Profit', 'الربح')}</span>
@@ -515,14 +515,14 @@ export default function MonthlySalesChart({
               onClick={() => setShowChargesCurve((v) => !v)}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
                 showChargesCurve
-                  ? 'bg-amber-500 text-white shadow-xs'
-                  : 'text-slate-500 hover:text-slate-800'
+                  ? 'bg-amber-500/20 text-amber-300 border border-amber-400/35'
+                  : 'text-slate-400 hover:text-white'
               }`}
               title={tr('Afficher / masquer la courbe des charges', 'إظهار / إخفاء منحنى التكاليف')}
             >
               <span
                 className={`w-2 h-2 rounded-full ${
-                  showChargesCurve ? 'bg-white' : 'bg-amber-500'
+                  showChargesCurve ? 'bg-amber-400' : 'bg-amber-500/50'
                 }`}
               />
               <span>{tr('Charges', 'التكاليف')}</span>
@@ -530,11 +530,11 @@ export default function MonthlySalesChart({
           </div>
 
           {/* Year Stepper */}
-          <div className="flex items-center gap-1 bg-slate-100 border border-slate-200 rounded-xl p-1" dir="ltr">
+          <div className="flex items-center gap-1 bg-[#0E1117] border border-white/[0.08] rounded-xl p-1" dir="ltr">
             <button
               type="button"
               onClick={() => setSelectedYear((y) => y - 1)}
-              className="p-1.5 rounded-lg hover:bg-white text-slate-700 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-white/[0.08] text-slate-300 transition-colors cursor-pointer"
               title={tr('Année précédente', 'السنة السابقة')}
             >
               <ChevronLeft className="w-4 h-4" />
@@ -542,7 +542,7 @@ export default function MonthlySalesChart({
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(Number(e.target.value))}
-              className="px-2 py-1 bg-transparent text-xs font-black text-slate-900 outline-none cursor-pointer"
+              className="px-2 py-1 bg-transparent text-xs font-black text-white outline-none cursor-pointer"
               aria-label={tr("Choisir l'année", 'اختر السنة')}
             >
               {availableYears.map((yr) => (
@@ -557,7 +557,7 @@ export default function MonthlySalesChart({
             <button
               type="button"
               onClick={() => setSelectedYear((y) => y + 1)}
-              className="p-1.5 rounded-lg hover:bg-white text-slate-700 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-white/[0.08] text-slate-300 transition-colors cursor-pointer"
               title={tr('Année suivante', 'السنة القادمة')}
             >
               <ChevronRight className="w-4 h-4" />
@@ -568,61 +568,63 @@ export default function MonthlySalesChart({
 
       {/* 2. ANNUAL SUMMARY PILLS */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="p-3.5 rounded-2xl bg-blue-50/60 border border-blue-200/80 flex items-center justify-between">
+        <div className="p-3.5 rounded-2xl bg-[#10141D] border border-sky-400/20 flex items-center justify-between">
           <div>
-            <span className="text-[11px] font-black uppercase tracking-wider text-blue-700">
+            <span className="text-[11px] font-black uppercase tracking-wider text-sky-400">
               {tr(`Revenu Annuel (${selectedYear})`, `الدخل السنوي (${selectedYear})`)}
             </span>
-            <div className="text-lg sm:text-xl font-black text-slate-900 mt-0.5">
+            <div className="text-lg sm:text-xl font-black text-white mt-0.5 tabular-nums">
               {formatCurrency(yearTotals.income, currency)}
             </div>
-            <span className="text-[11px] text-slate-600 font-medium">
+            <span className="text-[11px] text-slate-400 font-medium">
               {yearTotals.salesCount} {tr('ventes', 'مبيعات')} · {yearTotals.unitsSold} {tr('pcs', 'قطعة')}
             </span>
           </div>
-          <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center shadow-[0_0_16px_-3px_rgba(56,189,248,0.55)]">
             <Coins className="w-4 h-4" />
           </div>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200/80 flex items-center justify-between">
+        <div className="p-3.5 rounded-2xl bg-[#141310] border border-amber-400/20 flex items-center justify-between">
           <div>
-            <span className="text-[11px] font-black uppercase tracking-wider text-amber-800">
+            <span className="text-[11px] font-black uppercase tracking-wider text-amber-400">
               {tr(`Charges Cumulées (${selectedYear})`, `إجمالي التكاليف (${selectedYear})`)}
             </span>
-            <div className="text-lg sm:text-xl font-black text-amber-800 mt-0.5">
+            <div className="text-lg sm:text-xl font-black text-amber-300 mt-0.5 tabular-nums">
               {formatCurrency(yearTotals.charges, currency)}
             </div>
-            <span className="text-[11px] text-slate-600 font-medium">
+            <span className="text-[11px] text-slate-400 font-medium">
               {yearTotals.chargePct}% {tr('du revenu annuel', 'من الدخل السنوي')}
             </span>
           </div>
-          <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-sm">
+          <div className="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-400/30 flex items-center justify-center">
             <Layers className="w-4 h-4" />
           </div>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 flex items-center justify-between">
+        <div className="p-3.5 rounded-2xl bg-[#0F1722] border border-cyan-400/25 flex items-center justify-between">
           <div>
-            <span className="text-[11px] font-black uppercase tracking-wider text-emerald-800">
+            <span className="text-[11px] font-black uppercase tracking-wider text-cyan-300">
               {tr(`Bénéfice Net (${selectedYear})`, `الربح الصافي (${selectedYear})`)}
             </span>
             <div
-              className={`text-lg sm:text-xl font-black mt-0.5 ${
-                yearTotals.profit >= 0 ? 'text-emerald-700' : 'text-rose-600'
+              className={`text-lg sm:text-xl font-black mt-0.5 tabular-nums ${
+                yearTotals.profit >= 0 ? 'text-cyan-300' : 'text-rose-400'
               }`}
             >
               {yearTotals.profit >= 0 ? '+' : ''}
               {formatCurrency(yearTotals.profit, currency)}
             </div>
-            <span className="text-[11px] text-slate-600 font-medium">
+            <span className="text-[11px] text-slate-400 font-medium">
               {tr('Marge nette :', 'صافي الهامش:')}{' '}
-              <strong className="text-emerald-800">{yearTotals.profitPct}%</strong>
+              <strong className="text-sky-300">{yearTotals.profitPct}%</strong>
             </span>
           </div>
           <div
-            className={`w-9 h-9 rounded-xl text-white flex items-center justify-center shadow-sm ${
-              yearTotals.profit >= 0 ? 'bg-emerald-600' : 'bg-rose-600'
+            className={`w-9 h-9 rounded-xl text-white flex items-center justify-center ${
+              yearTotals.profit >= 0
+                ? 'bg-gradient-to-br from-cyan-400 to-blue-600 shadow-[0_0_16px_-3px_rgba(34,211,238,0.55)]'
+                : 'bg-rose-500/25 text-rose-300 border border-rose-400/30'
             }`}
           >
             {yearTotals.profit >= 0 ? (
@@ -636,7 +638,7 @@ export default function MonthlySalesChart({
 
       {/* 3. INTERACTIVE SVG CURVE AREA WITH RICH HOVER TOOLTIP */}
       <div
-        className="relative rounded-2xl bg-gradient-to-b from-slate-50/80 to-white border border-slate-200/90 p-2 sm:p-4 select-none"
+        className="relative rounded-2xl obsidian-chart-surface border border-white/[0.07] p-2 sm:p-4 select-none"
         onMouseLeave={() => setHoveredIdx(null)}
       >
         <svg
@@ -646,15 +648,27 @@ export default function MonthlySalesChart({
           aria-label={`Courbe des ventes mensuelles ${selectedYear}`}
         >
           <defs>
+            <linearGradient id="incomeStrokeGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#38bdf8" />
+              <stop offset="50%" stopColor="#3b82f6" />
+              <stop offset="100%" stopColor="#6366f1" />
+            </linearGradient>
             <linearGradient id="incomeAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#2563eb" stopOpacity="0.24" />
-              <stop offset="85%" stopColor="#2563eb" stopOpacity="0.02" />
-              <stop offset="100%" stopColor="#2563eb" stopOpacity="0" />
+              <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.42" />
+              <stop offset="55%" stopColor="#2563eb" stopOpacity="0.14" />
+              <stop offset="100%" stopColor="#1d4ed8" stopOpacity="0" />
             </linearGradient>
             <linearGradient id="profitAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#10b981" stopOpacity="0.18" />
-              <stop offset="100%" stopColor="#10b981" stopOpacity="0.0" />
+              <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#22d3ee" stopOpacity="0.0" />
             </linearGradient>
+            <filter id="blueCurveGlow" x="-10%" y="-20%" width="120%" height="140%">
+              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
           </defs>
 
           {/* Horizontal Y-Axis Grid Lines & Labels */}
@@ -665,7 +679,7 @@ export default function MonthlySalesChart({
                 y1={tick.y}
                 x2={svgWidth - padRight}
                 y2={tick.y}
-                stroke={idx === 0 ? '#cbd5e1' : '#e2e8f0'}
+                stroke={idx === 0 ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.06)'}
                 strokeWidth={idx === 0 ? 1.5 : 1}
                 strokeDasharray={idx === 0 ? undefined : '4 4'}
               />
@@ -673,7 +687,7 @@ export default function MonthlySalesChart({
                 x={padLeft - 10}
                 y={tick.y + 4}
                 textAnchor="end"
-                className="fill-slate-500 text-[11px] font-bold"
+                className="fill-slate-400 text-[11px] font-bold"
               >
                 {formatCompactAxisValue(tick.value, currencySymbol)}
               </text>
@@ -689,15 +703,15 @@ export default function MonthlySalesChart({
                 width={plotWidth / 12}
                 height={plotHeight}
                 rx={8}
-                fill="#eff6ff"
-                opacity="0.7"
+                fill="#38bdf8"
+                opacity="0.1"
               />
               <line
                 x1={toX(hoveredIdx)}
                 y1={padTop}
                 x2={toX(hoveredIdx)}
                 y2={baselineY}
-                stroke="#3b82f6"
+                stroke="#38bdf8"
                 strokeWidth="1.5"
                 strokeDasharray="4 3"
               />
@@ -713,31 +727,32 @@ export default function MonthlySalesChart({
             <path
               d={chargesLinePath}
               fill="none"
-              stroke="#f59e0b"
+              stroke="#fbbf24"
               strokeWidth="2.2"
               strokeDasharray="5 4"
               strokeLinecap="round"
             />
           )}
 
-          {/* Net Profit Curve (Emerald) */}
+          {/* Net Profit Curve (Luminous Cyan) */}
           {showProfitCurve && (
             <path
               d={profitLinePath}
               fill="none"
-              stroke="#10b981"
+              stroke="#22d3ee"
               strokeWidth="2.6"
               strokeLinecap="round"
             />
           )}
 
-          {/* Total Income / Sales Curve (Primary Blue) */}
+          {/* Total Income / Sales Curve (Primary Glowing Blue Gradient) */}
           <path
             d={incomeLinePath}
             fill="none"
-            stroke="#2563eb"
+            stroke="url(#incomeStrokeGrad)"
             strokeWidth="3.5"
             strokeLinecap="round"
+            filter="url(#blueCurveGlow)"
           />
 
           {/* Data Points & X-Axis Labels */}
@@ -758,8 +773,8 @@ export default function MonthlySalesChart({
                     cx={cx}
                     cy={cyCharges}
                     r={isHovered ? 5 : 3}
-                    fill="#ffffff"
-                    stroke="#f59e0b"
+                    fill="#0e1117"
+                    stroke="#fbbf24"
                     strokeWidth={isHovered ? 2.5 : 2}
                   />
                 )}
@@ -770,8 +785,8 @@ export default function MonthlySalesChart({
                     cx={cx}
                     cy={cyProfit}
                     r={isHovered ? 5.5 : 3.5}
-                    fill="#ffffff"
-                    stroke={m.netProfit < 0 ? '#e11d48' : '#10b981'}
+                    fill="#0e1117"
+                    stroke={m.netProfit < 0 ? '#fb7185' : '#22d3ee'}
                     strokeWidth={isHovered ? 2.8 : 2}
                   />
                 )}
@@ -781,17 +796,17 @@ export default function MonthlySalesChart({
                   <circle
                     cx={cx}
                     cy={cyIncome}
-                    r={10}
-                    fill="#2563eb"
-                    opacity="0.18"
+                    r={11}
+                    fill="#38bdf8"
+                    opacity="0.24"
                   />
                 )}
                 <circle
                   cx={cx}
                   cy={cyIncome}
                   r={isHovered ? 6 : m.totalIncome > 0 ? 4.2 : 3}
-                  fill={isHovered ? '#2563eb' : '#ffffff'}
-                  stroke={m.totalIncome > 0 || isHovered ? '#2563eb' : '#94a3b8'}
+                  fill={isHovered ? '#38bdf8' : '#0e1117'}
+                  stroke={m.totalIncome > 0 || isHovered ? '#38bdf8' : '#475569'}
                   strokeWidth={isHovered ? 3 : 2.2}
                 />
 
@@ -802,16 +817,16 @@ export default function MonthlySalesChart({
                   textAnchor="middle"
                   className={`text-[11px] transition-colors ${
                     isHovered
-                      ? 'fill-blue-700 font-black'
+                      ? 'fill-sky-300 font-black'
                       : isCurrentMonth
-                      ? 'fill-slate-900 font-black'
+                      ? 'fill-white font-black'
                       : 'fill-slate-500 font-semibold'
                   }`}
                 >
                   {m.shortLabel}
                 </text>
                 {isCurrentMonth && (
-                  <circle cx={cx} cy={baselineY + 31} r={2.5} fill="#2563eb" />
+                  <circle cx={cx} cy={baselineY + 31} r={2.5} fill="#38bdf8" />
                 )}
               </g>
             );
@@ -908,7 +923,7 @@ export default function MonthlySalesChart({
                   )}
                   {split.profitBarPct > 0 && (
                     <div
-                      className="h-full bg-emerald-500 transition-all duration-300"
+                      className="h-full bg-gradient-to-r from-cyan-400 to-blue-500 transition-all duration-300"
                       style={{ width: `${split.profitBarPct}%` }}
                     />
                   )}
@@ -940,10 +955,10 @@ export default function MonthlySalesChart({
                 )}
 
                 <div className="flex items-center justify-between pt-1">
-                  <span className="flex items-center gap-1.5 text-emerald-300 font-bold">
+                  <span className="flex items-center gap-1.5 text-cyan-300 font-bold">
                     <span
                       className={`w-2 h-2 rounded-full ${
-                        hoveredMonth.netProfit >= 0 ? 'bg-emerald-400' : 'bg-rose-400'
+                        hoveredMonth.netProfit >= 0 ? 'bg-cyan-400' : 'bg-rose-400'
                       }`}
                     />
                     <span>{tr('Bénéfice Net (Profit)', 'الربح الصافي')}</span>
@@ -951,7 +966,7 @@ export default function MonthlySalesChart({
                   <div>
                     <span
                       className={`font-black text-sm ${
-                        hoveredMonth.netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                        hoveredMonth.netProfit >= 0 ? 'text-cyan-300' : 'text-rose-400'
                       }`}
                     >
                       {hoveredMonth.netProfit >= 0 ? '+' : ''}
@@ -982,21 +997,21 @@ export default function MonthlySalesChart({
       </div>
 
       {/* 4. STORED MONTHLY INCOME LEDGER BAR & COLLAPSIBLE TABLE */}
-      <div className="pt-1 border-t border-slate-100">
+      <div className="pt-3 border-t border-white/[0.07]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <button
             type="button"
             onClick={() => setShowLedgerTable((v) => !v)}
-            className="inline-flex items-center gap-2 text-xs font-black text-slate-700 hover:text-blue-700 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-blue-50/70 border border-slate-200 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 text-xs font-black text-slate-200 hover:text-sky-300 px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-sky-500/10 border border-white/[0.08] transition-colors cursor-pointer"
           >
-            <Table className="w-4 h-4 text-blue-600" />
+            <Table className="w-4 h-4 text-sky-400" />
             <span>
               {tr(`Registre des Revenus Mensuels Stockés (${selectedYear})`, `سجل المداخيل الشهرية المحفوظة (${selectedYear})`)}
             </span>
             {showLedgerTable ? (
-              <ChevronUp className="w-4 h-4 text-slate-500" />
+              <ChevronUp className="w-4 h-4 text-slate-400" />
             ) : (
-              <ChevronDown className="w-4 h-4 text-slate-500" />
+              <ChevronDown className="w-4 h-4 text-slate-400" />
             )}
           </button>
 
@@ -1009,9 +1024,9 @@ export default function MonthlySalesChart({
                     monthsData[selectedYear === currentYear ? currentMonthIdx : 0]
                   )
                 }
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/25 text-xs font-bold transition-colors cursor-pointer"
               >
-                <SlidersHorizontal className="w-3.5 h-3.5 text-indigo-600" />
+                <SlidersHorizontal className="w-3.5 h-3.5 text-sky-400" />
                 <span>{tr('Ajuster Charges / Mois', 'تعديل المصاريف / الشهر')}</span>
               </button>
             )}
@@ -1019,20 +1034,20 @@ export default function MonthlySalesChart({
             <button
               type="button"
               onClick={exportMonthlyCSV}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold transition-colors shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 border border-white/[0.08] text-xs font-bold transition-colors cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5 text-slate-500" />
+              <Download className="w-3.5 h-3.5 text-slate-400" />
               <span>{tr('CSV Mensuel', 'تصدير CSV الشهري')}</span>
             </button>
           </div>
         </div>
 
         {showLedgerTable && (
-          <div className="mt-4 rounded-2xl border border-slate-200 overflow-hidden shadow-xs animate-fadeIn">
+          <div className="mt-4 rounded-2xl border border-white/[0.08] overflow-hidden animate-fadeIn">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-100/90 border-b border-slate-200 text-[11px] font-black uppercase tracking-wider text-slate-600">
+                  <tr className="bg-[#0F1218] border-b border-white/[0.07] text-[11px] font-black uppercase tracking-wider text-slate-400">
                     <th className="py-3 px-4">{tr('Mois', 'الشهر')}</th>
                     <th className="py-3 px-3">{tr('Opérations', 'العمليات')}</th>
                     <th className="py-3 px-3">{tr('Revenu Stocké (CA)', 'الدخل المحفوظ')}</th>
@@ -1044,7 +1059,7 @@ export default function MonthlySalesChart({
                     )}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200">
+                <tbody className="divide-y divide-white/[0.06]">
                   {monthsData.map((m, idx) => {
                     const split = getIncomeSplit(m);
                     const isCurrent =
@@ -1052,47 +1067,47 @@ export default function MonthlySalesChart({
                     return (
                       <tr
                         key={m.monthKey}
-                        className={`hover:bg-blue-50/40 transition-colors ${
-                          isCurrent ? 'bg-blue-50/25' : 'bg-white'
+                        className={`hover:bg-sky-500/[0.06] transition-colors ${
+                          isCurrent ? 'bg-sky-500/[0.07]' : 'bg-[#12151C]'
                         }`}
                       >
-                        <td className="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">
+                        <td className="py-3 px-4 font-bold text-white whitespace-nowrap">
                           <div className="flex items-center gap-2">
                             <span>{m.fullLabel}</span>
                             {isCurrent && (
-                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-black">
+                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 font-black">
                                 {tr('En cours', 'الحالي')}
                               </span>
                             )}
                           </div>
                           {m.notes && (
-                            <p className="text-[11px] text-slate-500 font-normal mt-0.5">
+                            <p className="text-[11px] text-slate-400 font-normal mt-0.5">
                               {m.notes}
                             </p>
                           )}
                         </td>
-                        <td className="py-3 px-3 text-slate-600 font-semibold whitespace-nowrap">
+                        <td className="py-3 px-3 text-slate-400 font-semibold whitespace-nowrap">
                           {m.salesCount} {tr(m.salesCount > 1 ? 'ventes' : 'vente', 'مبيعات')} ({m.unitsSold} {tr('pcs', 'قطعة')})
                         </td>
-                        <td className="py-3 px-3 font-black text-blue-700 whitespace-nowrap">
+                        <td className="py-3 px-3 font-black text-sky-400 whitespace-nowrap tabular-nums">
                           {formatCurrency(m.totalIncome, currency)}
                           {m.manualIncome !== 0 && (
-                            <span className="block text-[10px] text-indigo-600 font-semibold">
+                            <span className="block text-[10px] text-indigo-300 font-semibold">
                               {tr('dont manuel:', 'منها يدوي:')} {formatCurrency(m.manualIncome, currency)}
                             </span>
                           )}
                         </td>
-                        <td className="py-3 px-3 font-bold text-amber-700 whitespace-nowrap">
+                        <td className="py-3 px-3 font-bold text-amber-400 whitespace-nowrap tabular-nums">
                           {formatCurrency(m.totalCharges, currency)}
                           {m.extraCharges > 0 && (
-                            <span className="block text-[10px] text-amber-600 font-semibold">
+                            <span className="block text-[10px] text-amber-300 font-semibold">
                               {tr('dont frais:', 'منها مصاريف:')} +{formatCurrency(m.extraCharges, currency)}
                             </span>
                           )}
                         </td>
                         <td
-                          className={`py-3 px-3 font-black whitespace-nowrap ${
-                            m.netProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'
+                          className={`py-3 px-3 font-black whitespace-nowrap tabular-nums ${
+                            m.netProfit >= 0 ? 'text-cyan-300' : 'text-rose-400'
                           }`}
                         >
                           {m.netProfit >= 0 ? '+' : ''}
@@ -1101,23 +1116,23 @@ export default function MonthlySalesChart({
                         <td className="py-3 px-3 min-w-[150px]">
                           {m.totalIncome > 0 || m.totalCharges > 0 ? (
                             <div className="space-y-1">
-                              <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden flex">
+                              <div className="w-full h-2 rounded-full bg-white/[0.08] overflow-hidden flex">
                                 <div
-                                  className="bg-amber-500 h-full"
+                                  className="bg-amber-400 h-full"
                                   style={{ width: `${split.chargeBarPct}%` }}
                                 />
                                 <div
-                                  className="bg-emerald-500 h-full"
+                                  className="bg-gradient-to-r from-cyan-400 to-blue-500 h-full"
                                   style={{ width: `${split.profitBarPct}%` }}
                                 />
                               </div>
                               <div className="flex justify-between text-[10px] font-bold">
-                                <span className="text-amber-700">{split.chargePctLabel} {tr('chg', 'تكاليف')}</span>
-                                <span className="text-emerald-700">{split.profitPctLabel} {tr('profit', 'ربح')}</span>
+                                <span className="text-amber-300">{split.chargePctLabel} {tr('chg', 'تكاليف')}</span>
+                                <span className="text-cyan-300">{split.profitPctLabel} {tr('profit', 'ربح')}</span>
                               </div>
                             </div>
                           ) : (
-                            <span className="text-slate-400 text-[11px]">—</span>
+                            <span className="text-slate-600 text-[11px]">—</span>
                           )}
                         </td>
                         {onSaveMonthlyAdjustment && (
@@ -1125,7 +1140,7 @@ export default function MonthlySalesChart({
                             <button
                               type="button"
                               onClick={() => openEditMonthModal(m)}
-                              className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 font-bold text-[11px] transition-colors cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-sky-500 hover:text-white text-slate-300 font-bold text-[11px] transition-colors cursor-pointer"
                             >
                               {tr('Modifier', 'تعديل')}
                             </button>
@@ -1146,19 +1161,19 @@ export default function MonthlySalesChart({
         mounted &&
         typeof document !== 'undefined' &&
         createPortal(
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
-            <div className="bg-white border-2 border-blue-200 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden text-slate-900 animate-scaleUp flex flex-col max-h-[90vh]">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-md animate-fadeIn">
+            <div className="bg-[#14171E] border border-white/10 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden text-slate-100 animate-scaleUp flex flex-col max-h-[90vh]">
               {/* Header */}
-              <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-gradient-to-r from-blue-50 to-slate-50 shrink-0">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.07] bg-[#101319] shrink-0">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-bold shadow-md shadow-blue-500/20">
+                  <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center font-bold shadow-[0_0_16px_-3px_rgba(56,189,248,0.55)]">
                     <Calendar className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-base font-black text-slate-900">
+                    <h4 className="text-base font-black text-white">
                       {tr('Bilan Mensuel', 'الحصيلة الشهرية')} · {monthFullNames[editingMonth.month - 1]} {editingMonth.year}
                     </h4>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-400">
                       {tr('Enregistrer des charges annexes ou un revenu complémentaire', 'تسجيل مصاريف إضافية أو مداخيل تكميلية')}
                     </p>
                   </div>
@@ -1166,7 +1181,7 @@ export default function MonthlySalesChart({
                 <button
                   type="button"
                   onClick={() => setEditingMonth(null)}
-                  className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1174,14 +1189,14 @@ export default function MonthlySalesChart({
 
               <form onSubmit={handleSaveMonthForm} className="p-5 space-y-4 overflow-y-auto">
                 {saveError && (
-                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+                  <div className="p-3 rounded-xl bg-rose-500/12 border border-rose-400/30 text-rose-300 text-xs font-bold">
                     {saveError}
                   </div>
                 )}
 
-                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
-                  <div className="flex items-center gap-1.5 font-black text-slate-700 mb-1">
-                    <Info className="w-3.5 h-3.5 text-blue-600" />
+                <div className="p-3.5 rounded-2xl bg-[#0F1218] border border-white/[0.07] space-y-1.5 text-xs">
+                  <div className="flex items-center gap-1.5 font-black text-slate-300 mb-1">
+                    <Info className="w-3.5 h-3.5 text-sky-400" />
                     <span>
                       {tr(
                         `Calculé automatiquement depuis vos ventes (${editingMonth.salesCount}) :`,
@@ -1190,21 +1205,21 @@ export default function MonthlySalesChart({
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-600">{tr('Ventes enregistrées :', 'المبيعات المسجلة:')}</span>
-                    <strong className="text-blue-700">
+                    <span className="text-slate-400">{tr('Ventes enregistrées :', 'المبيعات المسجلة:')}</span>
+                    <strong className="text-sky-400 tabular-nums">
                       {formatCurrency(editingMonth.salesIncome, currency)}
                     </strong>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-600">{tr("Coût d'achat des articles vendus :", 'تكلفة شراء المنتجات المباعة:')}</span>
-                    <strong className="text-amber-700">
+                    <span className="text-slate-400">{tr("Coût d'achat des articles vendus :", 'تكلفة شراء المنتجات المباعة:')}</span>
+                    <strong className="text-amber-400 tabular-nums">
                       {formatCurrency(editingMonth.productCharges, currency)}
                     </strong>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-black text-slate-700 mb-1">
+                  <label className="block text-xs font-black text-slate-300 mb-1">
                     {tr(`Charges supplémentaires du mois (${currencySymbol}) :`, `مصاريف إضافية للشهر (${currencySymbol}):`)}
                   </label>
                   <input
@@ -1214,9 +1229,9 @@ export default function MonthlySalesChart({
                     value={draftExtraCharges}
                     onChange={(e) => setDraftExtraCharges(e.target.value)}
                     placeholder={tr('Ex: transport, livraison, loyer...', 'مثال: نقل، توصيل، كراء...')}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-amber-500"
+                    className="w-full bg-[#0D1016] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-amber-400"
                   />
-                  <p className="text-[11px] text-slate-500 mt-1">
+                  <p className="text-[11px] text-slate-400 mt-1">
                     {tr(
                       "S'ajoute au coût d'achat des équipements pour calculer votre profit réel du mois.",
                       'تُضاف إلى تكلفة الشراء لحساب الربح الحقيقي للشهر.'
@@ -1225,7 +1240,7 @@ export default function MonthlySalesChart({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-black text-slate-700 mb-1">
+                  <label className="block text-xs font-black text-slate-300 mb-1">
                     {tr(`Revenu complémentaire / Archive manuelle (${currencySymbol}) :`, `دخل تكميلي / أرشيف يدوي (${currencySymbol}):`)}
                   </label>
                   <input
@@ -1234,9 +1249,9 @@ export default function MonthlySalesChart({
                     value={draftManualIncome}
                     onChange={(e) => setDraftManualIncome(e.target.value)}
                     placeholder="0"
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600"
+                    className="w-full bg-[#0D1016] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-sky-400"
                   />
-                  <p className="text-[11px] text-slate-500 mt-1">
+                  <p className="text-[11px] text-slate-400 mt-1">
                     {tr(
                       "Utile pour stocker le revenu d'un ancien mois ou une recette hors inventaire.",
                       'مفيد لحفظ مداخيل شهر سابق أو مداخيل خارج المخزون.'
@@ -1245,7 +1260,7 @@ export default function MonthlySalesChart({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-black text-slate-700 mb-1">
+                  <label className="block text-xs font-black text-slate-300 mb-1">
                     {tr('Note du mois (optionnel) :', 'ملاحظة الشهر (اختياري):')}
                   </label>
                   <input
@@ -1253,28 +1268,28 @@ export default function MonthlySalesChart({
                     value={draftNotes}
                     onChange={(e) => setDraftNotes(e.target.value)}
                     placeholder={tr('Ex: Rentrée sportive Septembre, arrivage gants...', 'مثال: بداية الموسم الرياضي، شحنة قفازات...')}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-medium text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600"
+                    className="w-full bg-[#0D1016] border border-white/10 rounded-xl px-3.5 py-2 text-xs font-medium text-white focus:outline-none focus:border-sky-400"
                   />
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1.5 text-xs">
-                  <div className="flex justify-between font-bold text-slate-700">
+                <div className="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-400/25 space-y-1.5 text-xs">
+                  <div className="flex justify-between font-bold text-slate-300">
                     <span>{tr('Revenu Total Stocké :', 'إجمالي الدخل المحفوظ:')}</span>
-                    <span className="text-blue-700">
+                    <span className="text-sky-300 tabular-nums">
                       {formatCurrency(previewTotalIncome, currency)}
                     </span>
                   </div>
-                  <div className="flex justify-between font-bold text-slate-700">
+                  <div className="flex justify-between font-bold text-slate-300">
                     <span>{tr('Charges Totales :', 'إجمالي التكاليف:')}</span>
-                    <span className="text-amber-700">
+                    <span className="text-amber-300 tabular-nums">
                       {formatCurrency(previewTotalCharges, currency)}
                     </span>
                   </div>
-                  <div className="flex justify-between font-black text-sm pt-1 border-t border-emerald-200/80">
-                    <span className="text-slate-900">{tr('Bénéfice Net du Mois :', 'الربح الصافي للشهر:')}</span>
+                  <div className="flex justify-between font-black text-sm pt-1 border-t border-sky-400/20">
+                    <span className="text-white">{tr('Bénéfice Net du Mois :', 'الربح الصافي للشهر:')}</span>
                     <span
                       className={
-                        previewNetProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'
+                        previewNetProfit >= 0 ? 'text-cyan-300' : 'text-rose-400'
                       }
                     >
                       {previewNetProfit >= 0 ? '+' : ''}
@@ -1287,14 +1302,14 @@ export default function MonthlySalesChart({
                   <button
                     type="button"
                     onClick={() => setEditingMonth(null)}
-                    className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 text-xs font-bold transition-colors cursor-pointer"
                   >
                     {tr('Annuler', 'إلغاء')}
                   </button>
                   <button
                     type="submit"
                     disabled={savingMonth}
-                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black shadow-md shadow-blue-500/20 transition-all disabled:opacity-50 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl btn-blue-gradient text-xs font-black transition-all disabled:opacity-50 cursor-pointer"
                   >
                     <Check className="w-4 h-4" />
                     <span>{savingMonth ? tr('Sauvegarde...', 'جارٍ الحفظ...') : tr('Enregistrer le Mois', 'حفظ الشهر')}</span>

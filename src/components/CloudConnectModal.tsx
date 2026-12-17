@@ -85,8 +85,8 @@ export default function CloudConnectModal({
         setTestResult({
           success: true,
           message: tr(
-            '🟢 Connexion Upstash Cloud validée avec succès ! Vous pouvez maintenant l’activer.',
-            '🟢 تم التحقق من اتصال Upstash السحابي بنجاح! يمكنك تفعيله الآن.'
+            '🔵 Connexion Upstash Cloud validée avec succès ! Vous pouvez maintenant l’activer.',
+            '🔵 تم التحقق من اتصال Upstash السحابي بنجاح! يمكنك تفعيله الآن.'
           ),
         });
       } else {
@@ -185,19 +185,19 @@ export default function CloudConnectModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
-      <div className="bg-white border-2 border-blue-200 rounded-3xl w-full max-w-xl max-h-[92vh] overflow-y-auto shadow-2xl p-6 sm:p-7 space-y-6 text-slate-900 animate-scaleUp">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fadeIn">
+      <div className="bg-[#14171E] border-2 border-sky-400/25 rounded-3xl w-full max-w-xl max-h-[92vh] overflow-y-auto shadow-2xl p-6 sm:p-7 space-y-6 text-white animate-scaleUp">
         {/* Header */}
-        <div className="flex items-start justify-between border-b border-slate-100 pb-4">
+        <div className="flex items-start justify-between border-b border-white/[0.06] pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-100 shadow-sm shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-sky-500/12 text-sky-400 flex items-center justify-center border border-sky-400/20 shadow-sm shrink-0">
               <Cloud className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-lg font-black text-slate-900">
+              <h3 className="text-lg font-black text-white">
                 {tr('Base de Données Cloud (100% Gratuite)', 'قاعدة بيانات سحابية (مجانية 100%)')}
               </h3>
-              <p className="text-xs text-slate-500 font-medium">
+              <p className="text-xs text-slate-400 font-medium">
                 {tr(
                   'Permet de sauvegarder vos modifications en direct sur l’application hébergée et de synchroniser tous vos appareils.',
                   'تتيح حفظ تعديلاتك مباشرة على التطبيق المستضاف ومزامنة جميع أجهزتك في الوقت الفعلي.'
@@ -207,7 +207,7 @@ export default function CloudConnectModal({
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+            className="p-2 text-slate-400 hover:text-slate-200 hover:bg-white/[0.08] rounded-xl transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -217,20 +217,20 @@ export default function CloudConnectModal({
         <div
           className={`p-4 rounded-2xl border flex items-center justify-between gap-3 ${
             isCloud
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
-              : 'bg-blue-50/70 border-blue-200 text-blue-950'
+              ? 'bg-sky-500/12 border-sky-400/25 text-sky-100'
+              : 'bg-sky-500/10 border-sky-400/25 text-sky-100'
           }`}
         >
           <div className="flex items-center gap-2.5">
             <div
               className={`w-3 h-3 rounded-full shrink-0 ${
-                isCloud ? 'bg-emerald-500 animate-pulse' : 'bg-blue-500'
+                isCloud ? 'bg-sky-400 animate-pulse' : 'bg-blue-500'
               }`}
             />
             <div>
               <span className="text-xs font-black uppercase tracking-wider block">
                 {isCloud
-                  ? tr('🟢 Mode Cloud Actif', '🟢 الوضع السحابي نشط')
+                  ? tr('🔵 Mode Cloud Actif', '🔵 الوضع السحابي نشط')
                   : tr('⚡ Mode Local & Navigateur', '⚡ الوضع المحلي والمتصفح')}
               </span>
               <span className="text-xs font-medium opacity-80">
@@ -242,14 +242,14 @@ export default function CloudConnectModal({
           {isCloud && !isLockedByEnv && (
             <button
               onClick={handleDisconnect}
-              className="text-xs font-bold text-rose-600 hover:text-rose-700 px-3 py-1.5 rounded-xl hover:bg-rose-50 transition-colors cursor-pointer border border-rose-200"
+              className="text-xs font-bold text-rose-400 hover:text-rose-300 px-3 py-1.5 rounded-xl hover:bg-rose-500/15 transition-colors cursor-pointer border border-rose-400/25"
             >
               {tr('Déconnecter', 'قطع الاتصال')}
             </button>
           )}
 
           {isLockedByEnv && (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-black border border-emerald-300 shadow-sm">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-300 text-xs font-black border border-sky-400/35 shadow-sm">
               <Lock className="w-3.5 h-3.5" />
               <span>{tr('Protégé Serveur', 'محمي على الخادم')}</span>
             </div>
@@ -258,9 +258,9 @@ export default function CloudConnectModal({
 
         {/* Security badge if locked by environment */}
         {isLockedByEnv && (
-          <div className="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-200 text-emerald-900 text-xs font-medium space-y-1.5 shadow-sm">
-            <div className="flex items-center gap-2 font-black text-emerald-950 uppercase tracking-wider">
-              <Lock className="w-4 h-4 text-emerald-700" />
+          <div className="p-4 rounded-2xl bg-sky-500/12 border-2 border-sky-400/25 text-sky-200 text-xs font-medium space-y-1.5 shadow-sm">
+            <div className="flex items-center gap-2 font-black text-sky-100 uppercase tracking-wider">
+              <Lock className="w-4 h-4 text-sky-400" />
               <span>{tr('Sécurité Maximale Activée', 'الحماية القصوى مفعّلة')}</span>
             </div>
             <p className="leading-relaxed">
@@ -273,8 +273,8 @@ export default function CloudConnectModal({
         )}
 
         {/* Recommendation box */}
-        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs text-slate-600">
-          <div className="flex items-center gap-2 text-blue-700 font-black text-xs uppercase tracking-wider">
+        <div className="p-4 rounded-2xl bg-[#0F1218] border border-white/[0.08] space-y-2 text-xs text-slate-400">
+          <div className="flex items-center gap-2 text-sky-400 font-black text-xs uppercase tracking-wider">
             <Zap className="w-4 h-4" />
             <span>
               {tr(
@@ -305,9 +305,9 @@ export default function CloudConnectModal({
         {!isLockedByEnv && (
           <>
             {/* Method 1: Automatic on Vercel */}
-            <div className="border border-slate-200 rounded-2xl p-4 space-y-3 bg-white shadow-sm">
-              <div className="flex items-center gap-2 font-black text-xs uppercase tracking-wider text-slate-800">
-                <span className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px]">1</span>
+            <div className="border border-white/[0.08] rounded-2xl p-4 space-y-3 bg-[#14171E] shadow-sm">
+              <div className="flex items-center gap-2 font-black text-xs uppercase tracking-wider text-slate-200">
+                <span className="w-5 h-5 rounded-full bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-600 text-white flex items-center justify-center text-[10px]">1</span>
                 <span>
                   {tr(
                     'Méthode 1 : Automatique en 1 clic sur Vercel (Recommandé)',
@@ -315,7 +315,7 @@ export default function CloudConnectModal({
                   )}
                 </span>
               </div>
-              <ol className={`text-xs text-slate-600 space-y-1.5 list-decimal font-medium leading-relaxed ${isAr ? 'pr-6' : 'pl-6'}`}>
+              <ol className={`text-xs text-slate-400 space-y-1.5 list-decimal font-medium leading-relaxed ${isAr ? 'pr-6' : 'pl-6'}`}>
                 <li>
                   {tr('Sur votre tableau de bord ', 'في لوحة تحكم ')}
                   <strong>Vercel</strong>
@@ -342,10 +342,10 @@ export default function CloudConnectModal({
             </div>
 
             {/* Method 2: Direct Credentials Form */}
-            <div className="border-2 border-blue-200 rounded-2xl p-4 sm:p-5 space-y-4 bg-gradient-to-b from-blue-50/40 to-white shadow-sm">
+            <div className="border-2 border-sky-400/25 rounded-2xl p-4 sm:p-5 space-y-4 obsidian-featured-blue shadow-sm">
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <div className="flex items-center gap-2 font-black text-xs uppercase tracking-wider text-blue-900">
-                  <span className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px]">2</span>
+                <div className="flex items-center gap-2 font-black text-xs uppercase tracking-wider text-sky-200">
+                  <span className="w-5 h-5 rounded-full bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-600 text-white flex items-center justify-center text-[10px]">2</span>
                   <span>
                     {tr(
                       'Méthode 2 : Connexion directe avec vos identifiants Upstash',
@@ -357,7 +357,7 @@ export default function CloudConnectModal({
                   href="https://console.upstash.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1 hover:underline"
+                  className="text-xs font-bold text-sky-400 hover:text-sky-200 flex items-center gap-1 hover:underline"
                 >
                   <span>{tr('Créer une base gratuite sur upstash.com', 'إنشاء قاعدة مجانية على upstash.com')}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -366,7 +366,7 @@ export default function CloudConnectModal({
 
           <div className="space-y-3">
             <div>
-              <label className="block text-xs font-black text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-black text-slate-300 uppercase tracking-wider mb-1">
                 UPSTASH_REDIS_REST_URL :
               </label>
               <input
@@ -375,12 +375,12 @@ export default function CloudConnectModal({
                 value={upstashUrl}
                 onChange={(e) => setUpstashUrl(e.target.value)}
                 placeholder="ex: https://usable-cougar-12345.upstash.io"
-                className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-mono text-slate-900 focus:outline-none focus:border-blue-600 shadow-inner"
+                className="w-full bg-[#14171E] border border-white/[0.12] rounded-xl px-3.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400 shadow-inner"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-black text-slate-700 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-black text-slate-300 uppercase tracking-wider mb-1">
                 UPSTASH_REDIS_REST_TOKEN :
               </label>
               <input
@@ -389,7 +389,7 @@ export default function CloudConnectModal({
                 value={upstashToken}
                 onChange={(e) => setUpstashToken(e.target.value)}
                 placeholder="ex: AX-cASQgZTRhYTM0..."
-                className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-mono text-slate-900 focus:outline-none focus:border-blue-600 shadow-inner"
+                className="w-full bg-[#14171E] border border-white/[0.12] rounded-xl px-3.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400 shadow-inner"
               />
             </div>
 
@@ -397,8 +397,8 @@ export default function CloudConnectModal({
               <div
                 className={`p-3 rounded-xl text-xs font-bold border ${
                   testResult.success
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                    : 'bg-rose-50 border-rose-200 text-rose-800'
+                    ? 'bg-sky-500/12 border-sky-400/25 text-sky-300'
+                    : 'bg-rose-500/12 border-rose-400/25 text-rose-300'
                 }`}
               >
                 {testResult.message}
@@ -410,7 +410,7 @@ export default function CloudConnectModal({
                 type="button"
                 onClick={handleTestConnection}
                 disabled={testing || saving}
-                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition-colors cursor-pointer border border-slate-200 flex items-center gap-1.5 disabled:opacity-50"
+                className="px-4 py-2 rounded-xl bg-[#181C25] hover:bg-white/[0.14] text-slate-200 font-bold text-xs transition-colors cursor-pointer border border-white/[0.08] flex items-center gap-1.5 disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${testing ? 'animate-spin' : ''}`} />
                 <span>
@@ -424,7 +424,7 @@ export default function CloudConnectModal({
                 type="button"
                 onClick={handleSaveAndSync}
                 disabled={saving || testing}
-                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs transition-colors cursor-pointer shadow-md shadow-blue-500/20 flex items-center gap-1.5 disabled:opacity-50"
+                className="px-4 py-2 rounded-xl btn-blue-gradient font-black text-xs transition-colors cursor-pointer shadow-md shadow-sky-500/30 flex items-center gap-1.5 disabled:opacity-50"
               >
                 <Database className="w-3.5 h-3.5" />
                 <span>
@@ -440,10 +440,10 @@ export default function CloudConnectModal({
     )}
 
         {/* Footer */}
-        <div className="flex items-center justify-end border-t border-slate-100 pt-4">
+        <div className="flex items-center justify-end border-t border-white/[0.06] pt-4">
           <button
             onClick={onClose}
-            className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors cursor-pointer"
+            className="px-5 py-2.5 rounded-xl bg-[#181C25] hover:bg-white/[0.14] text-slate-300 font-bold text-xs transition-colors cursor-pointer"
           >
             {tr('Fermer', 'إغلاق')}
           </button>

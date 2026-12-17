@@ -1,6 +1,6 @@
 import { EquipmentCategory } from '@/types/inventory';
 
-/** Professional, high-visibility category configuration for crisp White & Blue UI */
+/** High-contrast dark obsidian category configuration with blue-gradient accent harmony */
 export const CATEGORY_CONFIG: Record<
   EquipmentCategory,
   {
@@ -16,105 +16,105 @@ export const CATEGORY_CONFIG: Record<
     label: 'Gants de Boxe',
     badge: 'Gants',
     icon: '🥊',
-    badgeBg: 'bg-blue-50',
-    badgeText: 'text-blue-700',
-    badgeBorder: 'border-blue-200',
+    badgeBg: 'bg-sky-500/12',
+    badgeText: 'text-sky-300',
+    badgeBorder: 'border-sky-400/25',
   },
   protege_tibias: {
     label: 'Protège-Tibias',
     badge: 'Tibias',
     icon: '🦵',
-    badgeBg: 'bg-sky-50',
-    badgeText: 'text-sky-700',
-    badgeBorder: 'border-sky-200',
+    badgeBg: 'bg-blue-500/15',
+    badgeText: 'text-blue-300',
+    badgeBorder: 'border-blue-400/25',
   },
   bandes: {
     label: 'Bandes de Boxe',
     badge: 'Bandes',
     icon: '🎗️',
-    badgeBg: 'bg-indigo-50',
-    badgeText: 'text-indigo-700',
-    badgeBorder: 'border-indigo-200',
+    badgeBg: 'bg-indigo-500/15',
+    badgeText: 'text-indigo-300',
+    badgeBorder: 'border-indigo-400/25',
   },
   protege_dents: {
     label: 'Protège-Dents',
     badge: 'Dents',
     icon: '🦷',
-    badgeBg: 'bg-emerald-50',
-    badgeText: 'text-emerald-700',
-    badgeBorder: 'border-emerald-200',
+    badgeBg: 'bg-cyan-500/12',
+    badgeText: 'text-cyan-300',
+    badgeBorder: 'border-cyan-400/25',
   },
   coquilles: {
     label: 'Coquilles de Protection',
     badge: 'Coquilles',
     icon: '🛡️',
-    badgeBg: 'bg-purple-50',
-    badgeText: 'text-purple-700',
-    badgeBorder: 'border-purple-200',
+    badgeBg: 'bg-purple-500/15',
+    badgeText: 'text-purple-300',
+    badgeBorder: 'border-purple-400/25',
   },
   protections: {
     label: 'Protections',
     badge: 'Protections',
     icon: '🛡️',
-    badgeBg: 'bg-teal-50',
-    badgeText: 'text-teal-700',
-    badgeBorder: 'border-teal-200',
+    badgeBg: 'bg-sky-500/15',
+    badgeText: 'text-sky-300',
+    badgeBorder: 'border-sky-400/25',
   },
   textile: {
     label: 'Textile',
     badge: 'Textile',
     icon: '👕',
-    badgeBg: 'bg-violet-50',
-    badgeText: 'text-violet-700',
-    badgeBorder: 'border-violet-200',
+    badgeBg: 'bg-violet-500/15',
+    badgeText: 'text-violet-300',
+    badgeBorder: 'border-violet-400/25',
   },
   tenue_competition: {
     label: 'Tenue de compétition',
     badge: 'Tenue Compétition',
     icon: '🥋',
-    badgeBg: 'bg-amber-50',
-    badgeText: 'text-amber-700',
-    badgeBorder: 'border-amber-200',
+    badgeBg: 'bg-amber-500/12',
+    badgeText: 'text-amber-300',
+    badgeBorder: 'border-amber-400/25',
   },
   pantalon_combat: {
     label: 'Pantalon de combat',
     badge: 'Pantalon Combat',
     icon: '👖',
-    badgeBg: 'bg-indigo-50',
-    badgeText: 'text-indigo-700',
-    badgeBorder: 'border-indigo-200',
+    badgeBg: 'bg-indigo-500/15',
+    badgeText: 'text-indigo-300',
+    badgeBorder: 'border-indigo-400/25',
   },
   textile_competition: {
     label: 'Textile de compétition',
     badge: 'Textile Compétition',
     icon: '🎽',
-    badgeBg: 'bg-rose-50',
-    badgeText: 'text-rose-700',
-    badgeBorder: 'border-rose-200',
+    badgeBg: 'bg-rose-500/12',
+    badgeText: 'text-rose-300',
+    badgeBorder: 'border-rose-400/25',
   },
   short_combat: {
     label: 'Short de combat',
     badge: 'Short Combat',
     icon: '🩳',
-    badgeBg: 'bg-cyan-50',
-    badgeText: 'text-cyan-700',
-    badgeBorder: 'border-cyan-200',
+    badgeBg: 'bg-cyan-500/15',
+    badgeText: 'text-cyan-300',
+    badgeBorder: 'border-cyan-400/25',
   },
   tenue_entrainement: {
     label: 'Tenue d’entraînement',
     badge: 'Tenue Entraînement',
     icon: '🏋️',
-    badgeBg: 'bg-orange-50',
-    badgeText: 'text-orange-700',
-    badgeBorder: 'border-orange-200',
+    badgeBg: 'bg-blue-500/15',
+    badgeText: 'text-sky-300',
+    badgeBorder: 'border-blue-400/25',
   },
   autres: {
     label: 'Autres Accessoires',
     badge: 'Accessoires',
     icon: '⚡',
-    badgeBg: 'bg-slate-100',
-    badgeText: 'text-slate-700',
-    badgeBorder: 'border-slate-200',
+    badgeBg: 'bg-white/[0.06]',
+    badgeText: 'text-slate-300',
+    badgeBorder: 'border-white/10',
   },
 };
 
@@ -128,14 +128,14 @@ CATEGORY_CONFIG['Short de combat'] = CATEGORY_CONFIG['short_combat'];
 CATEGORY_CONFIG['Tenue d’entraînement'] = CATEGORY_CONFIG['tenue_entrainement'];
 CATEGORY_CONFIG["Tenue d'entraînement"] = CATEGORY_CONFIG['tenue_entrainement'];
 
-/** High-contrast stock status tokens for light professional theme */
+/** High-contrast stock status tokens for Obsidian dark & blue-gradient theme */
 export function getStockStatus(stock: number, minAlert: number, lang: 'fr' | 'ar' = 'fr') {
   if (stock === 0) {
     return {
       label: lang === 'ar' ? 'نفد المخزون' : 'Rupture',
-      badgeClass: 'bg-rose-50 text-rose-700 border-rose-200 font-bold',
-      textClass: 'text-rose-600 font-black',
-      dotColor: '#e11d48',
+      badgeClass: 'bg-rose-500/12 text-rose-300 border-rose-400/25 font-bold',
+      textClass: 'text-rose-400 font-black',
+      dotColor: '#fb7185',
       isOut: true,
       isLow: false,
     };
@@ -143,18 +143,18 @@ export function getStockStatus(stock: number, minAlert: number, lang: 'fr' | 'ar
   if (stock <= minAlert) {
     return {
       label: lang === 'ar' ? 'مخزون منخفض' : 'Stock Faible',
-      badgeClass: 'bg-amber-50 text-amber-800 border-amber-200 font-bold',
-      textClass: 'text-amber-700 font-black',
-      dotColor: '#d97706',
+      badgeClass: 'bg-amber-500/12 text-amber-300 border-amber-400/25 font-bold',
+      textClass: 'text-amber-400 font-black',
+      dotColor: '#fbbf24',
       isOut: false,
       isLow: true,
     };
   }
   return {
     label: lang === 'ar' ? 'متوفر' : 'En Stock',
-    badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200 font-bold',
-    textClass: 'text-emerald-700 font-black',
-    dotColor: '#059669',
+    badgeClass: 'bg-sky-500/12 text-sky-300 border-sky-400/25 font-bold',
+    textClass: 'text-sky-400 font-black',
+    dotColor: '#38bdf8',
     isOut: false,
     isLow: false,
   };

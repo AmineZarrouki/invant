@@ -91,10 +91,10 @@ export default function DeleteConfirmModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
-      <div className="relative w-full max-w-lg bg-white border border-rose-200 rounded-3xl shadow-2xl overflow-hidden animate-scaleUp text-slate-900 ring-1 ring-rose-100 max-h-[92vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-md animate-fadeIn">
+      <div className="relative w-full max-w-lg bg-[#14171E] border border-rose-400/25 rounded-3xl shadow-2xl overflow-hidden animate-scaleUp text-white ring-1 ring-rose-400/20 max-h-[92vh] flex flex-col">
         {/* Progress Bar of the 5s Timer */}
-        <div className="h-1.5 w-full bg-slate-100">
+        <div className="h-1.5 w-full bg-[#181C25]">
           <div
             className={`h-full transition-all duration-1000 ease-linear ${
               isUnlocked ? 'bg-rose-600' : 'bg-amber-500'
@@ -104,19 +104,19 @@ export default function DeleteConfirmModal({
         </div>
 
         {/* Modal Header */}
-        <div className="p-5 sm:p-6 pb-4 flex items-start justify-between gap-3 border-b border-rose-100 bg-rose-50/50">
+        <div className="p-5 sm:p-6 pb-4 flex items-start justify-between gap-3 border-b border-rose-400/20 bg-rose-500/10">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-600 shrink-0 shadow-sm">
-              <AlertTriangle className="w-5 h-5 text-rose-600" />
+            <div className="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-400/25 flex items-center justify-center text-rose-400 shrink-0 shadow-sm">
+              <AlertTriangle className="w-5 h-5 text-rose-400" />
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
+              <h3 className="text-base sm:text-lg font-black text-white tracking-tight flex items-center gap-2">
                 <span>{tr('Confirmation de Suppression', 'تأكيد الحذف')}</span>
-                <span className="text-xs px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200 font-mono font-bold">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-400/25 font-mono font-bold">
                   {tr('SÉCURITÉ 5S', 'أمان 5 ثوانٍ')}
                 </span>
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-400 mt-0.5">
                 {tr('Vérifiez les informations avant de confirmer la suppression', 'تحقق من المعلومات قبل تأكيد الحذف')}
               </p>
             </div>
@@ -124,7 +124,7 @@ export default function DeleteConfirmModal({
 
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
+            className="text-slate-400 hover:text-slate-200 p-1.5 rounded-lg hover:bg-white/[0.08] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -133,57 +133,57 @@ export default function DeleteConfirmModal({
         {/* Modal Content */}
         <div className="p-5 sm:p-6 space-y-4 overflow-y-auto">
           {/* Equipment Info Card */}
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5 space-y-2">
+          <div className="p-4 rounded-xl bg-[#0F1218] border border-white/[0.08] shadow-md shadow-black/50 ring-1 ring-white/[0.05] space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                 Article ciblé
               </span>
-              <span className="text-xs px-2 py-0.5 rounded bg-white text-slate-700 border border-slate-200 font-bold">
+              <span className="text-xs px-2 py-0.5 rounded bg-[#14171E] text-slate-300 border border-white/[0.08] font-bold">
                 ID: {equipment.id.slice(0, 10)}...
               </span>
             </div>
 
-            <div className="text-base font-black text-slate-900">{equipment.name}</div>
+            <div className="text-base font-black text-white">{equipment.name}</div>
 
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 font-bold shadow-sm">
+              <span className="px-2 py-0.5 rounded bg-[#14171E] border border-white/[0.08] text-slate-300 font-bold shadow-sm">
                 {equipment.brand || 'Sans marque'}
               </span>
               {equipment.sizes && equipment.sizes.length > 0 ? (
                 equipment.sizes.map((sz, idx) => (
                   <span
                     key={idx}
-                    className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700 shadow-sm"
+                    className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#14171E] border border-white/[0.08] text-slate-300 shadow-sm"
                   >
                     {sz.size && sz.size !== 'Unique' ? (
-                      <span className="font-bold text-rose-600">{sz.size}: </span>
+                      <span className="font-bold text-rose-400">{sz.size}: </span>
                     ) : null}
                     <div className="flex flex-wrap gap-1">
                       {sz.colors.map((c, cIdx) => (
                         <span key={cIdx} className="inline-flex items-center gap-1">
                           <span
-                            className="w-2.5 h-2.5 rounded-full border border-slate-300"
+                            className="w-2.5 h-2.5 rounded-full border border-white/[0.12]"
                             style={{ background: getColorSwatch(c.color) }}
                           />
                           <span>{c.color}</span>
-                          <b className="text-slate-900">({c.quantity})</b>
+                          <b className="text-white">({c.quantity})</b>
                         </span>
                       ))}
                     </div>
                   </span>
                 ))
               ) : null}
-              <span className="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold">
+              <span className="px-2 py-0.5 rounded bg-rose-500/12 text-rose-400 border border-rose-400/25 font-bold">
                 {tr('Stock total :', 'إجمالي المخزون:')} {equipment.stock ?? 0} {tr('pcs', 'قطعة')}
               </span>
             </div>
 
             {(equipment.costPrice > 0 || equipment.sellingPrice > 0) && (
-              <div className="text-xs text-slate-600 pt-1 flex flex-wrap items-center gap-3">
+              <div className="text-xs text-slate-400 pt-1 flex flex-wrap items-center gap-3">
                 {equipment.costPrice > 0 && (
                   <span>
                     {tr("Prix d'achat :", 'سعر الشراء:')}{' '}
-                    <span className="font-bold text-slate-900">
+                    <span className="font-bold text-white">
                       {formatCurrency(equipment.costPrice, currency)}
                     </span>
                   </span>
@@ -191,7 +191,7 @@ export default function DeleteConfirmModal({
                 {equipment.sellingPrice > 0 && (
                   <span>
                     {tr('Prix de vente :', 'سعر البيع:')}{' '}
-                    <span className="font-bold text-emerald-700">
+                    <span className="font-bold text-sky-400">
                       {formatCurrency(equipment.sellingPrice, currency)}
                     </span>
                   </span>
@@ -200,10 +200,10 @@ export default function DeleteConfirmModal({
             )}
           </div>
 
-          <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3 text-xs text-amber-900">
-            <Archive className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-xl bg-amber-500/12 border border-amber-400/25 flex items-start gap-3 text-xs text-amber-200">
+            <Archive className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold text-amber-950">
+              <span className="font-bold text-amber-100">
                 {tr('Archivage automatique dans l’historique :', 'أرشفة تلقائية في السجل:')}
               </span>{' '}
               {tr(
@@ -214,13 +214,13 @@ export default function DeleteConfirmModal({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-700 block">
+            <label className="text-xs font-bold text-slate-300 block">
               {tr('Motif de suppression (archivé dans l’historique) :', 'سبب الحذف (يُحفظ في السجل):')}
             </label>
             <select
               value={selectedReason}
               onChange={(e) => setSelectedReason(e.target.value)}
-              className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-rose-500 cursor-pointer shadow-sm"
+              className="w-full bg-[#14171E] border border-white/[0.12] rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-rose-500 cursor-pointer shadow-sm"
             >
               {COMMON_REASONS.map((r) => (
                 <option key={r} value={r}>
@@ -235,19 +235,19 @@ export default function DeleteConfirmModal({
                 value={customReason}
                 onChange={(e) => setCustomReason(e.target.value)}
                 placeholder={tr('Précisez la raison de suppression...', 'حدّد سبب الحذف...')}
-                className="w-full mt-2 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-rose-500 font-medium shadow-sm"
+                className="w-full mt-2 bg-[#14171E] border border-white/[0.12] rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 font-medium shadow-sm"
               />
             )}
           </div>
 
-          <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          <div className="flex items-center justify-between p-3 rounded-xl bg-[#0F1218] border border-white/[0.08] text-xs">
             <div className="flex items-center gap-2">
               {isUnlocked ? (
-                <Unlock className="w-4 h-4 text-rose-600" />
+                <Unlock className="w-4 h-4 text-rose-400" />
               ) : (
-                <Lock className="w-4 h-4 text-amber-600 animate-pulse" />
+                <Lock className="w-4 h-4 text-amber-400 animate-pulse" />
               )}
-              <span className="font-semibold text-slate-700">
+              <span className="font-semibold text-slate-300">
                 {isUnlocked
                   ? tr('Compte à rebours terminé. Action autorisée.', 'انتهى العد التنازلي. يمكنك التأكيد الآن.')
                   : tr(
@@ -260,8 +260,8 @@ export default function DeleteConfirmModal({
             <span
               className={`font-mono font-black text-sm px-2.5 py-0.5 rounded-lg border ${
                 isUnlocked
-                  ? 'bg-rose-100 text-rose-800 border-rose-200'
-                  : 'bg-amber-100 text-amber-900 border-amber-200 animate-pulse'
+                  ? 'bg-rose-500/15 text-rose-300 border-rose-400/25'
+                  : 'bg-amber-500/15 text-amber-200 border-amber-400/25 animate-pulse'
               }`}
             >
               {isUnlocked ? '0s' : `${secondsLeft}s`}
@@ -269,11 +269,11 @@ export default function DeleteConfirmModal({
           </div>
         </div>
 
-        <div className="p-4 sm:p-6 pt-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3">
+        <div className="p-4 sm:p-6 pt-3 bg-[#0F1218] border-t border-white/[0.08] flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-white/[0.10] hover:bg-white/[0.16] text-slate-300 text-xs font-bold transition-colors cursor-pointer"
           >
             {tr('Annuler immédiatement', 'إلغاء فوراً')}
           </button>
@@ -284,8 +284,8 @@ export default function DeleteConfirmModal({
             disabled={!isUnlocked || isDeleting}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-black transition-all shadow-md ${
               isUnlocked && !isDeleting
-                ? 'bg-rose-600 hover:bg-rose-700 text-white cursor-pointer active:scale-95 shadow-rose-500/20'
-                : 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200'
+                ? 'bg-rose-600 hover:bg-rose-700 text-white cursor-pointer active:scale-95 shadow-rose-500/30'
+                : 'bg-[#181C25] text-slate-400 cursor-not-allowed border border-white/[0.08]'
             }`}
           >
             {isDeleting ? (
