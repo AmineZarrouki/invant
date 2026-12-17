@@ -2,13 +2,18 @@ import { NextResponse } from 'next/server';
 import {
   addEquipment,
   getPacks,
+  getAuditLogs,
   computeLiveStats,
   getStorageStatus,
 } from '@/lib/db';
 
 export async function GET() {
   try {
-    const [ctx, packs] = await Promise.all([computeLiveStats(), getPacks()]);
+    const [ctx, packs, auditLogs] = await Promise.all([
+      computeLiveStats(),
+      getPacks(),
+      getAuditLogs(),
+    ]);
     const storageStatus = getStorageStatus();
     return NextResponse.json({
       success: true,
@@ -18,6 +23,7 @@ export async function GET() {
       deletions: ctx.deletions,
       monthlyIncomes: ctx.monthlyIncomes,
       expenses: ctx.expenses,
+      auditLogs,
       stats: ctx.stats,
       isCloud: storageStatus.isCloud,
       isEphemeral: storageStatus.isEphemeral,

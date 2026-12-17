@@ -13,6 +13,10 @@ import {
   InventoryExpense,
   AddExpensePayload,
   CashConfig,
+  DatabaseAuditLog,
+  AuditAction,
+  AuditEntityType,
+  AuditFieldChange,
   buildMonthlyIncomeRecords,
   resolveEquipmentVariantIndices,
   normalizeSizeKey,
@@ -32,6 +36,255 @@ function withDbLock<T>(fn: () => Promise<T>): Promise<T> {
 
 function roundMoney(val: number): number {
   return Math.round((Number(val) || 0) * 100) / 100;
+}
+
+// -------------------------------------------------------------
+// DATABASE TRANSACTION AUDIT LOGS (TRACK EVERY DB WRITE + DIFF)
+// -------------------------------------------------------------
+
+const MAX_AUDIT_LOGS = 300;
+
+export async function getAuditLogs(): Promise<DatabaseAuditLog[]> {
+  try {
+    const adapter = getStorageAdapter();
+    const raw = await adapter.get('audit_logs');
+    if (!raw || !Array.isArray(raw)) {
+      return [];
+    }
+    return raw as DatabaseAuditLog[];
+  } catch (err) {
+    console.error('Error in getAuditLogs:', err);
+    return [];
+  }
+}
+
+export async function saveAuditLogs(logs: DatabaseAuditLog[]): Promise<void> {
+  const adapter = getStorageAdapter();
+  await adapter.set('audit_logs', logs.slice(0, MAX_AUDIT_LOGS));
+}
+
+export async function clearAuditLogs(): Promise<void> {
+  const adapter = getStorageAdapter();
+  await adapter.set('audit_logs', []);
+}
+
+export async function appendAuditLog(entry: {
+  action: AuditAction;
+  entityType: AuditEntityType;
+  entityId: string;
+  entityName: string;
+  summaryFr: string;
+  summaryAr: string;
+  changes?: AuditFieldChange[];
+  affectedKeys: string[];
+  status?: 'success' | 'error';
+  errorMessage?: string;
+  metadata?: Record<string, string | number | boolean>;
+}): Promise<DatabaseAuditLog | null> {
+  try {
+    const adapter = getStorageAdapter();
+    const existing = await getAuditLogs();
+    const log: DatabaseAuditLog = {
+      id: `aud-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+      timestamp: new Date().toISOString(),
+      action: entry.action,
+      entityType: entry.entityType,
+      entityId: entry.entityId,
+      entityName: entry.entityName,
+      summaryFr: entry.summaryFr,
+      summaryAr: entry.summaryAr,
+      changes: (entry.changes || []).slice(0, 60),
+      affectedKeys: entry.affectedKeys,
+      provider: adapter.getProviderName(),
+      isCloud: adapter.isCloud(),
+      status: entry.status ?? 'success',
+      ...(entry.errorMessage ? { errorMessage: entry.errorMessage } : {}),
+      ...(entry.metadata ? { metadata: entry.metadata } : {}),
+    };
+    const next = [log, ...existing].slice(0, MAX_AUDIT_LOGS);
+    await adapter.set('audit_logs', next);
+    return log;
+  } catch (err) {
+    console.error('Failed to append audit log:', err);
+    return null;
+  }
+}
+
+function formatVariantLabel(size?: string, color?: string): string {
+  const s = (size ?? '').trim();
+  const c = (color ?? '').trim();
+  if (s && c) return `${s} / ${c}`;
+  if (s) return s;
+  if (c) return c;
+  return 'Standard';
+}
+
+function flattenVariantStock(sizes: SizeVariant[] = []): Map<string, number> {
+  const map = new Map<string, number>();
+  for (const sz of sizes) {
+    for (const col of sz.colors || []) {
+      const key = formatVariantLabel(sz.size, col.color);
+      map.set(key, (map.get(key) || 0) + Math.max(0, Number(col.quantity) || 0));
+    }
+  }
+  return map;
+}
+
+function diffEquipment(before: Equipment, after: Equipment): AuditFieldChange[] {
+  const changes: AuditFieldChange[] = [];
+  const fieldDefs: Array<{
+    key: keyof Equipment;
+    labelFr: string;
+    labelAr: string;
+  }> = [
+    { key: 'name', labelFr: 'Nom', labelAr: 'الاسم' },
+    { key: 'category', labelFr: 'Catégorie', labelAr: 'الفئة' },
+    { key: 'brand', labelFr: 'Marque', labelAr: 'العلامة التجارية' },
+    { key: 'model', labelFr: 'Modèle', labelAr: 'الموديل' },
+    { key: 'costPrice', labelFr: "Prix d'achat", labelAr: 'سعر الشراء' },
+    { key: 'sellingPrice', labelFr: 'Prix de vente', labelAr: 'سعر البيع' },
+    { key: 'minStockAlert', labelFr: "Seuil d'alerte", labelAr: 'حد التنبيه' },
+    { key: 'barcode', labelFr: 'Code-barres / Réf.', labelAr: 'الباركود / المرجع' },
+    { key: 'description', labelFr: 'Description', labelAr: 'الوصف' },
+  ];
+
+  for (const def of fieldDefs) {
+    const rawBefore = before[def.key];
+    const rawAfter = after[def.key];
+    const normBefore =
+      typeof rawBefore === 'number'
+        ? rawBefore
+        : (rawBefore ?? '').toString().trim();
+    const normAfter =
+      typeof rawAfter === 'number'
+        ? rawAfter
+        : (rawAfter ?? '').toString().trim();
+
+    if (normBefore !== normAfter) {
+      changes.push({
+        field: String(def.key),
+        labelFr: def.labelFr,
+        labelAr: def.labelAr,
+        before: normBefore === '' ? null : normBefore,
+        after: normAfter === '' ? null : normAfter,
+      });
+    }
+  }
+
+  const oldTotal = getEquipmentTotalStock(before);
+  const newTotal = getEquipmentTotalStock(after);
+  if (oldTotal !== newTotal) {
+    changes.push({
+      field: 'stock',
+      labelFr: 'Stock total',
+      labelAr: 'المخزون الإجمالي',
+      before: oldTotal,
+      after: newTotal,
+    });
+  }
+
+  const oldVariants = flattenVariantStock(before.sizes);
+  const newVariants = flattenVariantStock(after.sizes);
+  const allKeys = new Set<string>([...oldVariants.keys(), ...newVariants.keys()]);
+  for (const vKey of allKeys) {
+    const prevQty = oldVariants.has(vKey) ? oldVariants.get(vKey)! : null;
+    const nextQty = newVariants.has(vKey) ? newVariants.get(vKey)! : null;
+    if (prevQty !== nextQty) {
+      changes.push({
+        field: `variant:${vKey}`,
+        labelFr: `Stock (${vKey})`,
+        labelAr: `المخزون (${vKey})`,
+        before: prevQty,
+        after: nextQty,
+      });
+    }
+  }
+
+  return changes;
+}
+
+function diffPack(before: EquipmentPack, after: EquipmentPack): AuditFieldChange[] {
+  const changes: AuditFieldChange[] = [];
+  if ((before.name || '').trim() !== (after.name || '').trim()) {
+    changes.push({
+      field: 'name',
+      labelFr: 'Nom du pack',
+      labelAr: 'اسم الحزمة',
+      before: before.name || null,
+      after: after.name || null,
+    });
+  }
+  if ((before.description || '').trim() !== (after.description || '').trim()) {
+    changes.push({
+      field: 'description',
+      labelFr: 'Description',
+      labelAr: 'الوصف',
+      before: before.description || null,
+      after: after.description || null,
+    });
+  }
+  if (before.totalPackPrice !== after.totalPackPrice) {
+    changes.push({
+      field: 'totalPackPrice',
+      labelFr: 'Prix total du pack',
+      labelAr: 'السعر الإجمالي للحزمة',
+      before: before.totalPackPrice,
+      after: after.totalPackPrice,
+    });
+  }
+  if (before.discountPercentage !== after.discountPercentage) {
+    changes.push({
+      field: 'discountPercentage',
+      labelFr: 'Remise (%)',
+      labelAr: 'نسبة التخفيض (%)',
+      before: before.discountPercentage,
+      after: after.discountPercentage,
+    });
+  }
+  const summarizePackItems = (items: PackItem[]) =>
+    items
+      .map(
+        (it) =>
+          `${it.equipmentName}${it.size || it.color ? ` (${formatVariantLabel(it.size, it.color)})` : ''} ×${it.quantity} @${it.packPrice}`
+      )
+      .join(' | ');
+  const prevSummary = summarizePackItems(before.items || []);
+  const nextSummary = summarizePackItems(after.items || []);
+  if (prevSummary !== nextSummary) {
+    changes.push({
+      field: 'items',
+      labelFr: 'Articles & prix du pack',
+      labelAr: 'مكونات وأسعار الحزمة',
+      before: prevSummary || null,
+      after: nextSummary || null,
+    });
+  }
+  return changes;
+}
+
+export async function recordBackupImportAudit(info: {
+  equipmentCount: number;
+  salesCount: number;
+  packsCount: number;
+  expensesCount: number;
+  deletionsCount: number;
+}): Promise<DatabaseAuditLog | null> {
+  return appendAuditLog({
+    action: 'backup_import',
+    entityType: 'database',
+    entityId: 'backup-import',
+    entityName: 'Importation Sauvegarde JSON',
+    summaryFr: `Importation JSON restaurée (${info.equipmentCount} articles, ${info.salesCount} ventes, ${info.packsCount} packs, ${info.expensesCount} dépenses)`,
+    summaryAr: `استعادة نسخة احتياطية JSON (${info.equipmentCount} منتج، ${info.salesCount} مبيعة، ${info.packsCount} حزمة، ${info.expensesCount} مصروف)`,
+    changes: [
+      { field: 'equipment', labelFr: 'Équipements', labelAr: 'المعدات', before: null, after: info.equipmentCount },
+      { field: 'sales', labelFr: 'Ventes', labelAr: 'المبيعات', before: null, after: info.salesCount },
+      { field: 'packs', labelFr: 'Packs', labelAr: 'الحزم', before: null, after: info.packsCount },
+      { field: 'expenses', labelFr: 'Dépenses', labelAr: 'المصاريف', before: null, after: info.expensesCount },
+      { field: 'deletions', labelFr: 'Corbeille', labelAr: 'سلة المحذوفات', before: null, after: info.deletionsCount },
+    ],
+    affectedKeys: ['inventory', 'sales', 'packs', 'deletions', 'expenses', 'monthly_incomes', 'cash_config'],
+  });
 }
 
 /**
@@ -219,6 +472,9 @@ export async function upsertMonthlyIncomeMeta(input: {
   ]);
 
   const storedList: MonthlyIncomeRecord[] = Array.isArray(rawStored) ? rawStored : [];
+  const beforeRec = buildMonthlyIncomeRecords(sales, storedList).find(
+    (r) => r.monthKey === input.monthKey
+  );
   const [yearStr, monthStr] = input.monthKey.split('-');
   const year = Number(yearStr);
   const month = Number(monthStr);
@@ -263,6 +519,59 @@ export async function upsertMonthlyIncomeMeta(input: {
 
   await adapter.set('monthly_incomes', synced);
   const record = synced.find((r) => r.monthKey === input.monthKey)!;
+
+  const monthlyChanges: AuditFieldChange[] = [];
+  const oldManual = beforeRec?.manualIncome ?? 0;
+  const oldExtra = beforeRec?.extraCharges ?? 0;
+  const oldNotes = beforeRec?.notes ?? '';
+  if (oldManual !== record.manualIncome) {
+    monthlyChanges.push({
+      field: 'manualIncome',
+      labelFr: 'Revenu manuel',
+      labelAr: 'الإيراد اليدوي',
+      before: oldManual,
+      after: record.manualIncome,
+    });
+  }
+  if (oldExtra !== record.extraCharges) {
+    monthlyChanges.push({
+      field: 'extraCharges',
+      labelFr: 'Charges supplémentaires',
+      labelAr: 'المصاريف الإضافية',
+      before: oldExtra,
+      after: record.extraCharges,
+    });
+  }
+  if (oldNotes !== (record.notes ?? '')) {
+    monthlyChanges.push({
+      field: 'notes',
+      labelFr: 'Notes',
+      labelAr: 'ملاحظات',
+      before: oldNotes || null,
+      after: record.notes || null,
+    });
+  }
+  if ((beforeRec?.netProfit ?? 0) !== record.netProfit) {
+    monthlyChanges.push({
+      field: 'netProfit',
+      labelFr: 'Bénéfice net du mois',
+      labelAr: 'صافي ربح الشهر',
+      before: beforeRec?.netProfit ?? 0,
+      after: record.netProfit,
+    });
+  }
+
+  await appendAuditLog({
+    action: 'monthly_adjust',
+    entityType: 'monthly_income',
+    entityId: input.monthKey,
+    entityName: `Mois ${input.monthKey}`,
+    summaryFr: `Ajustement mensuel (${input.monthKey}) : revenu manuel ${record.manualIncome}, charges extra ${record.extraCharges}`,
+    summaryAr: `تعديل شهري (${input.monthKey}): إيراد يدوي ${record.manualIncome}، مصاريف إضافية ${record.extraCharges}`,
+    changes: monthlyChanges,
+    affectedKeys: ['monthly_incomes'],
+  });
+
   return { record, monthlyIncomes: synced };
 }
 
@@ -334,7 +643,7 @@ export async function calibrateCashBalance(amount: number): Promise<CashConfig> 
     throw new Error('Montant en caisse invalide.');
   }
   return withDbLock(async () => {
-    const [sales, expenses] = await Promise.all([getSales(), getExpenses()]);
+    const [sales, expenses, prevCfg] = await Promise.all([getSales(), getExpenses(), getCashConfig()]);
     const monthlyIncomes = await getMonthlyIncomes(sales);
     const currentNetFlow = computeCurrentNetCashFlow(sales, monthlyIncomes, expenses);
     const cfg: CashConfig = {
@@ -343,6 +652,31 @@ export async function calibrateCashBalance(amount: number): Promise<CashConfig> 
       calibratedAt: new Date().toISOString(),
     };
     await saveCashConfig(cfg);
+    await appendAuditLog({
+      action: 'cash_calibrate',
+      entityType: 'cash_config',
+      entityId: 'cash_config',
+      entityName: 'La Caisse',
+      summaryFr: `Calibrage de la caisse : ${prevCfg.initialCashBalance} → ${cfg.initialCashBalance}`,
+      summaryAr: `معايرة الصندوق: ${prevCfg.initialCashBalance} → ${cfg.initialCashBalance}`,
+      changes: [
+        {
+          field: 'initialCashBalance',
+          labelFr: 'Solde calibré en caisse',
+          labelAr: 'الرصيد المعاير في الصندوق',
+          before: prevCfg.initialCashBalance,
+          after: cfg.initialCashBalance,
+        },
+        {
+          field: 'baselineNetFlow',
+          labelFr: 'Flux net de référence',
+          labelAr: 'التدفق الصافي المرجعي',
+          before: prevCfg.baselineNetFlow,
+          after: cfg.baselineNetFlow,
+        },
+      ],
+      affectedKeys: ['cash_config'],
+    });
     return cfg;
   });
 }
@@ -389,6 +723,22 @@ export async function addInventoryExpense(
     expenses.unshift(exp);
     expenses.sort((a, b) => b.date.localeCompare(a.date));
     await saveExpensesList(expenses);
+    await appendAuditLog({
+      action: 'expense_add',
+      entityType: 'expense',
+      entityId: exp.id,
+      entityName: exp.equipmentName,
+      summaryFr: `Dépense ajoutée : ${exp.equipmentName} (×${exp.quantity}, total ${exp.totalCost})`,
+      summaryAr: `إضافة مصروف: ${exp.equipmentName} (×${exp.quantity}، المجموع ${exp.totalCost})`,
+      changes: [
+        { field: 'quantity', labelFr: 'Quantité', labelAr: 'الكمية', before: null, after: exp.quantity },
+        { field: 'unitCost', labelFr: 'Coût unitaire', labelAr: 'تكلفة الوحدة', before: null, after: exp.unitCost },
+        { field: 'totalCost', labelFr: 'Coût total', labelAr: 'التكلفة الإجمالية', before: null, after: exp.totalCost },
+        { field: 'expenseType', labelFr: 'Type', labelAr: 'النوع', before: null, after: exp.expenseType },
+        ...(exp.notes ? [{ field: 'notes', labelFr: 'Notes', labelAr: 'ملاحظات', before: null, after: exp.notes }] : []),
+      ],
+      affectedKeys: ['expenses'],
+    });
     return { expense: exp, expenses };
   });
 }
@@ -443,6 +793,25 @@ export async function importExpensesFromInventory(
 
     expenses.sort((a, b) => b.date.localeCompare(a.date));
     await saveExpensesList(expenses);
+    const importedTotal = roundMoney(
+      items.reduce(
+        (sum, it) => sum + Math.max(0, Math.floor(Number(it.quantity) || 0)) * Math.max(0, Number(it.unitCost) || 0),
+        0
+      )
+    );
+    await appendAuditLog({
+      action: 'expense_import',
+      entityType: 'expense',
+      entityId: `import-${Date.now()}`,
+      entityName: `Import ${addedCount} achats`,
+      summaryFr: `Import de ${addedCount} achat(s) depuis le stock existant (total ${importedTotal})`,
+      summaryAr: `استيراد ${addedCount} عملية شراء من المخزون الحالي (المجموع ${importedTotal})`,
+      changes: [
+        { field: 'addedCount', labelFr: 'Lignes importées', labelAr: 'العناصر المستوردة', before: 0, after: addedCount },
+        { field: 'totalCost', labelFr: 'Montant total', labelAr: 'المبلغ الإجمالي', before: null, after: importedTotal },
+      ],
+      affectedKeys: ['expenses'],
+    });
     return { addedCount, expenses };
   });
 }
@@ -452,11 +821,26 @@ export async function deleteInventoryExpense(
 ): Promise<{ expenses: InventoryExpense[] }> {
   return withDbLock(async () => {
     const expenses = await getExpenses();
+    const removed = expenses.find((e) => e.id === id);
     const filtered = expenses.filter((e) => e.id !== id);
-    if (filtered.length === expenses.length) {
+    if (!removed || filtered.length === expenses.length) {
       throw new Error('Dépense introuvable');
     }
     await saveExpensesList(filtered);
+    await appendAuditLog({
+      action: 'expense_delete',
+      entityType: 'expense',
+      entityId: removed.id,
+      entityName: removed.equipmentName,
+      summaryFr: `Dépense supprimée : ${removed.equipmentName} (×${removed.quantity}, total ${removed.totalCost})`,
+      summaryAr: `حذف مصروف: ${removed.equipmentName} (×${removed.quantity}، المجموع ${removed.totalCost})`,
+      changes: [
+        { field: 'quantity', labelFr: 'Quantité', labelAr: 'الكمية', before: removed.quantity, after: null },
+        { field: 'unitCost', labelFr: 'Coût unitaire', labelAr: 'تكلفة الوحدة', before: removed.unitCost, after: null },
+        { field: 'totalCost', labelFr: 'Coût total', labelAr: 'التكلفة الإجمالية', before: removed.totalCost, after: null },
+      ],
+      affectedKeys: ['expenses'],
+    });
     return { expenses: filtered };
   });
 }
@@ -560,6 +944,44 @@ export async function addEquipment(
     if (addedExpense) {
       await saveExpensesList(expenses);
     }
+
+    const createChanges: AuditFieldChange[] = [
+      { field: 'category', labelFr: 'Catégorie', labelAr: 'الفئة', before: null, after: newItem.category },
+      ...(newItem.brand ? [{ field: 'brand', labelFr: 'Marque', labelAr: 'العلامة التجارية', before: null, after: newItem.brand }] : []),
+      { field: 'costPrice', labelFr: "Prix d'achat", labelAr: 'سعر الشراء', before: null, after: newItem.costPrice },
+      { field: 'sellingPrice', labelFr: 'Prix de vente', labelAr: 'سعر البيع', before: null, after: newItem.sellingPrice },
+      { field: 'stock', labelFr: 'Stock initial', labelAr: 'المخزون الأولي', before: 0, after: totalQty },
+    ];
+    for (const [vKey, qty] of flattenVariantStock(newItem.sizes).entries()) {
+      createChanges.push({
+        field: `variant:${vKey}`,
+        labelFr: `Variante (${vKey})`,
+        labelAr: `النسخة (${vKey})`,
+        before: null,
+        after: qty,
+      });
+    }
+    if (addedExpense) {
+      createChanges.push({
+        field: 'expense',
+        labelFr: "Dépense d'achat auto",
+        labelAr: 'مصروف شراء تلقائي',
+        before: null,
+        after: addedExpense.totalCost,
+      });
+    }
+
+    await appendAuditLog({
+      action: 'create',
+      entityType: 'equipment',
+      entityId: newItem.id,
+      entityName: newItem.name,
+      summaryFr: `Nouvel équipement ajouté : ${newItem.name} (${totalQty} pcs, vente ${newItem.sellingPrice})`,
+      summaryAr: `إضافة معدة جديدة: ${newItem.name} (${totalQty} قطعة، البيع ${newItem.sellingPrice})`,
+      changes: createChanges,
+      affectedKeys: addedExpense ? ['inventory', 'expenses'] : ['inventory'],
+    });
+
     return { item: newItem, addedExpense, expenses };
   });
 }
@@ -630,6 +1052,34 @@ export async function updateEquipment(
     if (addedExpense) {
       await saveExpensesList(expenses);
     }
+
+    const eqDiff = diffEquipment(current, updated);
+    if (addedExpense) {
+      eqDiff.push({
+        field: 'expense',
+        labelFr: 'Dépense réappro auto',
+        labelAr: 'مصروف إعادة تزويد تلقائي',
+        before: null,
+        after: addedExpense.totalCost,
+      });
+    }
+    await appendAuditLog({
+      action: 'update',
+      entityType: 'equipment',
+      entityId: updated.id,
+      entityName: updated.name,
+      summaryFr:
+        eqDiff.length > 0
+          ? `Modification de ${updated.name} (${eqDiff.length} champ${eqDiff.length > 1 ? 's' : ''} modifié${eqDiff.length > 1 ? 's' : ''})`
+          : `Modification enregistrée sur ${updated.name}`,
+      summaryAr:
+        eqDiff.length > 0
+          ? `تعديل ${updated.name} (${eqDiff.length} حقول معدّلة)`
+          : `حفظ تعديل على ${updated.name}`,
+      changes: eqDiff,
+      affectedKeys: addedExpense ? ['inventory', 'expenses'] : ['inventory'],
+    });
+
     return { item: updated, addedExpense, expenses };
   });
 }
@@ -688,6 +1138,22 @@ export async function deleteEquipment(id: string, reason?: string): Promise<{ su
     const filtered = items.filter((i) => i.id !== id);
     await saveEquipmentList(filtered);
 
+    await appendAuditLog({
+      action: 'delete',
+      entityType: 'equipment',
+      entityId: eq.id,
+      entityName: eq.name,
+      summaryFr: `Équipement supprimé (archivé dans la corbeille) : ${eq.name} (${totalStock} pcs)`,
+      summaryAr: `حذف معدة (نُقلت إلى سلة المحذوفات): ${eq.name} (${totalStock} قطعة)`,
+      changes: [
+        { field: 'stock', labelFr: 'Stock supprimé', labelAr: 'المخزون المحذوف', before: totalStock, after: 0 },
+        { field: 'costPrice', labelFr: "Prix d'achat", labelAr: 'سعر الشراء', before: eq.costPrice, after: null },
+        { field: 'sellingPrice', labelFr: 'Prix de vente', labelAr: 'سعر البيع', before: eq.sellingPrice, after: null },
+        { field: 'reason', labelFr: 'Motif', labelAr: 'السبب', before: null, after: deletedLog.deletedReason || null },
+      ],
+      affectedKeys: ['inventory', 'deletions'],
+    });
+
     return { success: true, deletedLog };
   });
 }
@@ -726,6 +1192,20 @@ export async function restoreDeletedEquipment(deletionId: string): Promise<Equip
 
     items.unshift(restored);
     await saveEquipmentList(items);
+
+    await appendAuditLog({
+      action: 'restore',
+      entityType: 'equipment',
+      entityId: restored.id,
+      entityName: restored.name,
+      summaryFr: `Équipement restauré depuis la corbeille : ${restored.name} (${restored.stock} pcs)`,
+      summaryAr: `استعادة معدة من سلة المحذوفات: ${restored.name} (${restored.stock} قطعة)`,
+      changes: [
+        { field: 'stock', labelFr: 'Stock restauré', labelAr: 'المخزون المستعاد', before: 0, after: restored.stock ?? 0 },
+        { field: 'sellingPrice', labelFr: 'Prix de vente', labelAr: 'سعر البيع', before: null, after: restored.sellingPrice },
+      ],
+      affectedKeys: ['inventory', 'deletions'],
+    });
 
     return restored;
   });
@@ -782,7 +1262,9 @@ export async function adjustEquipmentStock(
       }
     }
 
-    targetColor.quantity = Math.max(0, (Number(targetColor.quantity) || 0) + delta);
+    const prevTotalStock = getEquipmentTotalStock(eq);
+    const prevVariantQty = Number(targetColor.quantity) || 0;
+    targetColor.quantity = Math.max(0, prevVariantQty + delta);
     eq.stock = getEquipmentTotalStock(eq);
     const now = new Date().toISOString();
     eq.updatedAt = now;
@@ -814,6 +1296,45 @@ export async function adjustEquipmentStock(
     if (addedExpense) {
       await saveExpensesList(expenses);
     }
+
+    const variantLbl = formatVariantLabel(targetSize.size, targetColor.color);
+    const stockChanges: AuditFieldChange[] = [
+      {
+        field: `variant:${variantLbl}`,
+        labelFr: `Stock (${variantLbl})`,
+        labelAr: `المخزون (${variantLbl})`,
+        before: prevVariantQty,
+        after: targetColor.quantity,
+      },
+      {
+        field: 'stock',
+        labelFr: 'Stock total',
+        labelAr: 'المخزون الإجمالي',
+        before: prevTotalStock,
+        after: eq.stock,
+      },
+    ];
+    if (addedExpense) {
+      stockChanges.push({
+        field: 'expense',
+        labelFr: 'Dépense réappro auto',
+        labelAr: 'مصروف إعادة التزويد',
+        before: null,
+        after: addedExpense.totalCost,
+      });
+    }
+    const signDelta = delta >= 0 ? `+${delta}` : `${delta}`;
+    await appendAuditLog({
+      action: 'stock_adjust',
+      entityType: 'equipment',
+      entityId: eq.id,
+      entityName: eq.name,
+      summaryFr: `Ajustement de stock (${signDelta}) sur ${eq.name} [${variantLbl}] : ${prevVariantQty} → ${targetColor.quantity}`,
+      summaryAr: `تعديل المخزون (${signDelta}) لـ ${eq.name} [${variantLbl}]: ${prevVariantQty} → ${targetColor.quantity}`,
+      changes: stockChanges,
+      affectedKeys: addedExpense ? ['inventory', 'expenses'] : ['inventory'],
+    });
+
     return { item: eq, addedExpense, expenses };
   });
 }
@@ -860,6 +1381,8 @@ export async function recordSale(saleInput: {
   }
 
   // Deduct stock for that specific color of that size
+  const prevVariantQty = Number(targetColor.quantity) || 0;
+  const prevTotalStock = getEquipmentTotalStock(eq);
   targetColor.quantity -= saleInput.quantity;
   eq.stock = getEquipmentTotalStock(eq);
   eq.updatedAt = new Date().toISOString();
@@ -893,6 +1416,24 @@ export async function recordSale(saleInput: {
 
   sales.unshift(newSale);
   await saveSalesList(sales);
+
+  const variantLbl = formatVariantLabel(targetSize.size, targetColor.color);
+  await appendAuditLog({
+    action: 'sale',
+    entityType: 'sale',
+    entityId: newSale.id,
+    entityName: eq.name,
+    summaryFr: `Vente enregistrée : ${eq.name} [${variantLbl}] ×${newSale.quantity} = ${newSale.totalPrice} (client: ${newSale.buyerName})`,
+    summaryAr: `تسجيل عملية بيع: ${eq.name} [${variantLbl}] ×${newSale.quantity} = ${newSale.totalPrice} (الزبون: ${newSale.buyerName})`,
+    changes: [
+      { field: `variant:${variantLbl}`, labelFr: `Stock (${variantLbl})`, labelAr: `المخزون (${variantLbl})`, before: prevVariantQty, after: targetColor.quantity },
+      { field: 'stock', labelFr: 'Stock total', labelAr: 'المخزون الإجمالي', before: prevTotalStock, after: eq.stock },
+      { field: 'totalPrice', labelFr: 'Montant vente', labelAr: 'مبلغ البيع', before: null, after: newSale.totalPrice },
+      { field: 'profit', labelFr: 'Bénéfice', labelAr: 'الربح', before: null, after: newSale.profit },
+      { field: 'paymentMethod', labelFr: 'Paiement', labelAr: 'طريقة الدفع', before: null, after: newSale.paymentMethod },
+    ],
+    affectedKeys: ['inventory', 'sales', 'monthly_incomes'],
+  });
 
   return { sale: newSale, updatedEquipment: eq };
   });
@@ -971,11 +1512,13 @@ export async function recordBatchSale(batchInput: {
   const cleanNotes = (batchInput.notes || '').trim() || undefined;
 
   const lineItems: SaleLineItem[] = [];
+  const batchAuditChanges: AuditFieldChange[] = [];
   for (const target of resolvedTargets) {
     const { eq, sizeIdx, colorIdx, qty } = target;
     const targetSize = eq.sizes[sizeIdx];
     const targetColor = targetSize.colors[colorIdx];
 
+    const prevQty = Number(targetColor.quantity) || 0;
     targetColor.quantity -= qty;
     eq.stock = getEquipmentTotalStock(eq);
     eq.updatedAt = now;
@@ -984,6 +1527,15 @@ export async function recordBatchSale(batchInput: {
     const totalPrice = roundMoney(unitPrice * qty);
     const costTotal = roundMoney((eq.costPrice || 0) * qty);
     const profit = roundMoney(totalPrice - costTotal);
+    const vLbl = formatVariantLabel(targetSize.size, targetColor.color);
+
+    batchAuditChanges.push({
+      field: `stock:${eq.id}:${vLbl}`,
+      labelFr: `${eq.name} (${vLbl})`,
+      labelAr: `${eq.name} (${vLbl})`,
+      before: prevQty,
+      after: targetColor.quantity,
+    });
 
     lineItems.push({
       equipmentId: eq.id,
@@ -1062,6 +1614,29 @@ export async function recordBatchSale(batchInput: {
 
   await saveEquipmentList(items);
   await saveSalesList(sales);
+
+  batchAuditChanges.push(
+    { field: 'totalPrice', labelFr: 'Total encaissé', labelAr: 'المبلغ المحصّل', before: null, after: singleSale.totalPrice },
+    { field: 'profit', labelFr: 'Bénéfice', labelAr: 'الربح', before: null, after: singleSale.profit },
+    { field: 'buyerName', labelFr: 'Client', labelAr: 'الزبون', before: null, after: singleSale.buyerName || 'Client dojo' },
+    { field: 'paymentMethod', labelFr: 'Paiement', labelAr: 'طريقة الدفع', before: null, after: singleSale.paymentMethod }
+  );
+  await appendAuditLog({
+    action: lineItems.length > 1 ? 'batch_sale' : 'sale',
+    entityType: 'sale',
+    entityId: singleSale.id,
+    entityName: singleSale.equipmentName,
+    summaryFr:
+      lineItems.length > 1
+        ? `Vente panier (${lineItems.length} lignes, ${singleSale.quantity} pcs) = ${singleSale.totalPrice} (${buyer})`
+        : `Vente enregistrée : ${singleSale.equipmentName} ×${singleSale.quantity} = ${singleSale.totalPrice} (${buyer})`,
+    summaryAr:
+      lineItems.length > 1
+        ? `بيع سلة مجمّعة (${lineItems.length} أصناف، ${singleSale.quantity} قطعة) = ${singleSale.totalPrice} (${buyer})`
+        : `تسجيل عملية بيع: ${singleSale.equipmentName} ×${singleSale.quantity} = ${singleSale.totalPrice} (${buyer})`,
+    changes: batchAuditChanges,
+    affectedKeys: ['inventory', 'sales', 'monthly_incomes'],
+  });
 
   return {
     sales: newSales,
@@ -1142,6 +1717,40 @@ export async function refundSale(saleId: string): Promise<{ success: boolean; re
     }
     await saveSalesList(sales);
 
+    const refundChanges: AuditFieldChange[] = [
+      { field: 'totalPrice', labelFr: 'Montant annulé', labelAr: 'المبلغ الملغى', before: refundedSale.totalPrice, after: 0 },
+      { field: 'profit', labelFr: 'Bénéfice annulé', labelAr: 'الربح الملغى', before: refundedSale.profit, after: 0 },
+    ];
+    if (Array.isArray(refundedSale.items) && refundedSale.items.length > 0) {
+      for (const l of refundedSale.items) {
+        refundChanges.push({
+          field: `restock:${l.equipmentId}`,
+          labelFr: `Stock remis (${l.equipmentName}${l.size || l.color ? ` - ${formatVariantLabel(l.size, l.color)}` : ''})`,
+          labelAr: `إرجاع للمخزون (${l.equipmentName}${l.size || l.color ? ` - ${formatVariantLabel(l.size, l.color)}` : ''})`,
+          before: `-${l.quantity}`,
+          after: `+${l.quantity}`,
+        });
+      }
+    } else {
+      refundChanges.push({
+        field: `restock:${refundedSale.equipmentId}`,
+        labelFr: `Stock remis (${formatVariantLabel(refundedSale.size, refundedSale.color)})`,
+        labelAr: `إرجاع للمخزون (${formatVariantLabel(refundedSale.size, refundedSale.color)})`,
+        before: `-${refundedSale.quantity}`,
+        after: `+${refundedSale.quantity}`,
+      });
+    }
+    await appendAuditLog({
+      action: 'refund',
+      entityType: 'sale',
+      entityId: refundedSale.id,
+      entityName: refundedSale.equipmentName,
+      summaryFr: `Vente annulée & stock remis : ${refundedSale.equipmentName} (${refundedSale.totalPrice})`,
+      summaryAr: `إلغاء بيع وإرجاع المخزون: ${refundedSale.equipmentName} (${refundedSale.totalPrice})`,
+      changes: refundChanges,
+      affectedKeys: changed ? ['inventory', 'sales', 'monthly_incomes'] : ['sales', 'monthly_incomes'],
+    });
+
     return { success: true, refundedSale };
   });
 }
@@ -1181,6 +1790,24 @@ export async function refundSalesBatch(
       await saveEquipmentList(items);
     }
     await saveSalesList(remainingSales);
+
+    const totalRefunded = roundMoney(refundedSales.reduce((s, r) => s + (Number(r.totalPrice) || 0), 0));
+    await appendAuditLog({
+      action: 'refund',
+      entityType: 'sale',
+      entityId: refundedSales.map((r) => r.id).join(',').slice(0, 64),
+      entityName: `Annulation groupée (${refundedSales.length} ventes)`,
+      summaryFr: `${refundedSales.length} vente(s) annulée(s) & stock restauré (total ${totalRefunded})`,
+      summaryAr: `إلغاء ${refundedSales.length} عمليات بيع واسترجاع المخزون (المجموع ${totalRefunded})`,
+      changes: refundedSales.slice(0, 20).map((rs) => ({
+        field: `refund:${rs.id}`,
+        labelFr: rs.equipmentName,
+        labelAr: rs.equipmentName,
+        before: rs.totalPrice,
+        after: 0,
+      })),
+      affectedKeys: anyChanged ? ['inventory', 'sales', 'monthly_incomes'] : ['sales', 'monthly_incomes'],
+    });
 
     return { success: true, refundedSales };
   });
@@ -1255,14 +1882,14 @@ export function computeInventoryStats(
       };
     }
     categoryMap[catKey].unitsInStock += qty;
-    categoryMap[catKey].totalValue += qty * sell;
+    categoryMap[catKey].totalValue = roundMoney(categoryMap[catKey].totalValue + qty * cost);
 
     const brand = item.brand || 'Autre';
     if (!brandMap[brand]) {
       brandMap[brand] = { unitsInStock: 0, totalValue: 0 };
     }
     brandMap[brand].unitsInStock += qty;
-    brandMap[brand].totalValue += qty * sell;
+    brandMap[brand].totalValue = roundMoney(brandMap[brand].totalValue + qty * cost);
   });
 
   // Sales aggregates
@@ -1427,6 +2054,21 @@ export async function resetDatabase(): Promise<{
   await adapter.set('cash_config', cashConfig);
   const monthlyIncomes = await syncMonthlyIncomesWithSales(INITIAL_SALES, []);
   const eqWithStock = INITIAL_EQUIPMENT.map(normalizeEquipment);
+  await appendAuditLog({
+    action: 'db_reset',
+    entityType: 'database',
+    entityId: 'db-reset',
+    entityName: 'Réinitialisation Base de Données',
+    summaryFr: `Base de données réinitialisée aux données par défaut (${eqWithStock.length} articles, ${INITIAL_SALES.length} ventes)`,
+    summaryAr: `إعادة ضبط قاعدة البيانات إلى القيم الافتراضية (${eqWithStock.length} منتج، ${INITIAL_SALES.length} مبيعة)`,
+    changes: [
+      { field: 'inventory', labelFr: 'Équipements', labelAr: 'المعدات', before: null, after: eqWithStock.length },
+      { field: 'sales', labelFr: 'Ventes', labelAr: 'المبيعات', before: null, after: INITIAL_SALES.length },
+      { field: 'expenses', labelFr: 'Dépenses', labelAr: 'المصاريف', before: null, after: 0 },
+      { field: 'deletions', labelFr: 'Corbeille', labelAr: 'سلة المحذوفات', before: null, after: 0 },
+    ],
+    affectedKeys: ['inventory', 'sales', 'deletions', 'expenses', 'cash_config', 'monthly_incomes'],
+  });
   return {
     equipment: eqWithStock,
     sales: INITIAL_SALES,
@@ -1501,6 +2143,21 @@ export async function addPack(
 
   packs.unshift(newPack);
   await savePacksList(packs);
+  await appendAuditLog({
+    action: 'create',
+    entityType: 'pack',
+    entityId: newPack.id,
+    entityName: newPack.name,
+    summaryFr: `Nouveau pack créé : ${newPack.name} (${newPack.items.length} articles, prix ${newPack.totalPackPrice})`,
+    summaryAr: `إنشاء حزمة جديدة: ${newPack.name} (${newPack.items.length} عناصر، السعر ${newPack.totalPackPrice})`,
+    changes: [
+      { field: 'itemsCount', labelFr: "Nombre d'articles", labelAr: 'عدد العناصر', before: null, after: newPack.items.length },
+      { field: 'totalOriginalPrice', labelFr: 'Prix normal', labelAr: 'السعر الأصلي', before: null, after: newPack.totalOriginalPrice },
+      { field: 'totalPackPrice', labelFr: 'Prix du pack', labelAr: 'سعر الحزمة', before: null, after: newPack.totalPackPrice },
+      { field: 'discountPercentage', labelFr: 'Remise (%)', labelAr: 'التخفيض (%)', before: null, after: newPack.discountPercentage },
+    ],
+    affectedKeys: ['packs'],
+  });
   return newPack;
 }
 
@@ -1540,15 +2197,40 @@ export async function updatePack(
 
   packs[index] = updated;
   await savePacksList(packs);
+  const pChanges = diffPack(current, updated);
+  await appendAuditLog({
+    action: 'update',
+    entityType: 'pack',
+    entityId: updated.id,
+    entityName: updated.name,
+    summaryFr: `Pack modifié : ${updated.name} (${pChanges.length} changement${pChanges.length > 1 ? 's' : ''})`,
+    summaryAr: `تعديل الحزمة: ${updated.name} (${pChanges.length} تغييرات)`,
+    changes: pChanges,
+    affectedKeys: ['packs'],
+  });
   return updated;
 }
 
 export async function deletePack(id: string): Promise<boolean> {
   const packs = await getPacks();
+  const removed = packs.find((p) => p.id === id);
   const filtered = packs.filter((p) => p.id !== id);
-  if (filtered.length === packs.length) return false;
+  if (!removed || filtered.length === packs.length) return false;
 
   await savePacksList(filtered);
+  await appendAuditLog({
+    action: 'delete',
+    entityType: 'pack',
+    entityId: removed.id,
+    entityName: removed.name,
+    summaryFr: `Pack supprimé : ${removed.name} (prix ${removed.totalPackPrice})`,
+    summaryAr: `حذف الحزمة: ${removed.name} (السعر ${removed.totalPackPrice})`,
+    changes: [
+      { field: 'totalPackPrice', labelFr: 'Prix du pack', labelAr: 'سعر الحزمة', before: removed.totalPackPrice, after: null },
+      { field: 'itemsCount', labelFr: "Nombre d'articles", labelAr: 'عدد العناصر', before: removed.items.length, after: null },
+    ],
+    affectedKeys: ['packs'],
+  });
   return true;
 }
 
@@ -1651,13 +2333,24 @@ export async function recordPackSale(
 
   // Deduct stock and build ONE single grouped Pack Sale
   const packLines: SaleLineItem[] = [];
+  const packSaleChanges: AuditFieldChange[] = [];
   for (const { packItem, eq, sizeIdx, colorIdx, requiredQty } of resolvedPackTargets) {
     const targetSize = eq.sizes[sizeIdx];
     const targetColor = targetSize.colors[colorIdx];
 
+    const prevQty = Number(targetColor.quantity) || 0;
     targetColor.quantity -= requiredQty;
     eq.stock = getEquipmentTotalStock(eq);
     eq.updatedAt = now;
+
+    const vLbl = formatVariantLabel(targetSize?.size, targetColor?.color);
+    packSaleChanges.push({
+      field: `stock:${eq.id}:${vLbl}`,
+      labelFr: `${eq.name} (${vLbl})`,
+      labelAr: `${eq.name} (${vLbl})`,
+      before: prevQty,
+      after: targetColor.quantity,
+    });
 
     // Record line with the element's custom pack price
     const unitPrice = roundMoney(Number(packItem.packPrice) || 0);
@@ -1712,6 +2405,23 @@ export async function recordPackSale(
   const sales = await getSales();
   sales.unshift(packSale);
   await saveSalesList(sales);
+
+  packSaleChanges.push(
+    { field: 'totalPrice', labelFr: 'Prix du pack vendu', labelAr: 'سعر بيع الحزمة', before: null, after: packSale.totalPrice },
+    { field: 'profit', labelFr: 'Bénéfice', labelAr: 'الربح', before: null, after: packSale.profit },
+    { field: 'buyerName', labelFr: 'Client', labelAr: 'الزبون', before: null, after: packSale.buyerName || 'Client dojo' },
+    { field: 'paymentMethod', labelFr: 'Paiement', labelAr: 'طريقة الدفع', before: null, after: packSale.paymentMethod }
+  );
+  await appendAuditLog({
+    action: 'pack_sale',
+    entityType: 'sale',
+    entityId: packSale.id,
+    entityName: packSale.equipmentName,
+    summaryFr: `Vente pack : ${pack.name} (${packLines.length} articles, total ${packSale.totalPrice})`,
+    summaryAr: `بيع حزمة: ${pack.name} (${packLines.length} عناصر، المجموع ${packSale.totalPrice})`,
+    changes: packSaleChanges,
+    affectedKeys: ['inventory', 'sales', 'monthly_incomes'],
+  });
 
   return { sales: createdSales, allSales: sales, pack, updatedEquipment: equipmentList };
   });

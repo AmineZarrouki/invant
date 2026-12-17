@@ -112,6 +112,59 @@ export interface CashConfig {
   calibratedAt?: string;
 }
 
+export type AuditAction =
+  | 'create'
+  | 'update'
+  | 'delete'
+  | 'restore'
+  | 'stock_adjust'
+  | 'sale'
+  | 'batch_sale'
+  | 'pack_sale'
+  | 'refund'
+  | 'expense_add'
+  | 'expense_import'
+  | 'expense_delete'
+  | 'monthly_adjust'
+  | 'cash_calibrate'
+  | 'backup_import'
+  | 'db_reset';
+
+export type AuditEntityType =
+  | 'equipment'
+  | 'sale'
+  | 'pack'
+  | 'expense'
+  | 'monthly_income'
+  | 'cash_config'
+  | 'database';
+
+export interface AuditFieldChange {
+  field: string;
+  labelFr: string;
+  labelAr: string;
+  before: string | number | null;
+  after: string | number | null;
+}
+
+export interface DatabaseAuditLog {
+  id: string;
+  timestamp: string; // ISO string
+  action: AuditAction;
+  entityType: AuditEntityType;
+  entityId: string;
+  entityName: string;
+  summaryFr: string;
+  summaryAr: string;
+  changes: AuditFieldChange[];
+  affectedKeys: string[];
+  provider: string;
+  isCloud: boolean;
+  status: 'success' | 'error';
+  errorMessage?: string;
+  metadata?: Record<string, string | number | boolean>;
+}
+
 export interface DeletionLog {
   id: string;
   equipmentId: string;

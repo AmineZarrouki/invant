@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   Sparkles,
 } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n';
 
 interface EasyHelpModalProps {
   isOpen: boolean;
@@ -25,6 +26,7 @@ export default function EasyHelpModal({
   onNavigate,
   onOpenAddModal,
 }: EasyHelpModalProps) {
+  const { isAr, tr } = useLanguage();
   if (!isOpen) return null;
 
   return (
@@ -37,14 +39,17 @@ export default function EasyHelpModal({
               <Sparkles className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
-                <span>Guide Facile & Rapide</span>
+              <h3 className="text-lg font-black text-slate-900 flex items-center gap-2 flex-wrap">
+                <span>{tr('Guide Facile & Rapide', 'الدليل السهل والسريع')}</span>
                 <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-bold">
-                  Pour Tous
+                  {tr('Pour Tous', 'للجميع')}
                 </span>
               </h3>
               <p className="text-xs text-slate-500">
-                Vous n'avez pas besoin d'être un expert en informatique. Tout est prévu pour être le plus simple possible !
+                {tr(
+                  "Vous n'avez pas besoin d'être un expert en informatique. Tout est prévu pour être le plus simple possible !",
+                  'لست بحاجة لأن تكون خبيراً في التقنية. كل شيء مصمم ليكون بسيطاً وسهل الاستخدام!'
+                )}
               </p>
             </div>
           </div>
@@ -64,14 +69,24 @@ export default function EasyHelpModal({
               <ShoppingBag className="w-6 h-6" />
             </div>
             <div className="flex-1">
-              <div className="flex items-center justify-between">
-                <h4 className="text-sm font-black text-slate-900">1. Encaisser une vente en 2 clics</h4>
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <h4 className="text-sm font-black text-slate-900">
+                  {tr('1. Encaisser une vente en 2 clics', '1. تسجيل عملية بيع بنقرتين')}
+                </h4>
                 <span className="text-xs font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                  Le plus fréquent
+                  {tr('Le plus fréquent', 'الأكثر استخداماً')}
                 </span>
               </div>
               <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                Un adhérent achète des gants ou des bandes ? Cliquez sur le bouton vert <strong className="text-emerald-700">"🛒 Vendre"</strong> sur la fiche de l'article ou depuis le tableau de bord. Choisissez la taille et la couleur, puis validez. Le stock diminue automatiquement !
+                {tr(
+                  'Un adhérent achète des gants ou des bandes ? Cliquez sur le bouton vert ',
+                  'منخرط يشتري قفازات أو أربطة؟ اضغط على الزر الأخضر '
+                )}
+                <strong className="text-emerald-700">{tr('"🛒 Vendre"', '"🛒 بيع"')}</strong>
+                {tr(
+                  " sur la fiche de l'article ou depuis le tableau de bord. Choisissez la taille et la couleur, puis validez. Le stock diminue automatiquement !",
+                  ' على بطاقة المنتج أو من لوحة التحكم. اختر المقاس واللون ثم أكّد. ينقص المخزون تلقائياً!'
+                )}
               </p>
               <button
                 onClick={() => {
@@ -80,8 +95,8 @@ export default function EasyHelpModal({
                 }}
                 className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-sm"
               >
-                <span>Aller à la Caisse</span>
-                <span>→</span>
+                <span>{tr('Aller à la Caisse', 'الذهاب إلى الصندوق')}</span>
+                <span>{isAr ? '←' : '→'}</span>
               </button>
             </div>
           </div>
@@ -92,31 +107,39 @@ export default function EasyHelpModal({
               <Package className="w-6 h-6" />
             </div>
             <div className="flex-1">
-              <div className="flex items-center justify-between">
-                <h4 className="text-sm font-black text-slate-900">2. Comprendre les couleurs du stock</h4>
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <h4 className="text-sm font-black text-slate-900">
+                  {tr('2. Comprendre les couleurs du stock', '2. فهم ألوان حالة المخزون')}
+                </h4>
                 <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">
-                  Visuel & Simple
+                  {tr('Visuel & Simple', 'بصري وبسيط')}
                 </span>
               </div>
               <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                Dans <strong className="text-slate-900">"Mon Stock"</strong>, chaque matériel a un indicateur couleur très clair :
+                {tr('Dans ', 'في قسم ')}
+                <strong className="text-slate-900">{tr('"Mon Stock"', '"المخزون"')}</strong>
+                {tr(', chaque matériel a un indicateur couleur très clair :', '، لكل منتج مؤشر لوني واضح جداً:')}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-2 text-xs">
                 <div className="p-2 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center gap-2">
                   <span className="w-3 h-3 rounded-full bg-emerald-500 shrink-0"></span>
-                  <span className="font-bold text-emerald-800">🟢 En Stock</span>
+                  <span className="font-bold text-emerald-800">{tr('🟢 En Stock', '🟢 متوفر')}</span>
                 </div>
                 <div className="p-2 rounded-lg bg-amber-50 border border-amber-200 flex items-center gap-2">
                   <span className="w-3 h-3 rounded-full bg-amber-400 shrink-0"></span>
-                  <span className="font-bold text-amber-800">🟡 Bientôt épuisé</span>
+                  <span className="font-bold text-amber-800">{tr('🟡 Bientôt épuisé', '🟡 أوشك على النفاد')}</span>
                 </div>
                 <div className="p-2 rounded-lg bg-rose-50 border border-rose-200 flex items-center gap-2">
                   <span className="w-3 h-3 rounded-full bg-rose-500 shrink-0"></span>
-                  <span className="font-bold text-rose-800">🔴 Rupture (0 pc)</span>
+                  <span className="font-bold text-rose-800">{tr('🔴 Rupture (0 pc)', '🔴 نفد المخزون (0)')}</span>
                 </div>
               </div>
               <p className="text-xs text-slate-500 mt-2">
-                Pour ajouter des pièces reçues du fournisseur, cliquez simplement sur <strong className="text-blue-600">+ Stock</strong>.
+                {tr(
+                  'Pour ajouter des pièces reçues du fournisseur, cliquez simplement sur ',
+                  'لإضافة قطع جديدة مستلمة من المورد، اضغط ببساطة على '
+                )}
+                <strong className="text-blue-600">{tr('+ Stock', '+ مخزون')}</strong>.
               </p>
             </div>
           </div>
@@ -127,14 +150,21 @@ export default function EasyHelpModal({
               <PlusCircle className="w-6 h-6" />
             </div>
             <div className="flex-1">
-              <div className="flex items-center justify-between">
-                <h4 className="text-sm font-black text-slate-900">3. Ajouter un nouvel équipement</h4>
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <h4 className="text-sm font-black text-slate-900">
+                  {tr('3. Ajouter un nouvel équipement', '3. إضافة معدات جديدة')}
+                </h4>
                 <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">
-                  Prêt à l'emploi
+                  {tr("Prêt à l'emploi", 'جاهز للاستخدام')}
                 </span>
               </div>
               <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                Cliquez sur le bouton bleu <strong className="text-blue-600">+ Nouveau Matériel</strong>. Sélectionnez l'icône de l'article (Gants, Protège-tibias, etc.). Les tailles habituelles (10oz, 12oz, M, L...) sont générées automatiquement. Indiquez le prix de vente et c'est terminé !
+                {tr('Cliquez sur le bouton bleu ', 'اضغط على الزر الأزرق ')}
+                <strong className="text-blue-600">{tr('+ Nouveau Matériel', '+ منتج جديد')}</strong>
+                {tr(
+                  ". Sélectionnez l'icône de l'article (Gants, Protège-tibias, etc.). Les tailles habituelles (10oz, 12oz, M, L...) sont générées automatiquement. Indiquez le prix de vente et c'est terminé !",
+                  '. اختر نوع المنتج (قفازات، واقي الساق، إلخ) أو نموذجاً جاهزاً. يتم إنشاء المقاسات الشائعة تلقائياً. أدخل سعر البيع وانتهى الأمر!'
+                )}
               </p>
               <button
                 onClick={() => {
@@ -143,7 +173,7 @@ export default function EasyHelpModal({
                 }}
                 className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-sm"
               >
-                <span>Ajouter un article maintenant</span>
+                <span>{tr('Ajouter un article maintenant', 'إضافة منتج الآن')}</span>
                 <span>+</span>
               </button>
             </div>
@@ -155,25 +185,37 @@ export default function EasyHelpModal({
               <TrendingUp className="w-6 h-6" />
             </div>
             <div className="flex-1">
-              <h4 className="text-sm font-black text-slate-900">4. Vos bénéfices calculés sans calculatrice</h4>
+              <h4 className="text-sm font-black text-slate-900">
+                {tr('4. Vos bénéfices & journal de base de données', '4. حساب الأرباح وسجل قاعدة البيانات')}
+              </h4>
               <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                À chaque vente, l'application calcule automatiquement votre marge nette (Prix de vente - Prix d'achat). Retrouvez tous vos totaux sur l’onglet <strong className="text-slate-900">"Accueil"</strong> et dans <strong className="text-slate-900">"Historique"</strong>.
+                {tr(
+                  "À chaque vente, l'application calcule automatiquement votre marge nette (Prix de vente - Prix d'achat). De plus, chaque modification dans la base de données est enregistrée dans ",
+                  'مع كل عملية بيع يحسب التطبيق صافي الربح تلقائياً (سعر البيع - سعر الشراء). كما يتم تسجيل كل تعديل في قاعدة البيانات داخل '
+                )}
+                <strong className="text-slate-900">{tr('"Historique → Journal DB"', '"السجل ← سجل المعاملات"')}</strong>
+                {tr(' pour vérifier toute erreur éventuelle.', ' للتحقق من أي خطأ محتمل.')}
               </p>
             </div>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2 text-xs text-slate-600">
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            <span>Vos données restent toujours enregistrées en toute sécurité.</span>
+            <span>
+              {tr(
+                'Vos données restent toujours enregistrées en toute sécurité.',
+                'تبقى بياناتك محفوظة دائماً بأمان تام.'
+              )}
+            </span>
           </div>
           <button
             onClick={onClose}
             className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black shadow-md shadow-blue-500/20 transition-all active:scale-95"
           >
-            J'ai compris, c'est parti !
+            {tr("J'ai compris, c'est parti !", 'فهمت، لنبدأ!')}
           </button>
         </div>
       </div>

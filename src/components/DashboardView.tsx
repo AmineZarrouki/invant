@@ -38,6 +38,7 @@ import {
 } from '@/types/inventory';
 import { formatCurrency, CurrencyCode, CURRENCY_CONFIG } from '@/lib/currency';
 import { CATEGORY_CONFIG } from '@/lib/categoryColors';
+import { useLanguage, getCategoryBadge, getCategoryLabel, getPaymentLabel, formatLocaleDate } from '@/lib/i18n';
 import MonthlySalesChart from './MonthlySalesChart';
 import InventoryExpensesChart from './InventoryExpensesChart';
 
@@ -87,6 +88,7 @@ export default function DashboardView({
   onOpenAddModal,
   onOpenHelpModal,
 }: DashboardViewProps) {
+  const { lang, isAr, tr } = useLanguage();
   const [showTips, setShowTips] = useState(true);
   const [isCashModalOpen, setIsCashModalOpen] = useState(false);
   const [draftInitialCash, setDraftInitialCash] = useState<string>('0');
@@ -97,7 +99,9 @@ export default function DashboardView({
       <div className="flex items-center justify-center min-h-[50vh] text-slate-500">
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-sm font-bold text-slate-700">Chargement de votre stock...</p>
+          <p className="text-sm font-bold text-slate-700">
+            {tr('Chargement de votre stock...', 'جارٍ تحميل المخزون...')}
+          </p>
         </div>
       </div>
     );
@@ -154,14 +158,17 @@ export default function DashboardView({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                Bonjour &amp; Bienvenue 👋
+                {tr('Bonjour & Bienvenue 👋', 'مرحباً بك 👋')}
               </span>
               <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold border border-blue-200 shadow-sm">
-                Prêt à l&apos;emploi
+                {tr("Prêt à l'emploi", 'جاهز للاستعمال')}
               </span>
             </div>
             <p className="text-xs sm:text-sm text-slate-600 mt-1">
-              Que souhaitez-vous faire maintenant ? Cliquez sur une action ci-dessous :
+              {tr(
+                'Que souhaitez-vous faire maintenant ? Cliquez sur une action ci-dessous :',
+                'ماذا تريد أن تفعل الآن؟ اختر أحد الإجراءات أدناه:'
+              )}
             </p>
           </div>
 
@@ -171,7 +178,7 @@ export default function DashboardView({
               className="self-start sm:self-auto flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-bold text-xs transition-colors shadow-sm cursor-pointer"
             >
               <HelpCircle className="w-4 h-4 text-amber-600 shrink-0" />
-              <span>Comment ça marche ?</span>
+              <span>{tr('Comment ça marche ?', 'كيف يعمل التطبيق؟')}</span>
             </button>
           )}
         </div>
@@ -180,61 +187,70 @@ export default function DashboardView({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
           <button
             onClick={onNavigateToPos}
-            className="p-5 rounded-2xl bg-emerald-50/70 border-2 border-emerald-200 hover:border-emerald-500 hover:bg-emerald-50 text-left transition-all shadow-md hover:shadow-xl hover:-translate-y-0.5 shadow-emerald-600/10 ring-1 ring-emerald-500/10 group active:scale-95 cursor-pointer"
+            className="p-5 rounded-2xl bg-emerald-50/70 border-2 border-emerald-200 hover:border-emerald-500 hover:bg-emerald-50 text-start transition-all shadow-md hover:shadow-xl hover:-translate-y-0.5 shadow-emerald-600/10 ring-1 ring-emerald-500/10 group active:scale-95 cursor-pointer"
           >
             <div className="flex items-center justify-between mb-3">
               <div className="w-12 h-12 rounded-2xl bg-emerald-600 flex items-center justify-center text-white shadow-md shadow-emerald-600/30 group-hover:bg-emerald-700 transition-colors">
                 <ShoppingBag className="w-6 h-6" />
               </div>
               <span className="text-xs font-black px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-sm">
-                1 clic
+                {tr('1 clic', 'نقرة واحدة')}
               </span>
             </div>
             <h3 className="text-base font-black text-slate-900 group-hover:text-emerald-800 transition-colors">
-              🛒 Vendre un Article
+              {tr('🛒 Vendre un Article', '🛒 بيع منتج')}
             </h3>
             <p className="text-xs text-slate-600 mt-1 font-medium leading-relaxed">
-              Encaisser un élève (gants, protège-tibias, bandes). Le stock diminue tout seul.
+              {tr(
+                'Encaisser un élève (gants, protège-tibias, bandes). Le stock diminue tout seul.',
+                'تسجيل عملية بيع لمتدرب (قفازات، واقيات ساق، أربطة). يتم خصم المخزون تلقائياً.'
+              )}
             </p>
           </button>
 
           <button
             onClick={onNavigateToInventory}
-            className="p-5 rounded-2xl bg-blue-50/70 border-2 border-blue-200 hover:border-blue-500 hover:bg-blue-50 text-left transition-all shadow-md hover:shadow-xl hover:-translate-y-0.5 shadow-blue-600/10 ring-1 ring-blue-500/10 group active:scale-95 cursor-pointer"
+            className="p-5 rounded-2xl bg-blue-50/70 border-2 border-blue-200 hover:border-blue-500 hover:bg-blue-50 text-start transition-all shadow-md hover:shadow-xl hover:-translate-y-0.5 shadow-blue-600/10 ring-1 ring-blue-500/10 group active:scale-95 cursor-pointer"
           >
             <div className="flex items-center justify-between mb-3">
               <div className="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-600/30 group-hover:bg-blue-700 transition-colors">
                 <Boxes className="w-6 h-6" />
               </div>
               <span className="text-xs font-black px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 border border-blue-200 shadow-sm">
-                {stats.totalItemsCount} pièces
+                {stats.totalItemsCount} {tr('pièces', 'قطعة')}
               </span>
             </div>
             <h3 className="text-base font-black text-slate-900 group-hover:text-blue-800 transition-colors">
-              📦 Consulter le Stock
+              {tr('📦 Consulter le Stock', '📦 عرض المخزون')}
             </h3>
             <p className="text-xs text-slate-600 mt-1 font-medium leading-relaxed">
-              Voir la liste de tout le matériel disponible par taille, marque et couleur.
+              {tr(
+                'Voir la liste de tout le matériel disponible par taille, marque et couleur.',
+                'استعراض جميع المعدات المتوفرة حسب المقاس والعلامة التجارية واللون.'
+              )}
             </p>
           </button>
 
           <button
             onClick={onOpenAddModal}
-            className="p-5 rounded-2xl bg-indigo-50/70 border-2 border-indigo-200 hover:border-indigo-500 hover:bg-indigo-50 text-left transition-all shadow-md hover:shadow-xl hover:-translate-y-0.5 shadow-indigo-600/10 ring-1 ring-indigo-500/10 group active:scale-95 cursor-pointer"
+            className="p-5 rounded-2xl bg-indigo-50/70 border-2 border-indigo-200 hover:border-indigo-500 hover:bg-indigo-50 text-start transition-all shadow-md hover:shadow-xl hover:-translate-y-0.5 shadow-indigo-600/10 ring-1 ring-indigo-500/10 group active:scale-95 cursor-pointer"
           >
             <div className="flex items-center justify-between mb-3">
               <div className="w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-600/30 group-hover:bg-indigo-700 transition-colors">
                 <Plus className="w-6 h-6 stroke-[3]" />
               </div>
               <span className="text-xs font-black px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 border border-indigo-200 shadow-sm">
-                Nouveau
+                {tr('Nouveau', 'جديد')}
               </span>
             </div>
             <h3 className="text-base font-black text-slate-900 group-hover:text-indigo-800 transition-colors">
-              ➕ Ajouter du Matériel
+              {tr('➕ Ajouter du Matériel', '➕ إضافة معدات')}
             </h3>
             <p className="text-xs text-slate-600 mt-1 font-medium leading-relaxed">
-              Enregistrer une nouvelle livraison ou un nouvel équipement dans votre club.
+              {tr(
+                'Enregistrer une nouvelle livraison ou un nouvel équipement dans votre club.',
+                'إضافة شحنة جديدة أو معدات جديدة إلى مخزون النادي.'
+              )}
             </p>
           </button>
         </div>
@@ -247,7 +263,7 @@ export default function DashboardView({
           >
             <span className="flex items-center gap-1.5 text-blue-700">
               <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-              <span>Astuce rapide : comment fonctionne votre stock ?</span>
+              <span>{tr('Astuce rapide : comment fonctionne votre stock ?', 'نصيحة سريعة: كيف تقرأ حالة المخزون؟')}</span>
             </span>
             {showTips ? (
               <ChevronUp className="w-4 h-4 text-slate-500" />
@@ -259,13 +275,16 @@ export default function DashboardView({
           {showTips && (
             <div className="mt-2.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1.5 leading-relaxed shadow-sm">
               <p>
-                • <strong className="text-emerald-700">Vert 🟢</strong> = Tout va bien, vous avez du stock disponible au club.
+                • <strong className="text-emerald-700">{tr('Vert 🟢', 'أخضر 🟢')}</strong> ={' '}
+                {tr('Tout va bien, vous avez du stock disponible au club.', 'المخزون متوفر بشكل جيد في النادي.')}
               </p>
               <p>
-                • <strong className="text-amber-700">Jaune 🟡</strong> = Attention, il ne reste que quelques pièces. Pensez à réapprovisionner.
+                • <strong className="text-amber-700">{tr('Jaune 🟡', 'أصفر 🟡')}</strong> ={' '}
+                {tr('Attention, il ne reste que quelques pièces. Pensez à réapprovisionner.', 'تنبيه: تبقى عدد قليل من القطع، يُنصح بإعادة التزويد.')}
               </p>
               <p>
-                • <strong className="text-rose-700">Rouge 🔴</strong> = Rupture complète (0 pièce restante).
+                • <strong className="text-rose-700">{tr('Rouge 🔴', 'أحمر 🔴')}</strong> ={' '}
+                {tr('Rupture complète (0 pièce restante).', 'نفاد كامل للمخزون (0 قطعة متبقية).')}
               </p>
             </div>
           )}
@@ -277,7 +296,7 @@ export default function DashboardView({
         <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5 hover:border-blue-300 hover:shadow-xl hover:-translate-y-0.5 transition-all">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-black uppercase tracking-wider text-slate-500">
-              Total en Stock
+              {tr('Total en Stock', 'إجمالي المخزون')}
             </span>
             <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold shadow-sm">
               <PackageCheck className="w-5 h-5" />
@@ -285,17 +304,19 @@ export default function DashboardView({
           </div>
           <div className="flex items-baseline gap-1.5">
             <span className="text-3xl font-black text-slate-900">{stats.totalItemsCount}</span>
-            <span className="text-xs text-slate-600 font-bold">pièces au club</span>
+            <span className="text-xs text-slate-600 font-bold">{tr('pièces au club', 'قطعة في النادي')}</span>
           </div>
           <p className="text-xs text-slate-500 mt-2 font-medium">
-            Réparties sur <span className="text-slate-900 font-bold">{stats.uniqueProductsCount}</span> articles différents
+            {tr('Réparties sur', 'موزّعة على')}{' '}
+            <span className="text-slate-900 font-bold">{stats.uniqueProductsCount}</span>{' '}
+            {tr('articles différents', 'منتج مختلف')}
           </p>
         </div>
 
         <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5 hover:border-emerald-300 hover:shadow-xl hover:-translate-y-0.5 transition-all">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-black uppercase tracking-wider text-slate-500">
-              Total des Ventes
+              {tr('Total des Ventes', 'إجمالي المبيعات')}
             </span>
             <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold shadow-sm">
               <Coins className="w-5 h-5" />
@@ -306,13 +327,13 @@ export default function DashboardView({
           </div>
           <div className="text-xs text-slate-600 mt-2 flex items-center justify-between font-medium">
             <span>
-              Bénéfice net :{' '}
+              {tr('Bénéfice net :', 'الربح الصافي:')}{' '}
               <strong className="text-emerald-700 font-black">
                 +{formatCurrency(stats.totalProfitEarned, currency)}
               </strong>
             </span>
             <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 text-xs font-black border border-emerald-200 shadow-sm">
-              {profitMarginPercent}% marge
+              {profitMarginPercent}% {tr('marge', 'هامش')}
             </span>
           </div>
         </div>
@@ -320,17 +341,20 @@ export default function DashboardView({
         <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5 hover:border-indigo-300 hover:shadow-xl hover:-translate-y-0.5 transition-all">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-black uppercase tracking-wider text-slate-500">
-              Valeur du Matériel
+              {tr('Valeur du Matériel', 'قيمة المخزون')}
             </span>
             <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold shadow-sm">
               <TrendingUp className="w-5 h-5" />
             </div>
           </div>
           <div className="text-3xl font-black text-slate-900">
-            {formatCurrency(stats.totalInventoryValue, currency)}
+            {formatCurrency(stats.totalInventoryCost, currency)}
           </div>
           <p className="text-xs text-slate-500 mt-2 font-medium">
-            Valeur totale de vente de tout le matériel réuni
+            {tr(
+              "Valeur totale au prix d'achat (prix primaire) de tout le matériel en stock",
+              'القيمة الإجمالية بسعر الشراء (السعر الأصلي) لجميع المعدات المتوفرة'
+            )}
           </p>
         </div>
 
@@ -343,7 +367,7 @@ export default function DashboardView({
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-black uppercase tracking-wider text-amber-800">
-              Alertes de Stock
+              {tr('Alertes de Stock', 'تنبيهات المخزون')}
             </span>
             <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold shadow-sm">
               <AlertTriangle className="w-5 h-5" />
@@ -358,29 +382,32 @@ export default function DashboardView({
               {totalAlerts}
             </span>
             <span className="text-xs text-slate-600 font-bold">
-              {totalAlerts === 0 ? 'Tout est plein' : 'article(s) à recommander'}
+              {totalAlerts === 0
+                ? tr('Tout est plein', 'كل شيء متوفر')
+                : tr('article(s) à recommander', 'منتج يحتاج تزويداً')}
             </span>
           </div>
           <p className="text-xs text-slate-600 mt-2 font-medium">
             {stats.outOfStockCount > 0 ? (
               <span className="text-rose-600 font-black">
-                ⚠️ {stats.outOfStockCount} en rupture totale (0 pc)
+                ⚠️ {stats.outOfStockCount} {tr('en rupture totale (0 pc)', 'نفد تماماً (0 قطعة)')}
               </span>
             ) : (
-              <span className="text-emerald-700 font-bold">✓ Aucune rupture totale</span>
+              <span className="text-emerald-700 font-bold">
+                {tr('✓ Aucune rupture totale', '✓ لا يوجد نفاد كامل')}
+              </span>
             )}
           </p>
         </div>
       </div>
 
-      {/* 2B. FINANCIAL & CASH REGISTER KPIS (DEPENSES, PROFIT - INVESTISSEMENTS, LA CAISSE) */}
+      {/* 2B. FINANCIAL & CASH REGISTER KPIS */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* KPI: Total Dépenses Matériel (Prix d'achat) */}
         <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5 hover:border-rose-300 hover:shadow-xl hover:-translate-y-0.5 transition-all flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-black uppercase tracking-wider text-slate-500">
-                Dépenses Matériel (Achats)
+                {tr('Dépenses Matériel (Achats)', 'مصاريف شراء المعدات')}
               </span>
               <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold shadow-sm border border-rose-100">
                 <Receipt className="w-5 h-5" />
@@ -396,19 +423,18 @@ export default function DashboardView({
               <strong className="text-slate-900 font-black">
                 {stats.inventoryExpensesCount ?? expenses.length}
               </strong>{' '}
-              achat(s) ·{' '}
+              {tr('achat(s)', 'عملية شراء')} ·{' '}
               <strong className="text-slate-900 font-black">
                 {stats.totalUnitsPurchased ?? 0}
               </strong>{' '}
-              pcs
+              {tr('pcs', 'قطعة')}
             </span>
             <span className="px-2 py-0.5 rounded bg-rose-50 text-rose-700 text-[11px] font-black border border-rose-200">
-              Prix d&apos;achat
+              {tr("Prix d'achat", 'سعر الشراء')}
             </span>
           </div>
         </div>
 
-        {/* KPI: Bénéfice Net des Ventes − Investissements Matériel */}
         <div
           className={`rounded-2xl p-5 border shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all flex flex-col justify-between ${
             netProfitAfterInvestments < 0
@@ -423,7 +449,7 @@ export default function DashboardView({
                   netProfitAfterInvestments < 0 ? 'text-rose-800' : 'text-emerald-800'
                 }`}
               >
-                Profit Net − Investissements
+                {tr('Profit Net − Investissements', 'الربح الصافي − الاستثمارات')}
               </span>
               <div
                 className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold shadow-sm shrink-0 ${
@@ -454,12 +480,12 @@ export default function DashboardView({
                 {netProfitAfterInvestments < 0 ? (
                   <>
                     <ArrowDownRight className="w-3 h-3" />
-                    Négatif (À amortir)
+                    {tr('Négatif (À amortir)', 'سالب (قيد التغطية)')}
                   </>
                 ) : (
                   <>
                     <ArrowUpRight className="w-3 h-3" />
-                    Positif
+                    {tr('Positif', 'إيجابي')}
                   </>
                 )}
               </span>
@@ -468,13 +494,13 @@ export default function DashboardView({
 
           <div className="mt-2.5 pt-2.5 border-t border-slate-200/70 text-[11px] text-slate-700 font-medium space-y-0.5">
             <div className="flex items-center justify-between">
-              <span>Profit ventes :</span>
+              <span>{tr('Profit ventes :', 'ربح المبيعات:')}</span>
               <strong className="text-emerald-700 font-black">
                 +{formatCurrency(stats.totalProfitEarned, currency)}
               </strong>
             </div>
             <div className="flex items-center justify-between">
-              <span>Investissements stock :</span>
+              <span>{tr('Investissements stock :', 'استثمارات المخزون:')}</span>
               <strong className="text-rose-700 font-black">
                 −{formatCurrency(totalInventoryExpenses, currency)}
               </strong>
@@ -482,7 +508,6 @@ export default function DashboardView({
           </div>
         </div>
 
-        {/* KPI: Montant qui doit être dans La Caisse */}
         <div
           className={`rounded-2xl p-5 border-2 shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all flex flex-col justify-between ${
             expectedCashInRegister < 0
@@ -494,17 +519,17 @@ export default function DashboardView({
             <div className="flex items-center justify-between gap-2 mb-2">
               <div className="flex items-center gap-1.5">
                 <span className="text-xs font-black uppercase tracking-wider text-blue-900">
-                  Montant en Caisse
+                  {tr('Montant en Caisse', 'المبلغ في الصندوق')}
                 </span>
                 {onSaveInitialCashBalance && (
                   <button
                     type="button"
                     onClick={openCashModal}
                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white hover:bg-blue-50 border border-blue-200 text-blue-700 text-[10px] font-black transition-colors cursor-pointer shadow-xs"
-                    title="Définir le montant actuel en caisse"
+                    title={tr('Définir le montant actuel en caisse', 'تحديد المبلغ الفعلي في الصندوق')}
                   >
                     <SlidersHorizontal className="w-2.5 h-2.5" />
-                    <span>Ajuster</span>
+                    <span>{tr('Ajuster', 'تعديل')}</span>
                   </button>
                 )}
               </div>
@@ -532,14 +557,14 @@ export default function DashboardView({
               <>
                 <div className="flex items-center justify-between">
                   <span>
-                    Base ({new Date(cashCalibratedAt).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })}) :
+                    {tr('Base', 'المرجع')} ({formatLocaleDate(cashCalibratedAt, lang, { day: '2-digit', month: 'short' })}) :
                   </span>
                   <strong className="text-slate-900 font-black">
                     {formatCurrency(initialCashBalance, currency)}
                   </strong>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span>Variation depuis :</span>
+                  <span>{tr('Variation depuis :', 'التغيّر منذ المعايرة:')}</span>
                   <strong
                     className={`font-black ${
                       cashDeltaSinceCalibration > 0
@@ -558,7 +583,8 @@ export default function DashboardView({
               <>
                 <div className="flex items-center justify-between">
                   <span>
-                    Encaissé{initialCashBalance !== 0 ? ' (+ fond)' : ''} :
+                    {tr('Encaissé', 'المداخيل')}
+                    {initialCashBalance !== 0 ? tr(' (+ fond)', ' (+ رصيد)') : ''} :
                   </span>
                   <strong className="text-emerald-700 font-black">
                     +{formatCurrency(totalCashInflows, currency)}
@@ -566,7 +592,8 @@ export default function DashboardView({
                 </div>
                 <div className="flex items-center justify-between">
                   <span>
-                    Achats{totalExtraCharges > 0 ? ' + Frais' : ''} :
+                    {tr('Achats', 'المشتريات')}
+                    {totalExtraCharges > 0 ? tr(' + Frais', ' + مصاريف') : ''} :
                   </span>
                   <strong className="text-rose-700 font-black">
                     −{formatCurrency(totalInventoryExpenses + totalExtraCharges, currency)}
@@ -607,13 +634,21 @@ export default function DashboardView({
               </div>
               <div>
                 <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-                  <span>Articles à Réapprovisionner ({stats.lowStockItems.length})</span>
+                  <span>
+                    {tr(
+                      `Articles à Réapprovisionner (${stats.lowStockItems.length})`,
+                      `منتجات تحتاج إعادة تزويد (${stats.lowStockItems.length})`
+                    )}
+                  </span>
                   <span className="text-xs px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 font-black shadow-sm">
-                    Action requise
+                    {tr('Action requise', 'إجراء مطلوب')}
                   </span>
                 </h3>
                 <p className="text-xs text-slate-600">
-                  Cliquez directement sur <strong className="text-emerald-700 font-bold">&quot;+5 pcs&quot;</strong> pour ajouter 5 pièces sans ouvrir de formulaire.
+                  {tr(
+                    'Cliquez directement sur "+5 pcs" pour ajouter 5 pièces sans ouvrir de formulaire.',
+                    'اضغط مباشرة على "+5 قطع" لإضافة 5 قطع بسرعة دون فتح استمارة.'
+                  )}
                 </p>
               </div>
             </div>
@@ -621,7 +656,7 @@ export default function DashboardView({
               onClick={onNavigateToInventory}
               className="text-xs font-black text-slate-700 hover:text-slate-900 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 transition-colors shadow-sm cursor-pointer"
             >
-              Voir tout dans le Stock →
+              {tr('Voir tout dans le Stock →', 'عرض الكل في المخزون ←')}
             </button>
           </div>
 
@@ -648,7 +683,9 @@ export default function DashboardView({
                             : 'bg-amber-50 text-amber-800 border border-amber-200'
                         }`}
                       >
-                        {isZero ? '🔴 0 pc restante' : `🟡 Reste ${currentStock} pcs`}
+                        {isZero
+                          ? tr('🔴 0 pc restante', '🔴 نفد (0 قطعة)')
+                          : tr(`🟡 Reste ${currentStock} pcs`, `🟡 متبقٍ ${currentStock} قطعة`)}
                       </span>
                     </div>
                   </div>
@@ -656,10 +693,10 @@ export default function DashboardView({
                   <button
                     onClick={() => onQuickRestock(item.id, 5)}
                     className="flex items-center gap-1 px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs transition-transform active:scale-95 shadow-md shadow-emerald-600/20 whitespace-nowrap cursor-pointer"
-                    title="Ajouter 5 pièces directement"
+                    title={tr('Ajouter 5 pièces directement', 'إضافة 5 قطع مباشرة')}
                   >
                     <PlusCircle className="w-4 h-4" />
-                    <span>+5 pcs</span>
+                    <span>{tr('+5 pcs', '+5 قطع')}</span>
                   </button>
                 </div>
               );
@@ -678,16 +715,18 @@ export default function DashboardView({
               </div>
               <div>
                 <h3 className="text-base font-black text-slate-900">
-                  🏆 Les Articles les Plus Demandés
+                  {tr('🏆 Les Articles les Plus Demandés', '🏆 المنتجات الأكثر طلباً')}
                 </h3>
-                <p className="text-xs text-slate-500">Ce que vos élèves achètent le plus souvent</p>
+                <p className="text-xs text-slate-500">
+                  {tr('Ce que vos élèves achètent le plus souvent', 'ما يشتريه المتدربون بكثرة')}
+                </p>
               </div>
             </div>
             <button
               onClick={onNavigateToSales}
               className="text-xs text-blue-600 hover:text-blue-800 flex items-center gap-1 font-bold transition-colors cursor-pointer"
             >
-              Historique complet <ArrowUpRight className="w-3.5 h-3.5" />
+              {tr('Historique complet', 'السجل الكامل')} <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
@@ -697,16 +736,19 @@ export default function DashboardView({
                 <ShoppingBag className="w-6 h-6" />
               </span>
               <p className="text-sm font-bold text-slate-800">
-                Aucune vente enregistrée pour le moment
+                {tr('Aucune vente enregistrée pour le moment', 'لا توجد مبيعات مسجلة حتى الآن')}
               </p>
               <p className="text-xs text-slate-500 mt-1 max-w-sm">
-                Dès que vous vendrez une paire de gants ou des bandes, le classement et vos gains nets apparaîtront ici automatiquement !
+                {tr(
+                  'Dès que vous vendrez une paire de gants ou des bandes, le classement et vos gains nets apparaîtront ici automatiquement !',
+                  'بمجرد بيع أي منتج، سيظهر الترتيب وأرباحك الصافية هنا تلقائياً!'
+                )}
               </p>
               <button
                 onClick={onNavigateToPos}
                 className="mt-4 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-500/20 transition-all cursor-pointer"
               >
-                Faire ma première vente maintenant
+                {tr('Faire ma première vente maintenant', 'تسجيل أول عملية بيع الآن')}
               </button>
             </div>
           ) : (
@@ -730,20 +772,20 @@ export default function DashboardView({
                           <div className="text-xs text-slate-500 mt-0.5">
                             <span className="font-bold text-slate-700">{item.brand}</span>
                             <span> · </span>
-                            <span>{CATEGORY_CONFIG[item.category]?.badge || item.category}</span>
+                            <span>{getCategoryBadge(item.category, lang)}</span>
                           </div>
                         </div>
                       </div>
 
-                      <div className="text-right">
+                      <div className={isAr ? 'text-left' : 'text-right'}>
                         <div className="text-sm font-black text-emerald-600">
                           {formatCurrency(item.totalRevenue, currency)}
                         </div>
                         <div className="text-xs text-slate-600 font-medium">
                           <strong className="text-slate-900 font-bold">{item.unitsSold}</strong>{' '}
-                          vendus ·{' '}
+                          {tr('vendus', 'مباع')} ·{' '}
                           <span className="text-emerald-700 font-bold">
-                            +{formatCurrency(item.profitEarned, currency)} net
+                            +{formatCurrency(item.profitEarned, currency)} {tr('net', 'صافي')}
                           </span>
                         </div>
                       </div>
@@ -769,8 +811,12 @@ export default function DashboardView({
                 <BarChart3 className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-black text-slate-900">📦 Votre Matériel par Famille</h3>
-                <p className="text-xs text-slate-500">Quantités disponibles au club</p>
+                <h3 className="text-base font-black text-slate-900">
+                  {tr('📦 Votre Matériel par Famille', '📦 المعدات حسب الفئة')}
+                </h3>
+                <p className="text-xs text-slate-500">
+                  {tr('Quantités disponibles au club', 'الكميات المتوفرة في النادي')}
+                </p>
               </div>
             </div>
 
@@ -778,9 +824,13 @@ export default function DashboardView({
               {stats.categoryDistribution.map((cat) => (
                 <div key={cat.category} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-slate-700">{cat.label}</span>
+                    <span className="font-bold text-slate-700">
+                      {getCategoryLabel(cat.category, lang)}
+                    </span>
                     <div className="flex items-center gap-2 text-slate-600 text-xs">
-                      <span className="font-bold text-slate-900">{cat.unitsInStock} pcs</span>
+                      <span className="font-bold text-slate-900">
+                        {cat.unitsInStock} {tr('pcs', 'قطعة')}
+                      </span>
                       <span className="text-slate-500">({cat.percentage}%)</span>
                     </div>
                   </div>
@@ -797,9 +847,14 @@ export default function DashboardView({
 
           <div className="bg-white border border-slate-200 rounded-3xl p-4 flex items-center justify-between shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5">
             <div>
-              <h4 className="text-xs font-bold text-slate-900">Sauvegardes &amp; Paramètres</h4>
+              <h4 className="text-xs font-bold text-slate-900">
+                {tr('Sauvegardes & Paramètres', 'النسخ الاحتياطي والإعدادات')}
+              </h4>
               <p className="text-xs text-slate-500">
-                Exportez votre stock JSON ou réinitialisez la base de données.
+                {tr(
+                  'Exportez votre stock JSON ou réinitialisez la base de données.',
+                  'صدّر مخزونك بصيغة JSON أو عدّل الإعدادات واللغة.'
+                )}
               </p>
             </div>
             {onNavigateToSettings && (
@@ -807,7 +862,7 @@ export default function DashboardView({
                 onClick={onNavigateToSettings}
                 className="text-xs px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold border border-slate-200 transition-colors whitespace-nowrap shadow-sm cursor-pointer"
               >
-                Réglages ⚙️
+                {tr('Réglages ⚙️', 'الإعدادات ⚙️')}
               </button>
             )}
           </div>
@@ -820,20 +875,20 @@ export default function DashboardView({
           <div className="flex items-center gap-2.5">
             <Clock className="w-5 h-5 text-slate-400" />
             <h3 className="text-sm sm:text-base font-black text-slate-900">
-              Dernières Ventes Enregistrées au Club
+              {tr('Dernières Ventes Enregistrées au Club', 'آخر المبيعات المسجلة في النادي')}
             </h3>
           </div>
           <button
             onClick={onNavigateToSales}
             className="text-xs font-bold text-blue-600 hover:text-blue-800 cursor-pointer"
           >
-            Voir tout l&apos;historique →
+            {tr("Voir tout l'historique →", 'عرض كل السجل ←')}
           </button>
         </div>
 
         {stats.recentSales.length === 0 ? (
           <p className="text-xs text-slate-500 italic py-4">
-            Aucune vente enregistrée pour le moment.
+            {tr('Aucune vente enregistrée pour le moment.', 'لا توجد مبيعات مسجلة حالياً.')}
           </p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -845,13 +900,10 @@ export default function DashboardView({
                 <div>
                   <div className="flex items-center justify-between text-xs text-slate-500 mb-1.5">
                     <span>
-                      {new Date(sale.date).toLocaleDateString('fr-FR', {
-                        day: '2-digit',
-                        month: 'short',
-                      })}
+                      {formatLocaleDate(sale.date, lang, { day: '2-digit', month: 'short' })}
                     </span>
-                    <span className="capitalize px-2 py-0.5 rounded-md bg-white text-slate-700 text-xs font-bold border border-slate-200 shadow-sm">
-                      {sale.paymentMethod}
+                    <span className="px-2 py-0.5 rounded-md bg-white text-slate-700 text-xs font-bold border border-slate-200 shadow-sm">
+                      {getPaymentLabel(sale.paymentMethod, lang)}
                     </span>
                   </div>
                   <h4 className="text-xs font-bold text-slate-900 line-clamp-1">
@@ -860,14 +912,18 @@ export default function DashboardView({
                   <p className="text-xs text-slate-500 mt-0.5">
                     {sale.items && sale.items.length > 1 ? (
                       <>
-                        <strong className="text-emerald-700">{sale.items.length} articles</strong> ({sale.quantity} pcs) ·{' '}
+                        <strong className="text-emerald-700">
+                          {sale.items.length} {tr('articles', 'أصناف')}
+                        </strong>{' '}
+                        ({sale.quantity} {tr('pcs', 'قطعة')}) ·{' '}
                       </>
                     ) : (
                       <>
-                        Quantité : <strong className="text-slate-800">{sale.quantity}x</strong> ·{' '}
+                        {tr('Quantité :', 'الكمية:')}{' '}
+                        <strong className="text-slate-800">{sale.quantity}x</strong> ·{' '}
                       </>
                     )}
-                    {sale.buyerName || 'Client'}
+                    {sale.buyerName || tr('Client', 'زبون')}
                   </p>
                 </div>
                 <div className="mt-3 pt-2 border-t border-slate-200 flex items-center justify-between text-xs font-bold">
@@ -875,7 +931,7 @@ export default function DashboardView({
                     +{formatCurrency(sale.totalPrice, currency)}
                   </span>
                   <span className="text-emerald-700 font-bold">
-                    Net: +{formatCurrency(sale.profit, currency)}
+                    {tr('Net:', 'الصافي:')} +{formatCurrency(sale.profit, currency)}
                   </span>
                 </div>
               </div>
@@ -897,10 +953,13 @@ export default function DashboardView({
                   </div>
                   <div>
                     <h4 className="text-base font-black text-slate-900">
-                      Montant Actuel en Caisse
+                      {tr('Montant Actuel en Caisse', 'المبلغ الحالي في الصندوق')}
                     </h4>
                     <p className="text-[11px] text-slate-500">
-                      Définissez le solde réel en caisse maintenant — suivi dynamique automatique ensuite
+                      {tr(
+                        'Définissez le solde réel en caisse maintenant — suivi dynamique automatique ensuite',
+                        'أدخل الرصيد الفعلي الموجود في الصندوق الآن — سيُحدَّث تلقائياً بعد ذلك'
+                      )}
                     </p>
                   </div>
                 </div>
@@ -916,7 +975,10 @@ export default function DashboardView({
               <form onSubmit={handleSaveInitialCash} className="p-5 space-y-4 overflow-y-auto">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Montant réel dans la caisse maintenant ({currSymbol})
+                    {tr(
+                      `Montant réel dans la caisse maintenant (${currSymbol})`,
+                      `المبلغ الفعلي في الصندوق الآن (${currSymbol})`
+                    )}
                   </label>
                   <input
                     type="number"
@@ -926,21 +988,22 @@ export default function DashboardView({
                     className="w-full bg-slate-50 border-2 border-blue-400 rounded-xl px-3.5 py-2.5 text-base font-black text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white"
                   />
                   <p className="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
-                    À partir de ce point de référence, chaque nouvelle <strong>vente (+)</strong>,{' '}
-                    <strong>annulation (−)</strong>, <strong>achat matériel au prix d&apos;achat (−)</strong>{' '}
-                    ou <strong>frais mensuel (−)</strong> mettra automatiquement la caisse à jour.
+                    {tr(
+                      "À partir de ce point de référence, chaque nouvelle vente (+), annulation (−), achat matériel au prix d'achat (−) ou frais mensuel (−) mettra automatiquement la caisse à jour.",
+                      'بدءاً من هذه النقطة المرجعية، كل بيع جديد (+) أو إلغاء (−) أو شراء معدات بسعر الشراء (−) أو مصروف شهري (−) سيُحدِّث الصندوق تلقائياً.'
+                    )}
                   </p>
                 </div>
 
                 <div className="p-3.5 rounded-2xl bg-blue-50 border border-blue-200 space-y-1 text-xs">
                   <div className="flex items-center justify-between text-slate-600">
-                    <span>Montant actuellement affiché :</span>
+                    <span>{tr('Montant actuellement affiché :', 'المبلغ المعروض حالياً:')}</span>
                     <strong className="text-slate-900">
                       {formatCurrency(expectedCashInRegister, currency)}
                     </strong>
                   </div>
                   <div className="flex items-center justify-between pt-2 mt-1 border-t border-blue-200 font-black text-sm text-blue-900">
-                    <span>Nouveau solde de départ (maintenant) :</span>
+                    <span>{tr('Nouveau solde de départ (maintenant) :', 'الرصيد الجديد (الآن):')}</span>
                     <span>
                       {formatCurrency(parseFloat(draftInitialCash) || 0, currency)}
                     </span>
@@ -953,7 +1016,7 @@ export default function DashboardView({
                     onClick={() => setIsCashModalOpen(false)}
                     className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
                   >
-                    Annuler
+                    {tr('Annuler', 'إلغاء')}
                   </button>
                   <button
                     type="submit"
@@ -961,7 +1024,11 @@ export default function DashboardView({
                     className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black shadow-md shadow-blue-500/20 disabled:opacity-50 cursor-pointer"
                   >
                     <Check className="w-4 h-4" />
-                    <span>{savingCash ? 'Enregistrement...' : 'Enregistrer'}</span>
+                    <span>
+                      {savingCash
+                        ? tr('Enregistrement...', 'جارٍ الحفظ...')
+                        : tr('Enregistrer', 'حفظ')}
+                    </span>
                   </button>
                 </div>
               </form>

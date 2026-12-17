@@ -26,12 +26,14 @@ import {
   MonthlyIncomeRecord,
   InventoryExpense,
   AddExpensePayload,
+  DatabaseAuditLog,
   buildMonthlyIncomeRecords,
   resolveEquipmentVariantIndices,
   getFirstInStockVariant,
   normalizeSizeKey,
 } from '@/types/inventory';
 import { CurrencyCode, formatCurrency } from '@/lib/currency';
+import { useLanguage } from '@/lib/i18n';
 
 const CACHE_KEYS = {
   INVENTORY: 'kickboxing_inventory_cache',
@@ -41,6 +43,7 @@ const CACHE_KEYS = {
   CART: 'kickboxing_cart_cache',
   MONTHLY_INCOMES: 'kickboxing_monthly_incomes_cache',
   EXPENSES: 'kickboxing_expenses_cache',
+  AUDIT_LOGS: 'kickboxing_audit_logs_cache',
 };
 
 function saveLocalCache<T>(key: string, data: T): void {
@@ -69,6 +72,7 @@ function markUserEdits(): void {
 }
 
 export default function Home() {
+  const { tr } = useLanguage();
   const [activeTab, setActiveTab] = useState<'dashboard' | 'inventory' | 'pos' | 'sales' | 'settings'>('dashboard');
   const [currency, setCurrency] = useState<CurrencyCode>('MAD');
   const [equipment, setEquipment] = useState<Equipment[]>([]);
@@ -77,6 +81,7 @@ export default function Home() {
   const [packs, setPacks] = useState<EquipmentPack[]>([]);
   const [monthlyIncomes, setMonthlyIncomes] = useState<MonthlyIncomeRecord[]>([]);
   const [expenses, setExpenses] = useState<InventoryExpense[]>([]);
+  const [auditLogs, setAuditLogs] = useState<DatabaseAuditLog[]>([]);
   const [stats, setStats] = useState<InventoryStats | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -86,8 +91,8 @@ export default function Home() {
     isCloud: false,
   });
 
-  // Subtab for sales/expenses/deletions history
-  const [historySubTab, setHistorySubTab] = useState<'sales' | 'expenses' | 'deletions'>('sales');
+  // Subtab for sales/expenses/audit/deletions history
+  const [historySubTab, setHistorySubTab] = useState<'sales' | 'expenses' | 'audit' | 'deletions'>('sales');
 
   // Modals state
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -253,6 +258,32 @@ export default function Home() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
+  const refreshAuditLogs = useCallback(async () => {
+    try {
+      const res = await fetch('/api/audit-logs');
+      const data = await res.json();
+      if (data.success && Array.isArray(data.auditLogs)) {
+        setAuditLogs(data.auditLogs);
+        saveLocalCache(CACHE_KEYS.AUDIT_LOGS, data.auditLogs);
+      }
+    } catch {
+      // silent fallback
+    }
+  }, []);
+
+  const handleClearAuditLogs = useCallback(async () => {
+    try {
+      const res = await fetch('/api/audit-logs', { method: 'DELETE' });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error);
+      setAuditLogs([]);
+      saveLocalCache(CACHE_KEYS.AUDIT_LOGS, []);
+      addToast('info', tr('Journal des transactions vidé.', 'تم مسح سجل المعاملات.'));
+    } catch (err: any) {
+      addToast('error', err.message || tr('Erreur lors du nettoyage du journal', 'خطأ أثناء مسح السجل'));
+    }
+  }, [addToast, tr]);
+
   // Fetch initial data (loads cached data immediately, then syncs with API)
   const fetchData = useCallback(async () => {
     // 1. Immediately hydrate from cache so user sees their data with 0 latency
@@ -263,6 +294,7 @@ export default function Home() {
     const cachedCart = loadLocalCache<CartItem[]>(CACHE_KEYS.CART);
     const cachedMonthly = loadLocalCache<MonthlyIncomeRecord[]>(CACHE_KEYS.MONTHLY_INCOMES);
     const cachedExpenses = loadLocalCache<InventoryExpense[]>(CACHE_KEYS.EXPENSES);
+    const cachedAudit = loadLocalCache<DatabaseAuditLog[]>(CACHE_KEYS.AUDIT_LOGS);
     const hasLocalEdits = typeof window !== 'undefined' && localStorage.getItem('kickboxing_has_user_edits') === 'true';
 
     if (cachedInv && cachedInv.length > 0) {
@@ -274,6 +306,7 @@ export default function Home() {
     if (cachedCart && Array.isArray(cachedCart)) setCart(cachedCart);
     if (cachedMonthly && Array.isArray(cachedMonthly)) setMonthlyIncomes(cachedMonthly);
     if (cachedExpenses && Array.isArray(cachedExpenses)) setExpenses(cachedExpenses);
+    if (cachedAudit && Array.isArray(cachedAudit)) setAuditLogs(cachedAudit);
 
     try {
       const invRes = await fetch('/api/inventory');
@@ -348,17 +381,21 @@ export default function Home() {
             setExpenses(invData.expenses);
             saveLocalCache(CACHE_KEYS.EXPENSES, invData.expenses);
           }
+          if (Array.isArray(invData.auditLogs)) {
+            setAuditLogs(invData.auditLogs);
+            saveLocalCache(CACHE_KEYS.AUDIT_LOGS, invData.auditLogs);
+          }
         }
       }
     } catch (err) {
       console.error('Fetch error:', err);
       if (!cachedInv || cachedInv.length === 0) {
-        addToast('error', 'Erreur de connexion. Mode local actif.');
+        addToast('error', tr('Erreur de connexion. Mode local actif.', 'خطأ في الاتصال. الوضع المحلي نشط.'));
       }
     } finally {
       setLoading(false);
     }
-  }, [addToast]);
+  }, [addToast, tr]);
 
   useEffect(() => {
     fetchData();
@@ -398,13 +435,23 @@ export default function Home() {
           setStats(data.stats);
         }
         markUserEdits();
-        addToast('success', `📊 Bilan du mois (${payload.monthKey}) enregistré avec succès`);
+        refreshAuditLogs();
+        addToast(
+          'success',
+          tr(
+            `📊 Bilan du mois (${payload.monthKey}) enregistré avec succès`,
+            `📊 تم حفظ الحصيلة الشهرية (${payload.monthKey}) بنجاح`
+          )
+        );
       } catch (err: any) {
-        addToast('error', err.message || 'Erreur lors de la sauvegarde du bilan mensuel');
+        addToast(
+          'error',
+          err.message || tr('Erreur lors de la sauvegarde du bilan mensuel', 'خطأ أثناء حفظ الحصيلة الشهرية')
+        );
         throw err;
       }
     },
-    [addToast]
+    [addToast, refreshAuditLogs, tr]
   );
 
   // Inventory Purchase Expenses & La Caisse Handlers
@@ -425,19 +472,29 @@ export default function Home() {
         }
         if (data.stats) setStats(data.stats);
         markUserEdits();
+        refreshAuditLogs();
         addToast(
           'success',
-          `💸 Dépense enregistrée : ${payload.quantity}× ${payload.equipmentName} (${formatCurrency(
-            payload.quantity * payload.unitCost,
-            currency
-          )})`
+          tr(
+            `💸 Dépense enregistrée : ${payload.quantity}× ${payload.equipmentName} (${formatCurrency(
+              payload.quantity * payload.unitCost,
+              currency
+            )})`,
+            `💸 تم تسجيل المصروف: ${payload.quantity}× ${payload.equipmentName} (${formatCurrency(
+              payload.quantity * payload.unitCost,
+              currency
+            )})`
+          )
         );
       } catch (err: any) {
-        addToast('error', err.message || "Erreur lors de l'ajout de la dépense");
+        addToast(
+          'error',
+          err.message || tr("Erreur lors de l'ajout de la dépense", 'خطأ أثناء إضافة المصروف')
+        );
         throw err;
       }
     },
-    [currency, addToast]
+    [currency, addToast, refreshAuditLogs, tr]
   );
 
   const handleImportExpensesFromInventory = useCallback(
@@ -457,13 +514,23 @@ export default function Home() {
         }
         if (data.stats) setStats(data.stats);
         markUserEdits();
-        addToast('success', `✅ ${items.length} achat(s) importé(s) dans le graphique des dépenses !`);
+        refreshAuditLogs();
+        addToast(
+          'success',
+          tr(
+            `✅ ${items.length} achat(s) importé(s) dans le graphique des dépenses !`,
+            `✅ تم استيراد ${items.length} مشتريات إلى سجل المصاريف!`
+          )
+        );
       } catch (err: any) {
-        addToast('error', err.message || "Erreur lors de l'import des dépenses");
+        addToast(
+          'error',
+          err.message || tr("Erreur lors de l'import des dépenses", 'خطأ أثناء استيراد المصاريف')
+        );
         throw err;
       }
     },
-    [addToast]
+    [addToast, refreshAuditLogs, tr]
   );
 
   const handleDeleteExpense = useCallback(
@@ -481,13 +548,20 @@ export default function Home() {
         }
         if (data.stats) setStats(data.stats);
         markUserEdits();
-        addToast('info', '🗑️ Dépense supprimée et caisse recalculée');
+        refreshAuditLogs();
+        addToast(
+          'info',
+          tr('🗑️ Dépense supprimée et caisse recalculée', '🗑️ تم حذف المصروف وإعادة حساب الصندوق')
+        );
       } catch (err: any) {
-        addToast('error', err.message || 'Erreur lors de la suppression de la dépense');
+        addToast(
+          'error',
+          err.message || tr('Erreur lors de la suppression de la dépense', 'خطأ أثناء حذف المصروف')
+        );
         throw err;
       }
     },
-    [addToast]
+    [addToast, refreshAuditLogs, tr]
   );
 
   const handleSetInitialCashBalance = useCallback(
@@ -503,16 +577,23 @@ export default function Home() {
 
         if (data.stats) setStats(data.stats);
         markUserEdits();
+        refreshAuditLogs();
         addToast(
           'success',
-          `💰 Caisse calibrée à ${formatCurrency(data.initialCashBalance, currency)} — suivi dynamique activé`
+          tr(
+            `💰 Caisse calibrée à ${formatCurrency(data.initialCashBalance, currency)} — suivi dynamique activé`,
+            `💰 تمت معايرة الصندوق عند ${formatCurrency(data.initialCashBalance, currency)} — التتبع التلقائي مفعّل`
+          )
         );
       } catch (err: any) {
-        addToast('error', err.message || 'Erreur lors de la mise à jour de la caisse');
+        addToast(
+          'error',
+          err.message || tr('Erreur lors de la mise à jour de la caisse', 'خطأ أثناء تحديث الصندوق')
+        );
         throw err;
       }
     },
-    [currency, addToast]
+    [currency, addToast, refreshAuditLogs, tr]
   );
 
   // Load / Save preferred currency
@@ -553,17 +634,30 @@ export default function Home() {
           saveLocalCache(CACHE_KEYS.EXPENSES, data.expenses);
         }
         markUserEdits();
+        refreshAuditLogs();
         setStats(data.stats);
         if (data.addedExpense) {
           addToast(
             'success',
-            `✏️ "${data.item.name}" mis à jour · Dépense achat enregistrée : −${formatCurrency(
-              data.addedExpense.totalCost,
-              currency
-            )}`
+            tr(
+              `✏️ "${data.item.name}" mis à jour · Dépense achat enregistrée : −${formatCurrency(
+                data.addedExpense.totalCost,
+                currency
+              )}`,
+              `✏️ تم تحديث "${data.item.name}" · تم تسجيل مصروف شراء: −${formatCurrency(
+                data.addedExpense.totalCost,
+                currency
+              )}`
+            )
           );
         } else {
-          addToast('success', `✏️ "${data.item.name}" mis à jour avec succès`);
+          addToast(
+            'success',
+            tr(
+              `✏️ "${data.item.name}" mis à jour avec succès`,
+              `✏️ تم تحديث "${data.item.name}" بنجاح`
+            )
+          );
         }
       } else {
         // Add POST
@@ -585,22 +679,35 @@ export default function Home() {
           saveLocalCache(CACHE_KEYS.EXPENSES, data.expenses);
         }
         markUserEdits();
+        refreshAuditLogs();
         setStats(data.stats);
         if (data.addedExpense) {
           addToast(
             'success',
-            `✅ "${data.item.name}" ajouté · Dépense achat : −${formatCurrency(
-              data.addedExpense.totalCost,
-              currency
-            )}`
+            tr(
+              `✅ "${data.item.name}" ajouté · Dépense achat : −${formatCurrency(
+                data.addedExpense.totalCost,
+                currency
+              )}`,
+              `✅ تمت إضافة "${data.item.name}" · مصروف الشراء: −${formatCurrency(
+                data.addedExpense.totalCost,
+                currency
+              )}`
+            )
           );
         } else {
-          addToast('success', `✅ Nouvel équipement "${data.item.name}" ajouté avec succès`);
+          addToast(
+            'success',
+            tr(
+              `✅ Nouvel équipement "${data.item.name}" ajouté avec succès`,
+              `✅ تمت إضافة المعدة الجديدة "${data.item.name}" بنجاح`
+            )
+          );
         }
       }
       setEditingItem(null);
     } catch (err: any) {
-      addToast('error', err.message || 'Erreur lors de l’enregistrement');
+      addToast('error', err.message || tr('Erreur lors de l’enregistrement', 'خطأ أثناء الحفظ'));
       throw err;
     }
   };
@@ -619,15 +726,22 @@ export default function Home() {
       setEquipment(updated);
       saveLocalCache(CACHE_KEYS.INVENTORY, updated);
       markUserEdits();
+      refreshAuditLogs();
       if (data.deletedLog) {
         const updatedDel = [data.deletedLog, ...deletions];
         setDeletions(updatedDel);
         saveLocalCache(CACHE_KEYS.DELETIONS, updatedDel);
       }
       setStats(data.stats);
-      addToast('info', `🗑️ "${name}" supprimé et archivé dans le journal des suppressions`);
+      addToast(
+        'info',
+        tr(
+          `🗑️ "${name}" supprimé et archivé dans le journal des suppressions`,
+          `🗑️ تم حذف "${name}" ونقله إلى سلة المحذوفات`
+        )
+      );
     } catch (err: any) {
-      addToast('error', err.message || 'Erreur lors de la suppression');
+      addToast('error', err.message || tr('Erreur lors de la suppression', 'خطأ أثناء الحذف'));
       throw err;
     }
   };
@@ -644,13 +758,20 @@ export default function Home() {
       setEquipment(updated);
       saveLocalCache(CACHE_KEYS.INVENTORY, updated);
       markUserEdits();
+      refreshAuditLogs();
       const updatedDel = deletions.filter((d) => d.id !== deletionId);
       setDeletions(updatedDel);
       saveLocalCache(CACHE_KEYS.DELETIONS, updatedDel);
       setStats(data.stats);
-      addToast('success', `🔄 "${data.item.name}" restauré avec succès dans l'inventaire actif !`);
+      addToast(
+        'success',
+        tr(
+          `🔄 "${data.item.name}" restauré avec succès dans l'inventaire actif !`,
+          `🔄 تمت استعادة "${data.item.name}" إلى المخزون النشط بنجاح!`
+        )
+      );
     } catch (err: any) {
-      addToast('error', err.message || 'Erreur lors de la restauration');
+      addToast('error', err.message || tr('Erreur lors de la restauration', 'خطأ أثناء الاستعادة'));
       throw err;
     }
   };
@@ -682,10 +803,11 @@ export default function Home() {
       setEquipment(updated);
       saveLocalCache(CACHE_KEYS.INVENTORY, updated);
       markUserEdits();
+      refreshAuditLogs();
       setStats(data.stats);
-      addToast('success', `Copie créée: "${data.item.name}"`);
+      addToast('success', tr(`Copie créée: "${data.item.name}"`, `تم إنشاء نسخة: "${data.item.name}"`));
     } catch (err: any) {
-      addToast('error', err.message || 'Erreur lors de la duplication');
+      addToast('error', err.message || tr('Erreur lors de la duplication', 'خطأ أثناء التكرار'));
     }
   };
 
@@ -711,22 +833,35 @@ export default function Home() {
         saveLocalCache(CACHE_KEYS.EXPENSES, data.expenses);
       }
       markUserEdits();
+      refreshAuditLogs();
       setStats(data.stats);
       const sign = delta > 0 ? `+${delta}` : `${delta}`;
       const detail = variant?.color ? ` (${[variant.size, variant.color].filter(Boolean).join(' - ')})` : '';
       if (data.addedExpense) {
         addToast(
           'info',
-          `Stock ajusté (${sign} pcs)${detail} · Dépense achat : −${formatCurrency(
-            data.addedExpense.totalCost,
-            currency
-          )}`
+          tr(
+            `Stock ajusté (${sign} pcs)${detail} · Dépense achat : −${formatCurrency(
+              data.addedExpense.totalCost,
+              currency
+            )}`,
+            `تم تعديل المخزون (${sign} قطعة)${detail} · مصروف شراء: −${formatCurrency(
+              data.addedExpense.totalCost,
+              currency
+            )}`
+          )
         );
       } else {
-        addToast('info', `Stock ajusté (${sign} pcs)${detail} pour ${data.item.name}`);
+        addToast(
+          'info',
+          tr(
+            `Stock ajusté (${sign} pcs)${detail} pour ${data.item.name}`,
+            `تم تعديل المخزون (${sign} قطعة)${detail} لـ ${data.item.name}`
+          )
+        );
       }
     } catch (err: any) {
-      addToast('error', err.message || 'Erreur d’ajustement de stock');
+      addToast('error', err.message || tr('Erreur d’ajustement de stock', 'خطأ أثناء تعديل المخزون'));
     }
   };
 
@@ -766,10 +901,17 @@ export default function Home() {
         saveLocalCache(CACHE_KEYS.MONTHLY_INCOMES, data.monthlyIncomes);
       }
       markUserEdits();
+      refreshAuditLogs();
       setStats(data.stats);
-      addToast('success', `Vente enregistrée : ${data.sale.quantity}x ${data.sale.equipmentName}`);
+      addToast(
+        'success',
+        tr(
+          `Vente enregistrée : ${data.sale.quantity}x ${data.sale.equipmentName}`,
+          `تم تسجيل البيع: ${data.sale.quantity}× ${data.sale.equipmentName}`
+        )
+      );
     } catch (err: any) {
-      addToast('error', err.message || 'Erreur lors de la vente');
+      addToast('error', err.message || tr('Erreur lors de la vente', 'خطأ أثناء تسجيل البيع'));
       throw err;
     }
   };
@@ -798,9 +940,10 @@ export default function Home() {
         await fetchData();
       }
       markUserEdits();
-      addToast('info', `Vente annulée. Le stock a été réintégré.`);
+      refreshAuditLogs();
+      addToast('info', tr('Vente annulée. Le stock a été réintégré.', 'تم إلغاء البيع وإعادة المخزون.'));
     } catch (err: any) {
-      addToast('error', err.message || 'Erreur lors du remboursement');
+      addToast('error', err.message || tr('Erreur lors du remboursement', 'خطأ أثناء الإلغاء'));
       throw err;
     }
   };
@@ -831,9 +974,16 @@ export default function Home() {
         setStats(data.stats);
       }
       markUserEdits();
-      addToast('info', 'Vente groupée annulée. Tout le stock a été réintégré.');
+      refreshAuditLogs();
+      addToast(
+        'info',
+        tr(
+          'Vente groupée annulée. Tout le stock a été réintégré.',
+          'تم إلغاء عملية البيع المجمّعة وإعادة كامل المخزون.'
+        )
+      );
     } catch (err: any) {
-      addToast('error', err.message || 'Erreur lors du remboursement');
+      addToast('error', err.message || tr('Erreur lors du remboursement', 'خطأ أثناء الإلغاء'));
       throw err;
     }
   };
@@ -857,9 +1007,19 @@ export default function Home() {
       saveLocalCache(CACHE_KEYS.DELETIONS, data.deletions || []);
       saveLocalCache(CACHE_KEYS.MONTHLY_INCOMES, nextMonthly);
       saveLocalCache(CACHE_KEYS.EXPENSES, nextExpenses);
-      addToast('success', 'Base de données réinitialisée au stock officiel kickboxing !');
+      if (Array.isArray(data.auditLogs)) {
+        setAuditLogs(data.auditLogs);
+        saveLocalCache(CACHE_KEYS.AUDIT_LOGS, data.auditLogs);
+      }
+      addToast(
+        'success',
+        tr(
+          'Base de données réinitialisée au stock officiel kickboxing !',
+          'تمت إعادة ضبط قاعدة البيانات إلى القيم الافتراضية!'
+        )
+      );
     } catch (err: any) {
-      addToast('error', err.message || 'Erreur de réinitialisation');
+      addToast('error', err.message || tr('Erreur de réinitialisation', 'خطأ أثناء إعادة الضبط'));
       throw err;
     }
   };
@@ -899,12 +1059,16 @@ export default function Home() {
         setExpenses(data.expenses);
         saveLocalCache(CACHE_KEYS.EXPENSES, data.expenses);
       }
+      if (Array.isArray(data.auditLogs)) {
+        setAuditLogs(data.auditLogs);
+        saveLocalCache(CACHE_KEYS.AUDIT_LOGS, data.auditLogs);
+      }
       setStats(data.stats);
       saveLocalCache(CACHE_KEYS.INVENTORY, data.equipment);
       saveLocalCache(CACHE_KEYS.SALES, data.sales);
-      addToast('success', 'Import JSON complété avec succès !');
+      addToast('success', tr('Import JSON complété avec succès !', 'تم استيراد نسخة JSON بنجاح!'));
     } catch (err: any) {
-      addToast('error', err.message || 'Erreur lors de l’importation');
+      addToast('error', err.message || tr('Erreur lors de l’importation', 'خطأ أثناء الاستيراد'));
       throw err;
     }
   };
@@ -926,7 +1090,8 @@ export default function Home() {
         setPacks(updated);
         saveLocalCache(CACHE_KEYS.PACKS, updated);
         markUserEdits();
-        addToast('success', `✏️ Pack "${data.pack.name}" mis à jour avec succès`);
+        refreshAuditLogs();
+        addToast('success', tr(`✏️ Pack "${data.pack.name}" mis à jour avec succès`, `✏️ تم تحديث الحزمة "${data.pack.name}" بنجاح`));
       } else {
         // Add POST
         const res = await fetch('/api/packs', {
@@ -941,19 +1106,23 @@ export default function Home() {
         setPacks(updated);
         saveLocalCache(CACHE_KEYS.PACKS, updated);
         markUserEdits();
-        addToast('success', `📦 Pack "${data.pack.name}" créé avec succès`);
+        refreshAuditLogs();
+        addToast('success', tr(`📦 Pack "${data.pack.name}" créé avec succès`, `📦 تم إنشاء الحزمة "${data.pack.name}" بنجاح`));
       }
       setEditingPack(null);
       setPreSelectedPackItems([]);
     } catch (err: any) {
-      addToast('error', err.message || 'Erreur lors de la sauvegarde du pack');
+      addToast('error', err.message || tr('Erreur lors de la sauvegarde du pack', 'خطأ أثناء حفظ الحزمة'));
       throw err;
     }
   };
 
   const handleDeletePack = async (pack: EquipmentPack) => {
     const confirmed = window.confirm(
-      `Êtes-vous sûr de vouloir supprimer le pack "${pack.name}" ?\n(Les équipements qui le composent restent intacts dans votre inventaire)`
+      tr(
+        `Êtes-vous sûr de vouloir supprimer le pack "${pack.name}" ?\n(Les équipements qui le composent restent intacts dans votre inventaire)`,
+        `هل أنت متأكد من حذف الحزمة "${pack.name}"؟\n(المعدات المكونة لها ستبقى سليمة في المخزون)`
+      )
     );
     if (!confirmed) return;
 
@@ -968,9 +1137,10 @@ export default function Home() {
       setPacks(updated);
       saveLocalCache(CACHE_KEYS.PACKS, updated);
       markUserEdits();
-      addToast('info', `🗑️ Pack "${pack.name}" supprimé`);
+      refreshAuditLogs();
+      addToast('info', tr(`🗑️ Pack "${pack.name}" supprimé`, `🗑️ تم حذف الحزمة "${pack.name}"`));
     } catch (err: any) {
-      addToast('error', err.message || 'Erreur lors de la suppression du pack');
+      addToast('error', err.message || tr('Erreur lors de la suppression du pack', 'خطأ أثناء حذف الحزمة'));
     }
   };
 
@@ -1012,15 +1182,19 @@ export default function Home() {
         setStats(data.stats);
       }
       markUserEdits();
+      refreshAuditLogs();
       const targetPack = packs.find((p) => p.id === saleData.packId);
       const packNameLabel = data.packName || targetPack?.name || 'Pack';
       const packTotalVal = data.totalPackPrice ?? targetPack?.totalPackPrice ?? 0;
       addToast(
         'success',
-        `🎉 Vente de pack enregistrée : "${packNameLabel}" (${formatCurrency(packTotalVal, currency)})`
+        tr(
+          `🎉 Vente de pack enregistrée : "${packNameLabel}" (${formatCurrency(packTotalVal, currency)})`,
+          `🎉 تم تسجيل بيع الحزمة: "${packNameLabel}" (${formatCurrency(packTotalVal, currency)})`
+        )
       );
     } catch (err: any) {
-      addToast('error', err.message || 'Erreur lors de la vente du pack');
+      addToast('error', err.message || tr('Erreur lors de la vente du pack', 'خطأ أثناء بيع الحزمة'));
       throw err;
     }
   };
@@ -1090,10 +1264,13 @@ export default function Home() {
 
       addToast(
         'success',
-        `🛒 "${item.name}" ajouté au panier (${formatCurrency(unitPrice * quantityToAdd, currency)})`
+        tr(
+          `🛒 "${item.name}" ajouté au panier (${formatCurrency(unitPrice * quantityToAdd, currency)})`,
+          `🛒 تمت إضافة "${item.name}" إلى السلة (${formatCurrency(unitPrice * quantityToAdd, currency)})`
+        )
       );
     },
-    [currency, addToast]
+    [currency, addToast, tr]
   );
 
   const handleAddBatchToCart = useCallback(
@@ -1137,9 +1314,15 @@ export default function Home() {
         return current;
       });
 
-      addToast('success', `🛒 ${itemsToAdd.length} article(s) ajouté(s) au panier`);
+      addToast(
+        'success',
+        tr(
+          `🛒 ${itemsToAdd.length} article(s) ajouté(s) au panier`,
+          `🛒 تمت إضافة ${itemsToAdd.length} منتج(ات) إلى السلة`
+        )
+      );
     },
-    [addToast]
+    [addToast, tr]
   );
 
   const handleUpdateCartItemQuantity = useCallback((cartLineId: string, delta: number) => {
@@ -1239,22 +1422,29 @@ export default function Home() {
         }
 
         markUserEdits();
+        refreshAuditLogs();
         handleClearCart();
 
         const totalSold = cart.reduce((s, i) => s + i.quantity * i.unitPrice, 0);
         addToast(
           'success',
-          `🎉 Vente groupée enregistrée avec succès en 1 étape ! (${cart.length} articles pour ${formatCurrency(
-            totalSold,
-            currency
-          )})`
+          tr(
+            `🎉 Vente groupée enregistrée avec succès en 1 étape ! (${cart.length} articles pour ${formatCurrency(
+              totalSold,
+              currency
+            )})`,
+            `🎉 تم تسجيل البيع المجمّع بنجاح في خطوة واحدة! (${cart.length} أصناف بمبلغ ${formatCurrency(
+              totalSold,
+              currency
+            )})`
+          )
         );
       } catch (err: any) {
-        addToast('error', err.message || 'Erreur lors du règlement groupé');
+        addToast('error', err.message || tr('Erreur lors du règlement groupé', 'خطأ أثناء إتمام البيع المجمّع'));
         throw err;
       }
     },
-    [cart, sales, currency, addToast, handleClearCart]
+    [cart, sales, currency, addToast, handleClearCart, refreshAuditLogs, tr]
   );
 
   return (
@@ -1274,6 +1464,12 @@ export default function Home() {
         onLockSession={handleManualLock}
         cartItemCount={cart.reduce((s, i) => s + i.quantity, 0)}
         onOpenCart={() => setIsCartOpen(true)}
+        auditLogsCount={auditLogs.length}
+        onOpenAuditLogs={() => {
+          setActiveTab('sales');
+          setHistorySubTab('audit');
+          refreshAuditLogs();
+        }}
       />
 
       {/* Main Content Area */}
@@ -1281,7 +1477,9 @@ export default function Home() {
         {loading ? (
           <div className="min-h-[50vh] flex flex-col items-center justify-center gap-3 text-slate-500">
             <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-            <p className="text-sm font-bold text-slate-700">Chargement de votre stock kickboxing...</p>
+            <p className="text-sm font-bold text-slate-700">
+              {tr('Chargement de votre stock kickboxing...', 'جارٍ تحميل مخزون الكيك بوكسينغ...')}
+            </p>
           </div>
         ) : (
           <>
@@ -1376,6 +1574,11 @@ export default function Home() {
                 deletions={deletions}
                 expenses={expenses}
                 monthlyIncomes={monthlyIncomes}
+                auditLogs={auditLogs}
+                isCloud={storageStatus.isCloud}
+                storageProvider={storageStatus.provider}
+                onRefreshAuditLogs={refreshAuditLogs}
+                onClearAuditLogs={handleClearAuditLogs}
                 onSaveMonthlyAdjustment={handleSaveMonthlyAdjustment}
                 onAddExpense={handleAddExpense}
                 onImportExpensesFromInventory={handleImportExpensesFromInventory}
@@ -1397,6 +1600,12 @@ export default function Home() {
                 deletions={deletions}
                 monthlyIncomes={monthlyIncomes}
                 expenses={expenses}
+                auditLogs={auditLogs}
+                onOpenAuditLogs={() => {
+                  setActiveTab('sales');
+                  setHistorySubTab('audit');
+                  refreshAuditLogs();
+                }}
                 currency={currency}
                 setCurrency={handleSetCurrency}
                 onResetDatabase={handleResetDatabase}

@@ -23,6 +23,7 @@ import {
 import { Equipment, CartItem, getFirstInStockVariant } from '@/types/inventory';
 import { formatCurrency, CurrencyCode, CURRENCY_CONFIG } from '@/lib/currency';
 import { getColorSwatch, CATEGORY_CONFIG } from '@/lib/categoryColors';
+import { useLanguage, getCategoryBadge, getPaymentLabel } from '@/lib/i18n';
 
 interface PosViewProps {
   equipment: Equipment[];
@@ -71,6 +72,7 @@ export default function PosView({
   onCheckoutCart,
   onRecordSale,
 }: PosViewProps) {
+  const { lang, isAr, tr } = useLanguage();
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [localCart, setLocalCart] = useState<CartItem[]>([]);
@@ -285,9 +287,9 @@ export default function PosView({
     try {
       if (onCheckoutCart) {
         await onCheckoutCart({
-          buyerName: buyerName.trim() || 'Client Dojo',
+          buyerName: buyerName.trim() || tr('Client Dojo', 'عميل النادي'),
           paymentMethod,
-          notes: notes.trim() || 'Vente Caisse',
+          notes: notes.trim() || tr('Vente Caisse', 'بيع عبر الصندوق'),
         });
       } else {
         for (const item of cart) {
@@ -297,9 +299,9 @@ export default function PosView({
             color: item.color,
             quantity: item.quantity,
             unitPrice: item.unitPrice,
-            buyerName: buyerName.trim() || 'Client Dojo',
+            buyerName: buyerName.trim() || tr('Client Dojo', 'عميل النادي'),
             paymentMethod,
-            notes: notes.trim() || 'Vente Caisse',
+            notes: notes.trim() || tr('Vente Caisse', 'بيع عبر الصندوق'),
           });
         }
         setLocalCart([]);
@@ -308,8 +310,8 @@ export default function PosView({
       setLastSaleReceipt({
         items: [...cart],
         total: cartTotal,
-        buyer: buyerName.trim() || 'Client Dojo',
-        date: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+        buyer: buyerName.trim() || tr('Client Dojo', 'عميل النادي'),
+        date: new Date().toLocaleTimeString(lang === 'ar' ? 'ar-MA' : 'fr-FR', { hour: '2-digit', minute: '2-digit' }),
       });
 
       setBuyerName('');
@@ -319,7 +321,7 @@ export default function PosView({
         localStorage.removeItem('kickboxing_cart_notes');
       } catch {}
     } catch (err: any) {
-      alert(err.message || 'Erreur lors du règlement');
+      alert(err.message || tr('Erreur lors du règlement', 'خطأ أثناء إتمام الدفع'));
     } finally {
       setLoading(false);
     }
@@ -334,14 +336,17 @@ export default function PosView({
             <ShoppingCart className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
-              <span>Caisse Rapide · Encaisser une vente</span>
+            <h2 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2 flex-wrap">
+              <span>{tr('Caisse Rapide · Encaisser une vente', 'الصندوق السريع · تحصيل عملية بيع')}</span>
               <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold shadow-sm">
-                Étape par étape
+                {tr('Étape par étape', 'خطوة بخطوة')}
               </span>
             </h2>
             <p className="text-xs text-slate-600 mt-0.5">
-              1️⃣ Cliquez sur un article à gauche → 2️⃣ Choisissez la taille/couleur → 3️⃣ Cliquez sur le gros bouton vert à droite pour valider !
+              {tr(
+                '1️⃣ Cliquez sur un article à gauche → 2️⃣ Choisissez la taille/couleur → 3️⃣ Cliquez sur le gros bouton vert à droite pour valider !',
+                '1️⃣ اضغط على منتج من الكتالوج ← 2️⃣ اختر المقاس واللون ← 3️⃣ اضغط على الزر الأخضر لتأكيد البيع!'
+              )}
             </p>
           </div>
         </div>
@@ -349,7 +354,9 @@ export default function PosView({
         {lastSaleReceipt && (
           <div className="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2 shadow-sm">
             <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>Dernière vente : {formatCurrency(lastSaleReceipt.total, currency)}</span>
+            <span>
+              {tr('Dernière vente :', 'آخر عملية بيع:')} {formatCurrency(lastSaleReceipt.total, currency)}
+            </span>
           </div>
         )}
       </div>
@@ -360,33 +367,36 @@ export default function PosView({
           {/* Search & Category Pills */}
           <div className="p-4 rounded-3xl bg-white border border-slate-200 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5 space-y-3">
             <div className="relative">
-              <Search className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
+              <Search className={`w-5 h-5 text-slate-400 absolute top-1/2 -translate-y-1/2 ${isAr ? 'right-4' : 'left-4'}`} />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="🔍 Rechercher un article à vendre (ex: 12oz, Venum, Rouge)..."
-                className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-12 pr-4 py-3 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600 font-medium transition-all shadow-inner"
+                placeholder={tr(
+                  '🔍 Rechercher un article à vendre (ex: 12oz, Venum, Rouge)...',
+                  '🔍 ابحث عن منتج للبيع (مثال: 12oz، Venum، أحمر)...'
+                )}
+                className={`w-full bg-slate-50 border border-slate-200 rounded-2xl py-3 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600 font-medium transition-all shadow-inner ${isAr ? 'pr-12 pl-4' : 'pl-12 pr-4'}`}
               />
             </div>
 
             {/* Quick Categories */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs">
               {[
-                { id: 'all', label: 'Tous', icon: '🥊' },
-                { id: 'gants', label: 'Gants', icon: '🥊' },
-                { id: 'protege_tibias', label: 'Tibias', icon: '🦵' },
-                { id: 'bandes', label: 'Bandes', icon: '🎗️' },
-                { id: 'protege_dents', label: 'Dents', icon: '🦷' },
-                { id: 'coquilles', label: 'Coquilles', icon: '🛡️' },
-                { id: 'protections', label: 'Protections', icon: '🛡️' },
-                { id: 'textile', label: 'Textile', icon: '👕' },
-                { id: 'tenue_competition', label: 'Tenue Compétition', icon: '🥋' },
-                { id: 'pantalon_combat', label: 'Pantalon Combat', icon: '👖' },
-                { id: 'textile_competition', label: 'Textile Compétition', icon: '🎽' },
-                { id: 'short_combat', label: 'Short Combat', icon: '🩳' },
-                { id: 'tenue_entrainement', label: 'Tenue Entraînement', icon: '🏋️' },
-                { id: 'autres', label: 'Autres', icon: '⚡' },
+                { id: 'all', label: tr('Tous', 'الكل'), icon: '🥊' },
+                { id: 'gants', label: tr('Gants', 'قفازات'), icon: '🥊' },
+                { id: 'protege_tibias', label: tr('Tibias', 'واقي الساق'), icon: '🦵' },
+                { id: 'bandes', label: tr('Bandes', 'أربطة'), icon: '🎗️' },
+                { id: 'protege_dents', label: tr('Dents', 'واقي الأسنان'), icon: '🦷' },
+                { id: 'coquilles', label: tr('Coquilles', 'واقي الحوض'), icon: '🛡️' },
+                { id: 'protections', label: tr('Protections', 'واقيات'), icon: '🛡️' },
+                { id: 'textile', label: tr('Textile', 'ملابس'), icon: '👕' },
+                { id: 'tenue_competition', label: tr('Tenue Compétition', 'بدلة منافسة'), icon: '🥋' },
+                { id: 'pantalon_combat', label: tr('Pantalon Combat', 'سروال قتال'), icon: '👖' },
+                { id: 'textile_competition', label: tr('Textile Compétition', 'ملابس منافسة'), icon: '🎽' },
+                { id: 'short_combat', label: tr('Short Combat', 'شورت قتال'), icon: '🩳' },
+                { id: 'tenue_entrainement', label: tr('Tenue Entraînement', 'بدلة تدريب'), icon: '🏋️' },
+                { id: 'autres', label: tr('Autres', 'أخرى'), icon: '⚡' },
               ].map((cat) => (
                 <button
                   key={cat.id}
@@ -407,9 +417,12 @@ export default function PosView({
           {/* Product Grid */}
           {availableItems.length === 0 ? (
             <div className="p-12 text-center text-slate-500 bg-white border border-slate-200 rounded-3xl shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5">
-              <p className="text-sm font-bold text-slate-800">Aucun article disponible</p>
+              <p className="text-sm font-bold text-slate-800">{tr('Aucun article disponible', 'لا توجد منتجات متوفرة')}</p>
               <p className="text-xs text-slate-500 mt-1">
-                Tous les articles correspondants sont soit épuisés soit introuvables.
+                {tr(
+                  'Tous les articles correspondants sont soit épuisés soit introuvables.',
+                  'جميع المنتجات المطابقة إما نفدت من المخزون أو غير موجودة.'
+                )}
               </p>
             </div>
           ) : (
@@ -418,15 +431,15 @@ export default function PosView({
                 <button
                   key={item.id}
                   onClick={() => handleProductCardClick(item)}
-                  className="text-left p-4 rounded-2xl bg-white border border-slate-200 hover:border-blue-400 hover:shadow-xl hover:-translate-y-0.5 transition-all flex flex-col justify-between group active:scale-95 shadow-md shadow-slate-200/70 ring-1 ring-slate-900/5 relative cursor-pointer"
+                  className="text-start p-4 rounded-2xl bg-white border border-slate-200 hover:border-blue-400 hover:shadow-xl hover:-translate-y-0.5 transition-all flex flex-col justify-between group active:scale-95 shadow-md shadow-slate-200/70 ring-1 ring-slate-900/5 relative cursor-pointer"
                 >
                   <div>
                     <div className="flex items-center justify-between text-xs text-slate-500 mb-1.5">
                       <span className="font-bold text-slate-700">
-                        {item.brand || CATEGORY_CONFIG[item.category]?.badge || 'Matériel'}
+                        {item.brand || getCategoryBadge(item.category, lang) || CATEGORY_CONFIG[item.category]?.badge || tr('Matériel', 'معدات')}
                       </span>
                       <span className="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 font-black border border-emerald-200 shadow-sm">
-                        🟢 {item.stock ?? 0} dispo
+                        🟢 {item.stock ?? 0} {tr('dispo', 'متاح')}
                       </span>
                     </div>
 
@@ -456,7 +469,7 @@ export default function PosView({
                     </span>
                     <span className="px-3 py-1.5 rounded-xl bg-blue-50 group-hover:bg-blue-600 text-blue-700 group-hover:text-white font-black text-xs flex items-center gap-1 border border-blue-200 transition-all shadow-sm">
                       <Plus className="w-3.5 h-3.5 stroke-[3]" />
-                      <span>Ajouter</span>
+                      <span>{tr('Ajouter', 'إضافة')}</span>
                     </span>
                   </div>
                 </button>
@@ -475,8 +488,10 @@ export default function PosView({
                   <ShoppingCart className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-base font-black text-slate-900">Ticket de Caisse</h3>
-                  <p className="text-xs text-slate-500">{cart.length} ligne(s) sélectionnée(s)</p>
+                  <h3 className="text-base font-black text-slate-900">{tr('Ticket de Caisse', 'وصل الصندوق')}</h3>
+                  <p className="text-xs text-slate-500">
+                    {tr(`${cart.length} ligne(s) sélectionnée(s)`, `${cart.length} صنف محدد`)}
+                  </p>
                 </div>
               </div>
 
@@ -486,7 +501,7 @@ export default function PosView({
                   className="text-xs text-slate-500 hover:text-rose-600 flex items-center gap-1 font-bold py-1 px-2 rounded-lg hover:bg-rose-50 transition-colors"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  <span>Tout vider</span>
+                  <span>{tr('Tout vider', 'إفراغ الكل')}</span>
                 </button>
               )}
             </div>
@@ -495,9 +510,14 @@ export default function PosView({
             {cart.length === 0 ? (
               <div className="text-center py-12 text-slate-400 border-2 border-dashed border-slate-200 rounded-2xl p-6">
                 <ShoppingCart className="w-12 h-12 mx-auto mb-2 opacity-30 text-slate-400" />
-                <p className="text-sm font-bold text-slate-700">Le ticket est vide pour l'instant</p>
+                <p className="text-sm font-bold text-slate-700">
+                  {tr("Le ticket est vide pour l'instant", 'الوصل فارغ حالياً')}
+                </p>
                 <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
-                  Cliquez sur un article à gauche dans le catalogue pour l'ajouter à la commande.
+                  {tr(
+                    "Cliquez sur un article à gauche dans le catalogue pour l'ajouter à la commande.",
+                    'اضغط على منتج في الكتالوج لإضافته إلى الطلب.'
+                  )}
                 </p>
               </div>
             ) : (
@@ -530,7 +550,9 @@ export default function PosView({
 
                       {/* Editable Unit Price per line (User Request) */}
                       <div className="flex items-center gap-1 mt-1.5">
-                        <span className="text-[10px] text-slate-500 font-bold">Prix unitaire :</span>
+                        <span className="text-[10px] text-slate-500 font-bold">
+                          {tr('Prix unitaire :', 'سعر الوحدة:')}
+                        </span>
                         <input
                           type="number"
                           min="0"
@@ -575,7 +597,7 @@ export default function PosView({
                       <button
                         onClick={() => removeFromCart(line.cartLineId)}
                         className="p-1.5 text-slate-400 hover:text-rose-600 transition-colors"
-                        title="Retirer cette ligne"
+                        title={tr('Retirer cette ligne', 'إزالة هذا الصنف')}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -592,10 +614,13 @@ export default function PosView({
             <div className="p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200 flex items-baseline justify-between">
               <div>
                 <span className="text-xs uppercase font-black tracking-wider text-slate-600 block">
-                  Total à payer
+                  {tr('Total à payer', 'الإجمالي المستحق')}
                 </span>
                 <span className="text-xs text-slate-500 font-medium">
-                  {cart.reduce((sum, item) => sum + item.quantity, 0)} article(s) au total
+                  {tr(
+                    `${cart.reduce((sum, item) => sum + item.quantity, 0)} article(s) au total`,
+                    `${cart.reduce((sum, item) => sum + item.quantity, 0)} قطعة بالإجمالي`
+                  )}
                 </span>
               </div>
               <span className="text-3xl font-black text-blue-700">
@@ -606,14 +631,14 @@ export default function PosView({
             {/* Payment Method Selector */}
             <div>
               <span className="text-xs font-black uppercase tracking-wider text-slate-600 block mb-1.5">
-                Moyen de règlement :
+                {tr('Moyen de règlement :', 'وسيلة الدفع:')}
               </span>
               <div className="grid grid-cols-4 gap-2">
                 {[
-                  { id: 'cash', label: 'Espèces', icon: Banknote },
-                  { id: 'card', label: 'Carte', icon: CreditCard },
-                  { id: 'transfer', label: 'Virement', icon: Landmark },
-                  { id: 'autre', label: 'Autre', icon: Check },
+                  { id: 'cash', label: getPaymentLabel('cash', lang), icon: Banknote },
+                  { id: 'card', label: getPaymentLabel('card', lang), icon: CreditCard },
+                  { id: 'transfer', label: getPaymentLabel('transfer', lang), icon: Landmark },
+                  { id: 'autre', label: getPaymentLabel('autre', lang), icon: Check },
                 ].map((m) => {
                   const Icon = m.icon;
                   const isSelected = paymentMethod === m.id;
@@ -639,23 +664,23 @@ export default function PosView({
             {/* Client & Notes */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <div className="relative">
-                <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <User className={`w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 ${isAr ? 'right-3' : 'left-3'}`} />
                 <input
                   type="text"
-                  placeholder="Nom de l'adhérent (optionnel)"
+                  placeholder={tr("Nom de l'adhérent (optionnel)", 'اسم المنخرط (اختياري)')}
                   value={buyerName}
                   onChange={(e) => handleBuyerNameChange(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600 font-medium transition-colors"
+                  className={`w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600 font-medium transition-colors ${isAr ? 'pr-9 pl-3' : 'pl-9 pr-3'}`}
                 />
               </div>
               <div className="relative">
-                <FileText className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <FileText className={`w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 ${isAr ? 'right-3' : 'left-3'}`} />
                 <input
                   type="text"
-                  placeholder="Remarque (ex: Payé en avance)"
+                  placeholder={tr('Remarque (ex: Payé en avance)', 'ملاحظة (مثال: مدفوع مسبقاً)')}
                   value={notes}
                   onChange={(e) => handleNotesChange(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600 font-medium transition-colors"
+                  className={`w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600 font-medium transition-colors ${isAr ? 'pr-9 pl-3' : 'pl-9 pr-3'}`}
                 />
               </div>
             </div>
@@ -669,8 +694,11 @@ export default function PosView({
               <Check className="w-6 h-6 stroke-[3]" />
               <span>
                 {loading
-                  ? 'Encaissement en cours...'
-                  : `Valider l'Encaissement (${formatCurrency(cartTotal, currency)})`}
+                  ? tr('Encaissement en cours...', 'جارٍ التحصيل...')
+                  : tr(
+                      `Valider l'Encaissement (${formatCurrency(cartTotal, currency)})`,
+                      `تأكيد التحصيل (${formatCurrency(cartTotal, currency)})`
+                    )}
               </span>
             </button>
           </div>
@@ -684,7 +712,9 @@ export default function PosView({
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div>
                 <h4 className="text-base font-black text-slate-900">{pickingItem.name}</h4>
-                <p className="text-xs text-slate-500">Sélectionnez la taille et la couleur désirées</p>
+                <p className="text-xs text-slate-500">
+                  {tr('Sélectionnez la taille et la couleur désirées', 'اختر المقاس واللون المطلوبين')}
+                </p>
               </div>
               <button
                 onClick={() => setPickingItem(null)}
@@ -698,7 +728,7 @@ export default function PosView({
             {pickingItem.sizes && pickingItem.sizes.length > 1 && (
               <div>
                 <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-2">
-                  1. Choisir la taille :
+                  {tr('1. Choisir la taille :', '1. اختر المقاس:')}
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {pickingItem.sizes.map((sz, idx) => (
@@ -717,7 +747,7 @@ export default function PosView({
                           : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-slate-300'
                       }`}
                     >
-                      {sz.size || 'Unique'}
+                      {sz.size || tr('Unique', 'مقاس موحد')}
                     </button>
                   ))}
                 </div>
@@ -727,7 +757,7 @@ export default function PosView({
             {/* Color selection */}
             <div>
               <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-2">
-                2. Choisir la couleur :
+                {tr('2. Choisir la couleur :', '2. اختر اللون:')}
               </label>
               <div className="flex flex-wrap gap-2">
                 {pickingItem.sizes?.[pickerSizeIndex]?.colors.map((c) => {
@@ -746,9 +776,9 @@ export default function PosView({
                         className="w-3 h-3 rounded-full border border-slate-300 shrink-0"
                         style={{ background: getColorSwatch(c.color) }}
                       />
-                      <span>{c.color || 'Sans couleur'}</span>
+                      <span>{c.color || tr('Sans couleur', 'بدون لون')}</span>
                       <span className="px-1.5 py-0.2 rounded-md bg-slate-200 text-xs font-black text-slate-800">
-                        {c.quantity} pcs
+                        {c.quantity} {tr('pcs', 'قطعة')}
                       </span>
                     </button>
                   );
@@ -758,7 +788,7 @@ export default function PosView({
 
             {/* Price reminder */}
             <div className="p-3 rounded-2xl bg-blue-50/70 border border-blue-200 flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-700">Prix unitaire :</span>
+              <span className="text-xs font-bold text-slate-700">{tr('Prix unitaire :', 'سعر الوحدة:')}</span>
               <span className="text-base font-black text-blue-700">
                 {formatCurrency(pickingItem.sellingPrice, currency)}
               </span>
@@ -770,7 +800,7 @@ export default function PosView({
                 onClick={() => setPickingItem(null)}
                 className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200"
               >
-                Annuler
+                {tr('Annuler', 'إلغاء')}
               </button>
               <button
                 onClick={handlePickerConfirm}
@@ -778,7 +808,11 @@ export default function PosView({
                 className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black flex items-center gap-1.5 shadow-md shadow-blue-500/20 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Plus className="w-4 h-4 stroke-[3]" />
-                <span>{pickerSelectedStock <= 0 ? 'Rupture' : 'Ajouter au Ticket'}</span>
+                <span>
+                  {pickerSelectedStock <= 0
+                    ? tr('Rupture', 'نفد المخزون')
+                    : tr('Ajouter au Ticket', 'إضافة إلى الوصل')}
+                </span>
               </button>
             </div>
           </div>

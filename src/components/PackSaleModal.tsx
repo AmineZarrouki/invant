@@ -19,6 +19,7 @@ import {
 import { Equipment, EquipmentPack, getPackAvailableStock, getFirstInStockVariant } from '@/types/inventory';
 import { CurrencyCode, formatCurrency, CURRENCY_CONFIG } from '@/lib/currency';
 import { CATEGORY_CONFIG } from '@/lib/categoryColors';
+import { useLanguage } from '@/lib/i18n';
 
 interface PackSaleModalProps {
   isOpen: boolean;
@@ -43,6 +44,7 @@ export default function PackSaleModal({
   currency,
   onConfirmSale,
 }: PackSaleModalProps) {
+  const { tr } = useLanguage();
   const [buyerName, setBuyerName] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'card' | 'transfer' | 'autre'>('cash');
   const [notes, setNotes] = useState('');
@@ -80,7 +82,7 @@ export default function PackSaleModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (packStock <= 0) {
-      setError('Impossible de vendre ce pack : un ou plusieurs articles sont en rupture de stock.');
+      setError(tr('Impossible de vendre ce pack : un ou plusieurs articles sont en rupture de stock.', 'لا يمكن بيع هذه الحزمة: منتج واحد أو أكثر غير متوفر في المخزون.'));
       return;
     }
 
@@ -114,16 +116,19 @@ export default function PackSaleModal({
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
-                <span>Vente de Pack : {pack.name}</span>
+                <span>{tr('Vente de Pack :', 'بيع حزمة:')} {pack.name}</span>
               </h3>
               <p className="text-xs text-slate-500">
-                Enregistre la vente de tous les articles du pack aux tarifs personnalisés et décrémente les stocks.
+                {tr(
+                  'Enregistre la vente de tous les articles du pack aux tarifs personnalisés et décrémente les stocks.',
+                  'يسجّل بيع جميع عناصر الحزمة بالأسعار المخصّصة ويخصم المخزون تلقائياً.'
+                )}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors"
+            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -138,24 +143,22 @@ export default function PackSaleModal({
             </div>
           )}
 
-          {/* Stock availability alert */}
           <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
-            <span className="font-bold text-slate-700">Disponibilité du pack selon le stock réel :</span>
+            <span className="font-bold text-slate-700">{tr('Disponibilité du pack selon le stock réel :', 'توفر الحزمة حسب المخزون الفعلي:')}</span>
             {packStock > 0 ? (
               <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-black border border-emerald-200">
-                🟢 {packStock} pack(s) disponible(s)
+                🟢 {packStock} {tr('pack(s) disponible(s)', 'حزمة متوفرة')}
               </span>
             ) : (
               <span className="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-black border border-rose-200">
-                🔴 Rupture de stock sur un article
+                🔴 {tr('Rupture de stock sur un article', 'نفد مخزون أحد المنتجات')}
               </span>
             )}
           </div>
 
-          {/* Pack Items Breakdown with Custom Element Prices */}
           <div className="space-y-2">
             <span className="text-xs font-black uppercase tracking-wider text-slate-700 block">
-              Articles inclus dans ce pack ({pack.items.length})
+              {tr(`Articles inclus dans ce pack (${pack.items.length})`, `المنتجات المضمنة في هذه الحزمة (${pack.items.length})`)}
             </span>
 
             <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
@@ -212,7 +215,7 @@ export default function PackSaleModal({
                             }}
                             className="bg-white border border-slate-200 rounded-md px-2 py-0.5 text-[11px] font-semibold text-slate-700"
                           >
-                            <option value="">Taille par défaut</option>
+                            <option value="">{tr('Taille par défaut', 'المقاس الافتراضي')}</option>
                             {sizesList.map((sz) => (
                               <option key={sz} value={sz}>
                                 {sz}
@@ -235,7 +238,7 @@ export default function PackSaleModal({
                             }
                             className="bg-white border border-slate-200 rounded-md px-2 py-0.5 text-[11px] font-semibold text-slate-700"
                           >
-                            <option value="">Couleur par défaut</option>
+                            <option value="">{tr('Couleur par défaut', 'اللون الافتراضي')}</option>
                             {uniqueColors.map((cl) => (
                               <option key={cl} value={cl}>
                                 {cl}
@@ -249,10 +252,10 @@ export default function PackSaleModal({
                     {/* Element Price in Pack */}
                     <div className="text-right shrink-0">
                       <span className="text-[10px] text-slate-400 block line-through">
-                        Normal: {formatCurrency(it.originalPrice, currency)}
+                        {tr('Normal:', 'الأصلي:')} {formatCurrency(it.originalPrice, currency)}
                       </span>
                       <span className="text-xs font-black text-blue-700">
-                        Dans le pack : {formatCurrency(it.packPrice, currency)}
+                        {tr('Dans le pack :', 'في الحزمة:')} {formatCurrency(it.packPrice, currency)}
                       </span>
                     </div>
                   </div>
@@ -265,7 +268,7 @@ export default function PackSaleModal({
           <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white flex items-center justify-between shadow-md">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-100 block">
-                Total à encaisser
+                {tr('Total à encaisser', 'المبلغ الإجمالي للدفع')}
               </span>
               <div className="flex items-baseline gap-2">
                 <span className="text-2xl font-black">{formatCurrency(pack.totalPackPrice, currency)}</span>
@@ -279,7 +282,7 @@ export default function PackSaleModal({
             {pack.discountAmount > 0 && (
               <div className="text-right">
                 <span className="px-2.5 py-1 rounded-full bg-white/20 text-xs font-black">
-                  Remise -{pack.discountAmount} {CURRENCY_CONFIG[currency]?.symbol || 'DH'}
+                  {tr('Remise', 'تخفيض')} -{pack.discountAmount} {CURRENCY_CONFIG[currency]?.symbol || 'DH'}
                 </span>
               </div>
             )}
@@ -290,27 +293,27 @@ export default function PackSaleModal({
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
                 <User className="w-3.5 h-3.5 text-slate-400" />
-                Nom de l’acheteur / Adhérent
+                {tr('Nom de l’acheteur / Adhérent', 'اسم المشتري / المنخرط')}
               </label>
               <input
                 type="text"
                 value={buyerName}
                 onChange={(e) => setBuyerName(e.target.value)}
-                placeholder="ex: Youssef K., Nouvel Adhérent..."
+                placeholder={tr('ex: Youssef K., Nouvel Adhérent...', 'مثال: يوسف، منخرط جديد...')}
                 className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-900 focus:outline-none focus:border-emerald-600 focus:bg-white"
               />
             </div>
 
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                Mode de paiement
+                {tr('Mode de paiement', 'طريقة الدفع')}
               </label>
               <div className="grid grid-cols-4 gap-1.5">
                 {[
-                  { id: 'cash' as const, label: 'Espèces', icon: Banknote },
-                  { id: 'card' as const, label: 'Carte', icon: CreditCard },
-                  { id: 'transfer' as const, label: 'Virement', icon: Landmark },
-                  { id: 'autre' as const, label: 'Autre', icon: Coins },
+                  { id: 'cash' as const, label: tr('Espèces', 'نقداً'), icon: Banknote },
+                  { id: 'card' as const, label: tr('Carte', 'بطاقة'), icon: CreditCard },
+                  { id: 'transfer' as const, label: tr('Virement', 'تحويل'), icon: Landmark },
+                  { id: 'autre' as const, label: tr('Autre', 'أخرى'), icon: Coins },
                 ].map((m) => {
                   const Icon = m.icon;
                   const isSelected = paymentMethod === m.id;
@@ -336,13 +339,13 @@ export default function PackSaleModal({
             <div className="sm:col-span-2">
               <label className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
                 <FileText className="w-3.5 h-3.5 text-slate-400" />
-                Notes sur la vente (optionnel)
+                {tr('Notes sur la vente (optionnel)', 'ملاحظات حول البيع (اختياري)')}
               </label>
               <input
                 type="text"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="ex: Inscription saison 2026, payé en 2 fois..."
+                placeholder={tr('ex: Inscription saison 2026, payé en 2 fois...', 'مثال: تسجيل الموسم الرياضي...')}
                 className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-medium text-slate-900 focus:outline-none focus:border-emerald-600 focus:bg-white"
               />
             </div>
@@ -356,7 +359,7 @@ export default function PackSaleModal({
               disabled={loading}
               className="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 font-bold text-xs cursor-pointer"
             >
-              Annuler
+              {tr('Annuler', 'إلغاء')}
             </button>
             <button
               type="submit"
@@ -364,11 +367,13 @@ export default function PackSaleModal({
               className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-md shadow-emerald-500/20 cursor-pointer transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {loading ? (
-                <span>Validation...</span>
+                <span>{tr('Validation...', 'جارٍ التأكيد...')}</span>
               ) : (
                 <>
                   <Check className="w-4 h-4 stroke-[3]" />
-                  <span>Confirmer la Vente du Pack ({formatCurrency(pack.totalPackPrice, currency)})</span>
+                  <span>
+                    {tr('Confirmer la Vente du Pack', 'تأكيد بيع الحزمة')} ({formatCurrency(pack.totalPackPrice, currency)})
+                  </span>
                 </>
               )}
             </button>

@@ -12,6 +12,7 @@ import {
 import { Equipment } from '@/types/inventory';
 import { formatCurrency, CurrencyCode } from '@/lib/currency';
 import { getColorSwatch } from '@/lib/categoryColors';
+import { useLanguage } from '@/lib/i18n';
 
 interface DeleteConfirmModalProps {
   isOpen: boolean;
@@ -36,6 +37,7 @@ export default function DeleteConfirmModal({
   currency,
   onConfirmDelete,
 }: DeleteConfirmModalProps) {
+  const { tr } = useLanguage();
   const [secondsLeft, setSecondsLeft] = useState(5);
   const [selectedReason, setSelectedReason] = useState('Suppression manuelle');
   const [customReason, setCustomReason] = useState('');
@@ -109,13 +111,13 @@ export default function DeleteConfirmModal({
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
-                <span>Confirmation de Suppression</span>
+                <span>{tr('Confirmation de Suppression', 'تأكيد الحذف')}</span>
                 <span className="text-xs px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200 font-mono font-bold">
-                  SÉCURITÉ 5S
+                  {tr('SÉCURITÉ 5S', 'أمان 5 ثوانٍ')}
                 </span>
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Vérifiez les informations avant de confirmer la suppression
+                {tr('Vérifiez les informations avant de confirmer la suppression', 'تحقق من المعلومات قبل تأكيد الحذف')}
               </p>
             </div>
           </div>
@@ -172,38 +174,48 @@ export default function DeleteConfirmModal({
                 ))
               ) : null}
               <span className="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold">
-                Stock total : {equipment.stock ?? 0} pcs
+                {tr('Stock total :', 'إجمالي المخزون:')} {equipment.stock ?? 0} {tr('pcs', 'قطعة')}
               </span>
             </div>
 
-            {equipment.sellingPrice > 0 && (
-              <div className="text-xs text-slate-600 pt-1">
-                Valeur unitaire :{' '}
-                <span className="font-bold text-emerald-700">
-                  {formatCurrency(equipment.sellingPrice, currency)}
-                </span>
+            {(equipment.costPrice > 0 || equipment.sellingPrice > 0) && (
+              <div className="text-xs text-slate-600 pt-1 flex flex-wrap items-center gap-3">
+                {equipment.costPrice > 0 && (
+                  <span>
+                    {tr("Prix d'achat :", 'سعر الشراء:')}{' '}
+                    <span className="font-bold text-slate-900">
+                      {formatCurrency(equipment.costPrice, currency)}
+                    </span>
+                  </span>
+                )}
+                {equipment.sellingPrice > 0 && (
+                  <span>
+                    {tr('Prix de vente :', 'سعر البيع:')}{' '}
+                    <span className="font-bold text-emerald-700">
+                      {formatCurrency(equipment.sellingPrice, currency)}
+                    </span>
+                  </span>
+                )}
               </div>
             )}
           </div>
 
-          {/* Archive Notice */}
           <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3 text-xs text-amber-900">
             <Archive className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <div>
               <span className="font-bold text-amber-950">
-                Archivage automatique dans l’historique :
+                {tr('Archivage automatique dans l’historique :', 'أرشفة تلقائية في السجل:')}
               </span>{' '}
-              Cet équipement ne sera pas définitivement perdu. Il sera transféré dans le{' '}
-              <strong className="text-amber-950">Journal des suppressions</strong> avec l’ensemble de ses
-              variantes, et vous pourrez le{' '}
-              <strong className="text-emerald-700 font-bold">restaurer</strong> en un clic.
+              {tr(
+                'Cet équipement ne sera pas définitivement perdu. Il sera transféré dans le Journal des suppressions avec l’ensemble de ses variantes, et vous pourrez le restaurer en un clic.',
+                'لن تضيع هذه المعدة نهائياً. ستُنقل إلى سلة المحذوفات مع جميع المقاسات والألوان ويمكنك استعادتها بنقرة واحدة.'
+              )}
             </div>
           </div>
 
-          {/* Deletion Reason */}
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 block">
-              Motif de suppression (archivé dans l’historique) :
+              {tr('Motif de suppression (archivé dans l’historique) :', 'سبب الحذف (يُحفظ في السجل):')}
             </label>
             <select
               value={selectedReason}
@@ -222,13 +234,12 @@ export default function DeleteConfirmModal({
                 type="text"
                 value={customReason}
                 onChange={(e) => setCustomReason(e.target.value)}
-                placeholder="Précisez la raison de suppression..."
+                placeholder={tr('Précisez la raison de suppression...', 'حدّد سبب الحذف...')}
                 className="w-full mt-2 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-rose-500 font-medium shadow-sm"
               />
             )}
           </div>
 
-          {/* Timer Notice Badge */}
           <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
             <div className="flex items-center gap-2">
               {isUnlocked ? (
@@ -238,10 +249,11 @@ export default function DeleteConfirmModal({
               )}
               <span className="font-semibold text-slate-700">
                 {isUnlocked
-                  ? 'Compte à rebours terminé. Action autorisée.'
-                  : `Temporisation de sécurité active (${secondsLeft}s restante${
-                      secondsLeft > 1 ? 's' : ''
-                    })`}
+                  ? tr('Compte à rebours terminé. Action autorisée.', 'انتهى العد التنازلي. يمكنك التأكيد الآن.')
+                  : tr(
+                      `Temporisation de sécurité active (${secondsLeft}s restante${secondsLeft > 1 ? 's' : ''})`,
+                      `مؤقت الأمان نشط (متبقٍ ${secondsLeft} ثوانٍ)`
+                    )}
               </span>
             </div>
 
@@ -257,14 +269,13 @@ export default function DeleteConfirmModal({
           </div>
         </div>
 
-        {/* Modal Footer */}
         <div className="p-4 sm:p-6 pt-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition-colors"
+            className="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
           >
-            Annuler immédiatement
+            {tr('Annuler immédiatement', 'إلغاء فوراً')}
           </button>
 
           <button
@@ -280,17 +291,17 @@ export default function DeleteConfirmModal({
             {isDeleting ? (
               <>
                 <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                <span>Suppression en cours...</span>
+                <span>{tr('Suppression en cours...', 'جارٍ الحذف...')}</span>
               </>
             ) : isUnlocked ? (
               <>
                 <Trash2 className="w-4 h-4" />
-                <span>Confirmer la suppression</span>
+                <span>{tr('Confirmer la suppression', 'تأكيد الحذف')}</span>
               </>
             ) : (
               <>
                 <Lock className="w-3.5 h-3.5" />
-                <span>Attendez {secondsLeft}s pour confirmer</span>
+                <span>{tr(`Attendez ${secondsLeft}s pour confirmer`, `انتظر ${secondsLeft} ثوانٍ للتأكيد`)}</span>
               </>
             )}
           </button>

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n';
 
 export interface ToastMessage {
   id: string;
@@ -15,10 +16,11 @@ interface ToastProps {
 }
 
 export default function Toast({ toasts, onDismiss }: ToastProps) {
+  const { isAr } = useLanguage();
   if (toasts.length === 0) return null;
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none">
+    <div className={`fixed bottom-5 ${isAr ? 'left-5' : 'right-5'} z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none`}>
       {toasts.map((toast) => (
         <div
           key={toast.id}

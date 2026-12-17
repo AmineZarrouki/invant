@@ -129,10 +129,10 @@ CATEGORY_CONFIG['Tenue d’entraînement'] = CATEGORY_CONFIG['tenue_entrainement
 CATEGORY_CONFIG["Tenue d'entraînement"] = CATEGORY_CONFIG['tenue_entrainement'];
 
 /** High-contrast stock status tokens for light professional theme */
-export function getStockStatus(stock: number, minAlert: number) {
+export function getStockStatus(stock: number, minAlert: number, lang: 'fr' | 'ar' = 'fr') {
   if (stock === 0) {
     return {
-      label: 'Rupture',
+      label: lang === 'ar' ? 'نفد المخزون' : 'Rupture',
       badgeClass: 'bg-rose-50 text-rose-700 border-rose-200 font-bold',
       textClass: 'text-rose-600 font-black',
       dotColor: '#e11d48',
@@ -142,7 +142,7 @@ export function getStockStatus(stock: number, minAlert: number) {
   }
   if (stock <= minAlert) {
     return {
-      label: 'Stock Faible',
+      label: lang === 'ar' ? 'مخزون منخفض' : 'Stock Faible',
       badgeClass: 'bg-amber-50 text-amber-800 border-amber-200 font-bold',
       textClass: 'text-amber-700 font-black',
       dotColor: '#d97706',
@@ -151,7 +151,7 @@ export function getStockStatus(stock: number, minAlert: number) {
     };
   }
   return {
-    label: 'En Stock',
+    label: lang === 'ar' ? 'متوفر' : 'En Stock',
     badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200 font-bold',
     textClass: 'text-emerald-700 font-black',
     dotColor: '#059669',

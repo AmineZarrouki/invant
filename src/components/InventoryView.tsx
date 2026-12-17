@@ -38,6 +38,7 @@ import {
 } from '@/types/inventory';
 import { formatCurrency, CurrencyCode, CURRENCY_CONFIG } from '@/lib/currency';
 import { CATEGORY_CONFIG, getStockStatus, getColorSwatch } from '@/lib/categoryColors';
+import { useLanguage, getCategoryLabel, getCategoryBadge } from '@/lib/i18n';
 
 interface InventoryViewProps {
   equipment: Equipment[];
@@ -96,6 +97,7 @@ export default function InventoryView({
   onAddBatchToCart,
   onOpenCart,
 }: InventoryViewProps) {
+  const { lang, isAr, tr } = useLanguage();
   // Ensure portal mounts on client body
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
@@ -237,12 +239,12 @@ export default function InventoryView({
   ];
 
   const categoryPills = [
-    { id: 'all', label: 'Tous les articles', icon: '🥊' },
+    { id: 'all', label: tr('Tous les articles', 'جميع المنتجات'), icon: '🥊' },
     ...baseCategoryKeys
       .filter((id) => CATEGORY_CONFIG[id])
       .map((id) => ({
         id,
-        label: CATEGORY_CONFIG[id].label,
+        label: getCategoryLabel(id, lang),
         icon: CATEGORY_CONFIG[id].icon || '⚡',
       })),
   ];
@@ -383,26 +385,28 @@ export default function InventoryView({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-            <span>📦 Mon Stock & Panier</span>
+            <span>{tr('📦 Mon Stock & Panier', '📦 المخزون والسلة')}</span>
             <span className="text-xs px-2.5 py-1 rounded-xl bg-blue-50 text-blue-700 font-bold border border-blue-200">
-              {equipment.length} article(s) · {packs.length} pack(s)
+              {equipment.length} {tr('article(s)', 'منتج')} · {packs.length} {tr('pack(s)', 'حزمة')}
             </span>
           </h2>
           <p className="text-xs text-slate-600 mt-1">
-            Gérez vos équipements, ajoutez-les au <strong className="text-emerald-700 font-bold">Panier</strong> pour vendre plusieurs articles en 1 étape, ou créez des packs groupés.
+            {tr(
+              'Gérez vos équipements, ajoutez-les au Panier pour vendre plusieurs articles en 1 étape, ou créez des packs groupés.',
+              'أدِر معداتك، أضفها إلى السلة لبيع عدة منتجات في خطوة واحدة، أو أنشئ حزماً مجمّعة.'
+            )}
           </p>
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
-          {/* Corbeille */}
           {onOpenDeletionsHistory && (
             <button
               onClick={onOpenDeletionsHistory}
               className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 font-bold text-xs border border-slate-200 transition-colors shadow-sm cursor-pointer"
-              title="Consulter les articles supprimés"
+              title={tr('Consulter les articles supprimés', 'عرض العناصر المحذوفة')}
             >
               <Trash2 className="w-3.5 h-3.5 text-slate-500" />
-              <span className="hidden sm:inline">Corbeille</span>
+              <span className="hidden sm:inline">{tr('Corbeille', 'المحذوفات')}</span>
               {deletionsCount > 0 && (
                 <span className="px-1.5 py-0.2 rounded-full bg-rose-100 text-rose-800 border border-rose-200 text-xs font-black">
                   {deletionsCount}
@@ -411,7 +415,6 @@ export default function InventoryView({
             </button>
           )}
 
-          {/* Quick Cart button in inventory header */}
           {onOpenCart && (
             <button
               onClick={onOpenCart}
@@ -420,30 +423,28 @@ export default function InventoryView({
                   ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600 shadow-md shadow-emerald-500/20'
                   : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200 shadow-sm'
               }`}
-              title="Ouvrir le panier de vente"
+              title={tr('Ouvrir le panier de vente', 'فتح سلة المبيعات')}
             >
               <ShoppingCart className="w-4 h-4" />
-              <span>Panier ({totalCartUnits})</span>
+              <span>{tr(`Panier (${totalCartUnits})`, `السلة (${totalCartUnits})`)}</span>
             </button>
           )}
 
-          {/* New Pack Button */}
           <button
             onClick={() => onOpenCreatePackModal?.()}
             className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-md shadow-indigo-500/20 transition-all active:scale-95 cursor-pointer"
-            title="Créer un pack regroupant plusieurs articles"
+            title={tr('Créer un pack regroupant plusieurs articles', 'إنشاء حزمة تجمع عدة منتجات')}
           >
             <Boxes className="w-4 h-4 stroke-[2.5]" />
-            <span>Nouveau Pack</span>
+            <span>{tr('Nouveau Pack', 'حزمة جديدة')}</span>
           </button>
 
-          {/* New Item Button */}
           <button
             onClick={onOpenAddModal}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs shadow-md shadow-blue-500/20 transition-all active:scale-95 cursor-pointer"
           >
             <Plus className="w-4 h-4 stroke-[3]" />
-            <span>Nouveau Matériel</span>
+            <span>{tr('Nouveau Matériel', 'معدة جديدة')}</span>
           </button>
         </div>
       </div>
@@ -460,7 +461,7 @@ export default function InventoryView({
                 : 'bg-white text-slate-600 hover:text-slate-900 border border-slate-200 hover:bg-slate-50'
             }`}
           >
-            <span>🥊 Articles Individuels</span>
+            <span>{tr('🥊 Articles Individuels', '🥊 المنتجات الفردية')}</span>
             <span
               className={`px-2 py-0.5 rounded-full text-xs font-black ${
                 inventoryTab === 'items'
@@ -482,7 +483,7 @@ export default function InventoryView({
             }`}
           >
             <Package className="w-4 h-4" />
-            <span>Packs & Lots Groupés</span>
+            <span>{tr('Packs & Lots Groupés', 'الحزم والباقات المجمّعة')}</span>
             <span
               className={`px-2 py-0.5 rounded-full text-xs font-black ${
                 inventoryTab === 'packs'
@@ -494,13 +495,12 @@ export default function InventoryView({
             </span>
             {packs.length > 0 && (
               <span className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-black rounded bg-emerald-500 text-white">
-                Formules
+                {tr('Formules', 'عروض')}
               </span>
             )}
           </button>
         </div>
 
-        {/* View Mode switcher (only when on items tab) */}
         {inventoryTab === 'items' && (
           <div className="flex items-center bg-slate-100 border border-slate-200 rounded-xl p-1 gap-1">
             <button
@@ -510,10 +510,10 @@ export default function InventoryView({
                   ? 'bg-blue-600 text-white shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
-              title="Affichage Cartes"
+              title={tr('Affichage Cartes', 'عرض البطاقات')}
             >
               <LayoutGrid className="w-4 h-4" />
-              <span className="hidden sm:inline">Cartes</span>
+              <span className="hidden sm:inline">{tr('Cartes', 'بطاقات')}</span>
             </button>
             <button
               onClick={() => setViewMode('table')}
@@ -522,46 +522,46 @@ export default function InventoryView({
                   ? 'bg-blue-600 text-white shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
-              title="Affichage Tableau"
+              title={tr('Affichage Tableau', 'عرض الجدول')}
             >
               <List className="w-4 h-4" />
-              <span className="hidden sm:inline">Tableau</span>
+              <span className="hidden sm:inline">{tr('Tableau', 'جدول')}</span>
             </button>
           </div>
         )}
       </div>
 
-      {/* ========================================================================= */}
-      {/* TAB 1: INDIVIDUAL ITEMS VIEW                                              */}
-      {/* ========================================================================= */}
+      {/* TAB 1: INDIVIDUAL ITEMS VIEW */}
       {inventoryTab === 'items' && (
         <div className="space-y-6">
-          {/* Search & Category Filters */}
           <div className="p-4 sm:p-5 rounded-3xl bg-white border border-slate-200 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5 space-y-4">
-            {/* Big Search Input */}
             <div className="relative">
-              <Search className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
+              <Search className={`w-5 h-5 text-slate-400 absolute top-1/2 -translate-y-1/2 ${isAr ? 'right-4' : 'left-4'}`} />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="🔍 Taper ici pour chercher : nom, taille (12oz, M, L) ou couleur (Noir, Rouge, Or)..."
-                className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-12 pr-10 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 font-medium transition-all shadow-inner"
+                placeholder={tr(
+                  '🔍 Taper ici pour chercher : nom, taille (12oz, M, L) ou couleur (Noir, Rouge, Or)...',
+                  '🔍 ابحث هنا بالاسم أو المقاس (12oz, M, L) أو اللون...'
+                )}
+                className={`w-full bg-slate-50 border border-slate-200 rounded-2xl py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 font-medium transition-all shadow-inner ${
+                  isAr ? 'pr-12 pl-10' : 'pl-12 pr-10'
+                }`}
               />
               {searchTerm && (
                 <button
                   onClick={() => setSearchTerm('')}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  className={`absolute top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer ${isAr ? 'left-3.5' : 'right-3.5'}`}
                 >
                   <X className="w-4 h-4" />
                 </button>
               )}
             </div>
 
-            {/* Visual Category Buttons */}
             <div>
               <span className="text-xs font-black uppercase tracking-wider text-slate-500 block mb-2">
-                Filtrer par catégorie :
+                {tr('Filtrer par catégorie :', 'تصفية حسب الفئة:')}
               </span>
               <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar text-xs">
                 {categoryPills.map((pill) => (
@@ -581,16 +581,14 @@ export default function InventoryView({
               </div>
             </div>
 
-            {/* Secondary filters row */}
             <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-200 flex-wrap">
-              {/* Stock status pills */}
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-xs font-bold text-slate-500 mr-1">Statut :</span>
+                <span className="text-xs font-bold text-slate-500 mx-1">{tr('Statut :', 'الحالة:')}</span>
                 {[
-                  { id: 'all', label: 'Tous' },
-                  { id: 'in_stock', label: '🟢 En stock' },
-                  { id: 'low_stock', label: '🟡 Bientôt épuisé' },
-                  { id: 'out_of_stock', label: '🔴 Rupture' },
+                  { id: 'all', label: tr('Tous', 'الكل') },
+                  { id: 'in_stock', label: tr('🟢 En stock', '🟢 متوفر') },
+                  { id: 'low_stock', label: tr('🟡 Bientôt épuisé', '🟡 مخزون منخفض') },
+                  { id: 'out_of_stock', label: tr('🔴 Rupture', '🔴 نفد المخزون') },
                 ].map((s) => (
                   <button
                     key={s.id}
@@ -606,30 +604,31 @@ export default function InventoryView({
                 ))}
               </div>
 
-              {/* Sort selector */}
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-500">Trier par :</span>
+                <span className="text-xs font-bold text-slate-500">{tr('Trier par :', 'ترتيب حسب:')}</span>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as any)}
                   className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-800 font-bold focus:outline-none focus:border-blue-600 cursor-pointer shadow-sm"
                 >
-                  <option value="stock-desc">Plus de stock en premier</option>
-                  <option value="stock-asc">Moins de stock en premier</option>
-                  <option value="name">Nom alphabétique (A-Z)</option>
-                  <option value="price-desc">Prix (Plus cher)</option>
-                  <option value="price-asc">Prix (Moins cher)</option>
+                  <option value="stock-desc">{tr('Plus de stock en premier', 'الأكثر مخزوناً أولاً')}</option>
+                  <option value="stock-asc">{tr('Moins de stock en premier', 'الأقل مخزوناً أولاً')}</option>
+                  <option value="name">{tr('Nom alphabétique (A-Z)', 'الاسم أبجدياً')}</option>
+                  <option value="price-desc">{tr('Prix (Plus cher)', 'السعر (الأعلى أولاً)')}</option>
+                  <option value="price-asc">{tr('Prix (Moins cher)', 'السعر (الأقل أولاً)')}</option>
                 </select>
               </div>
             </div>
           </div>
 
-          {/* Quick selection hint */}
           <div className="flex items-center justify-between text-xs text-slate-500 px-1">
             <span className="flex items-center gap-1.5">
               <CheckSquare className="w-3.5 h-3.5 text-indigo-600" />
               <span>
-                Cochez des articles pour les ajouter groupés au <strong>Panier</strong> ou créer un <strong>Pack</strong>.
+                {tr(
+                  'Cochez des articles pour les ajouter groupés au Panier ou créer un Pack.',
+                  'حدّد عدة منتجات لإضافتها دفعة واحدة إلى السلة أو إنشاء حزمة.'
+                )}
               </span>
             </span>
             {selectedItemIds.size > 0 && (
@@ -638,18 +637,19 @@ export default function InventoryView({
                 onClick={clearSelection}
                 className="text-xs font-bold text-slate-600 hover:text-slate-900 underline cursor-pointer"
               >
-                Désélectionner tout ({selectedItemIds.size})
+                {tr(`Désélectionner tout (${selectedItemIds.size})`, `إلغاء تحديد الكل (${selectedItemIds.size})`)}
               </button>
             )}
           </div>
 
-          {/* Empty State */}
           {filteredItems.length === 0 ? (
             <div className="rounded-3xl bg-white border border-slate-200 p-12 text-center text-slate-500 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5">
               <Package className="w-14 h-14 mx-auto mb-3 opacity-30 text-slate-400" />
-              <h3 className="text-base font-bold text-slate-900">Aucun matériel trouvé</h3>
+              <h3 className="text-base font-bold text-slate-900">
+                {tr('Aucun matériel trouvé', 'لم يتم العثور على أي معدة')}
+              </h3>
               <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-                Aucun article ne correspond à votre recherche actuelle.
+                {tr('Aucun article ne correspond à votre recherche actuelle.', 'لا يوجد منتج يطابق بحثك الحالي.')}
               </p>
               <button
                 onClick={() => {
@@ -660,16 +660,15 @@ export default function InventoryView({
                 }}
                 className="mt-4 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition-colors shadow-md shadow-blue-500/20 cursor-pointer"
               >
-                Effacer les filtres et tout réafficher
+                {tr('Effacer les filtres et tout réafficher', 'مسح الفلاتر وعرض الكل')}
               </button>
             </div>
           ) : viewMode === 'grid' ? (
-            /* PRODUCT CARDS */
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
               {filteredItems.map((item) => {
                 const itemStock = item.stock ?? 0;
-                const status = getStockStatus(itemStock, item.minStockAlert || 3);
-                const categoryLabel = CATEGORY_CONFIG[item.category]?.badge || 'Matériel';
+                const status = getStockStatus(itemStock, item.minStockAlert || 3, lang);
+                const categoryLabel = getCategoryBadge(item.category, lang);
                 const isSelected = selectedItemIds.has(item.id);
 
                 return (
@@ -723,40 +722,38 @@ export default function InventoryView({
                       </h3>
                       {item.model && (
                         <span className="text-xs text-slate-500 block mt-0.5 font-medium">
-                          Modèle : {item.model}
+                          {tr('Modèle :', 'الموديل:')} {item.model}
                         </span>
                       )}
 
-                      {/* Stock Count Display */}
                       <div className="mt-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 shadow-sm flex items-center justify-between">
                         <div>
                           <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
-                            Quantité restante
+                            {tr('Quantité restante', 'الكمية المتبقية')}
                           </span>
                           <div className="flex items-baseline gap-1 mt-0.5">
                             <span className={`text-2xl font-black ${status.textClass}`}>
                               {itemStock}
                             </span>
-                            <span className="text-xs text-slate-600 font-bold">pièces</span>
+                            <span className="text-xs text-slate-600 font-bold">{tr('pièces', 'قطعة')}</span>
                           </div>
                         </div>
 
-                        <div className="text-right">
+                        <div className={isAr ? 'text-left' : 'text-right'}>
                           <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
-                            Prix adhérent
+                            {tr('Prix adhérent', 'سعر البيع')}
                           </span>
                           <span className="text-base font-black text-blue-600 mt-0.5 block">
                             {item.sellingPrice > 0
                               ? formatCurrency(item.sellingPrice, currency)
-                              : 'Non fixé'}
+                              : tr('Non fixé', 'غير محدد')}
                           </span>
                         </div>
                       </div>
 
-                      {/* Sizes & Colors Preview */}
                       <div className="mt-3 space-y-1.5">
                         <span className="text-[11px] font-black uppercase text-slate-500 tracking-wider">
-                          Tailles & Couleurs disponibles :
+                          {tr('Tailles & Couleurs disponibles :', 'المقاسات والألوان المتوفرة:')}
                         </span>
                         <div className="space-y-1.5 max-h-28 overflow-y-auto pr-0.5">
                           {item.sizes && item.sizes.length > 0 ? (
@@ -772,13 +769,13 @@ export default function InventoryView({
                                     <span
                                       key={cIdx}
                                       className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 font-medium shadow-sm"
-                                      title={`${c.color} - ${c.quantity} pcs`}
+                                      title={`${c.color} - ${c.quantity}`}
                                     >
                                       <span
                                         className="w-2.5 h-2.5 rounded-full border border-slate-300 shrink-0"
                                         style={{ background: getColorSwatch(c.color) }}
                                       />
-                                      <span>{c.color || 'Sans couleur'}</span>
+                                      <span>{c.color || tr('Sans couleur', 'بدون لون')}</span>
                                       <strong className="text-slate-900 font-bold">({c.quantity})</strong>
                                     </span>
                                   ))}
@@ -786,75 +783,70 @@ export default function InventoryView({
                               </div>
                             ))
                           ) : (
-                            <span className="text-xs text-slate-500 italic">Taille unique</span>
+                            <span className="text-xs text-slate-500 italic">{tr('Taille unique', 'مقاس موحّد')}</span>
                           )}
                         </div>
                       </div>
                     </div>
 
-                    {/* ACTION BUTTONS (VENDRE / + PANIER / + STOCK) */}
                     <div className="mt-5 pt-3.5 border-t border-slate-200 space-y-2">
                       <div className="grid grid-cols-3 gap-1.5">
-                        {/* Big Green Vendre Button */}
                         <button
                           onClick={() => onOpenSaleModal(item)}
                           disabled={itemStock <= 0}
                           className="py-2 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center justify-center gap-1 shadow-md shadow-emerald-600/20 transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                          title="Vente directe"
+                          title={tr('Vente directe', 'بيع مباشر')}
                         >
                           <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
-                          <span>Vendre</span>
+                          <span>{tr('Vendre', 'بيع')}</span>
                         </button>
 
-                        {/* + Panier Button (User Request: Add to Cart to group and sell multiple items) */}
                         <button
                           onClick={() => handleQuickAddToCart(item)}
                           disabled={itemStock <= 0}
                           className="py-2 px-2 rounded-xl bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 font-black text-xs flex items-center justify-center gap-1 transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-xs"
-                          title="Ajouter au Panier pour vendre avec d'autres articles"
+                          title={tr("Ajouter au Panier pour vendre avec d'autres articles", 'إضافة إلى السلة للبيع مع منتجات أخرى')}
                         >
                           <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
-                          <span>+ Panier</span>
+                          <span>{tr('+ Panier', '+ السلة')}</span>
                         </button>
 
-                        {/* + Stock Button */}
                         <button
                           onClick={() => handleOpenRestockModal(item, 10)}
                           className="py-2 px-2 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 font-bold text-xs flex items-center justify-center gap-1 transition-all active:scale-95 shadow-sm cursor-pointer"
-                          title="Ajouter du stock"
+                          title={tr('Ajouter du stock', 'إضافة للمخزون')}
                         >
                           <PackagePlus className="w-3.5 h-3.5 shrink-0" />
-                          <span>+ Stock</span>
+                          <span>{tr('+ Stock', '+ مخزون')}</span>
                         </button>
                       </div>
 
-                      {/* Secondary clean action bar */}
                       <div className="flex items-center justify-between text-xs pt-1 px-1">
                         <button
                           onClick={() => onOpenEditModal(item)}
                           className="text-slate-500 hover:text-slate-900 flex items-center gap-1 font-bold py-1 px-1.5 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
-                          title="Modifier les informations"
+                          title={tr('Modifier les informations', 'تعديل المعلومات')}
                         >
                           <Edit2 className="w-3.5 h-3.5" />
-                          <span>Modifier</span>
+                          <span>{tr('Modifier', 'تعديل')}</span>
                         </button>
 
                         <button
                           onClick={() => onDuplicateItem(item)}
                           className="text-slate-500 hover:text-slate-900 flex items-center gap-1 font-bold py-1 px-1.5 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
-                          title="Créer une copie"
+                          title={tr('Créer une copie', 'إنشاء نسخة')}
                         >
                           <Copy className="w-3.5 h-3.5" />
-                          <span>Copier</span>
+                          <span>{tr('Copier', 'نسخ')}</span>
                         </button>
 
                         <button
                           onClick={() => onDeleteItem(item)}
                           className="text-slate-400 hover:text-rose-600 flex items-center gap-1 font-bold py-1 px-1.5 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
-                          title="Supprimer l'article"
+                          title={tr("Supprimer l'article", 'حذف المنتج')}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
-                          <span>Supprimer</span>
+                          <span>{tr('Supprimer', 'حذف')}</span>
                         </button>
                       </div>
                     </div>
@@ -884,19 +876,19 @@ export default function InventoryView({
                           title="Tout sélectionner / désélectionner"
                         />
                       </th>
-                      <th className="py-4 px-4 border-r border-slate-200/80">Article</th>
-                      <th className="py-4 px-3 border-r border-slate-200/80">Marque</th>
-                      <th className="py-4 px-3 border-r border-slate-200/80">Tailles & Couleurs</th>
-                      <th className="py-4 px-3 border-r border-slate-200/80">Stock Restant</th>
-                      <th className="py-4 px-3 border-r border-slate-200/80">Prix de Vente</th>
-                      <th className="py-4 px-3 border-r border-slate-200/80">Statut</th>
-                      <th className="py-4 px-4 text-right">Actions</th>
+                      <th className="py-4 px-4 border-r border-slate-200/80">{tr('Article', 'المنتج')}</th>
+                      <th className="py-4 px-3 border-r border-slate-200/80">{tr('Marque', 'العلامة')}</th>
+                      <th className="py-4 px-3 border-r border-slate-200/80">{tr('Tailles & Couleurs', 'المقاسات والألوان')}</th>
+                      <th className="py-4 px-3 border-r border-slate-200/80">{tr('Stock Restant', 'المخزون المتبقي')}</th>
+                      <th className="py-4 px-3 border-r border-slate-200/80">{tr('Prix de Vente', 'سعر البيع')}</th>
+                      <th className="py-4 px-3 border-r border-slate-200/80">{tr('Statut', 'الحالة')}</th>
+                      <th className="py-4 px-4 text-right">{tr('Actions', 'إجراءات')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y-2 divide-slate-200 text-xs text-slate-800">
                     {filteredItems.map((item) => {
                       const itemStock = item.stock ?? 0;
-                      const status = getStockStatus(itemStock, item.minStockAlert || 3);
+                      const status = getStockStatus(itemStock, item.minStockAlert || 3, lang);
                       const isSelected = selectedItemIds.has(item.id);
 
                       return (
@@ -955,9 +947,9 @@ export default function InventoryView({
                               <button
                                 onClick={() => handleOpenRestockModal(item, 10)}
                                 className="px-2 py-0.5 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 text-xs font-bold transition-colors cursor-pointer shadow-sm"
-                                title="Ajouter du stock"
+                                title={tr('Ajouter du stock', 'إضافة مخزون')}
                               >
-                                + Stock
+                                {tr('+ Stock', '+ مخزون')}
                               </button>
                             </div>
                           </td>
@@ -967,7 +959,7 @@ export default function InventoryView({
                                 {formatCurrency(item.sellingPrice, currency)}
                               </span>
                             ) : (
-                              <span className="text-xs text-slate-400 font-semibold">Non fixé</span>
+                              <span className="text-xs text-slate-400 font-semibold">{tr('Non fixé', 'غير محدد')}</span>
                             )}
                           </td>
                           <td className="py-4 px-3 border-r border-slate-200/60">
@@ -979,24 +971,22 @@ export default function InventoryView({
                           </td>
                           <td className="py-4 px-4 text-right">
                             <div className="flex items-center justify-end gap-1.5">
-                              {/* Vendre */}
                               <button
                                 onClick={() => onOpenSaleModal(item)}
                                 disabled={itemStock <= 0}
                                 className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/20 transition-all disabled:opacity-30 cursor-pointer"
                               >
-                                Vendre
+                                {tr('Vendre', 'بيع')}
                               </button>
 
-                              {/* + Panier */}
                               <button
                                 onClick={() => handleQuickAddToCart(item)}
                                 disabled={itemStock <= 0}
                                 className="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 font-bold text-xs transition-colors disabled:opacity-30 cursor-pointer shadow-xs flex items-center gap-1"
-                                title="Ajouter au panier de vente groupée"
+                                title={tr('Ajouter au panier de vente groupée', 'إضافة إلى سلة البيع المجمّع')}
                               >
                                 <ShoppingCart className="w-3.5 h-3.5" />
-                                <span className="hidden xl:inline">+ Panier</span>
+                                <span className="hidden xl:inline">{tr('+ Panier', '+ السلة')}</span>
                               </button>
 
                               <button
@@ -1039,10 +1029,13 @@ export default function InventoryView({
               </div>
               <div>
                 <h4 className="text-sm font-black text-slate-900">
-                  Formules & Lots Personnalisés
+                  {tr('Formules & Lots Personnalisés', 'الباقات والحزم المخصّصة')}
                 </h4>
                 <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
-                  Regroupez plusieurs matériels dans un pack (ex : <strong>Pack Adhérent Débutant</strong> avec Gants + Bandes + Protège-dents) et <strong>ajustez le tarif individuel de chaque élément</strong> pour afficher la remise exacte.
+                  {tr(
+                    'Regroupez plusieurs matériels dans un pack (ex : Pack Adhérent Débutant avec Gants + Bandes + Protège-dents) et ajustez le tarif individuel de chaque élément pour afficher la remise exacte.',
+                    'جمّع عدة معدات في حزمة واحدة وعدّل سعر كل عنصر على حدة لإظهار قيمة التخفيض بدقة.'
+                  )}
                 </p>
               </div>
             </div>
@@ -1052,18 +1045,17 @@ export default function InventoryView({
               className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-md shadow-indigo-500/20 transition-all flex items-center gap-1.5 whitespace-nowrap active:scale-95 cursor-pointer self-end sm:self-center"
             >
               <PackagePlus className="w-4 h-4" />
-              <span>Créer un Pack</span>
+              <span>{tr('Créer un Pack', 'إنشاء حزمة')}</span>
             </button>
           </div>
 
-          {/* Search bar for packs */}
           <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center gap-3">
             <Search className="w-4 h-4 text-slate-400 shrink-0" />
             <input
               type="text"
               value={packSearchTerm}
               onChange={(e) => setPackSearchTerm(e.target.value)}
-              placeholder="🔍 Chercher un pack par nom, description ou matériel inclus..."
+              placeholder={tr('🔍 Chercher un pack par nom, description ou matériel inclus...', '🔍 ابحث عن حزمة بالاسم أو الوصف أو المعدات...')}
               className="w-full bg-transparent text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none font-medium"
             />
             {packSearchTerm && (
@@ -1076,15 +1068,17 @@ export default function InventoryView({
             )}
           </div>
 
-          {/* Empty state if no packs */}
           {packs.length === 0 ? (
             <div className="rounded-3xl bg-white border border-slate-200 p-12 text-center text-slate-500 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5">
               <Boxes className="w-16 h-16 mx-auto mb-4 text-indigo-400 opacity-60" />
               <h3 className="text-base font-black text-slate-900">
-                Aucun pack créé pour le moment
+                {tr('Aucun pack créé pour le moment', 'لم يتم إنشاء أي حزمة بعد')}
               </h3>
               <p className="text-xs text-slate-500 mt-1.5 max-w-md mx-auto leading-relaxed">
-                Les packs vous permettent d'associer plusieurs équipements de votre stock en un seul lot avec une réduction globale ou par article.
+                {tr(
+                  "Les packs vous permettent d'associer plusieurs équipements de votre stock en un seul lot avec une réduction globale ou par article.",
+                  'تسمح لك الحزم بجمع عدة معدات من المخزون في عرض واحد بتخفيض إجمالي أو لكل منتج.'
+                )}
               </p>
               <div className="mt-5 flex items-center justify-center gap-3">
                 <button
@@ -1092,19 +1086,21 @@ export default function InventoryView({
                   className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black rounded-xl transition-all shadow-md shadow-indigo-500/20 active:scale-95 cursor-pointer flex items-center gap-2"
                 >
                   <PackagePlus className="w-4 h-4" />
-                  <span>Créer mon premier Pack</span>
+                  <span>{tr('Créer mon premier Pack', 'إنشاء أول حزمة')}</span>
                 </button>
               </div>
             </div>
           ) : filteredPacks.length === 0 ? (
             <div className="rounded-3xl bg-white border border-slate-200 p-8 text-center text-slate-500 shadow-sm">
               <Search className="w-10 h-10 mx-auto mb-2 opacity-30 text-slate-400" />
-              <h3 className="text-sm font-bold text-slate-800">Aucun pack ne correspond à votre recherche</h3>
+              <h3 className="text-sm font-bold text-slate-800">
+                {tr('Aucun pack ne correspond à votre recherche', 'لا توجد حزمة تطابق بحثك')}
+              </h3>
               <button
                 onClick={() => setPackSearchTerm('')}
                 className="mt-3 text-xs font-bold text-indigo-600 hover:underline cursor-pointer"
               >
-                Effacer la recherche
+                {tr('Effacer la recherche', 'مسح البحث')}
               </button>
             </div>
           ) : (
@@ -1149,8 +1145,8 @@ export default function InventoryView({
                           }`}
                         >
                           {isOutOfStock
-                            ? '🔴 Rupture'
-                            : `🟢 ${availableStock} réalisable${availableStock > 1 ? 's' : ''}`}
+                            ? tr('🔴 Rupture', '🔴 نفد المخزون')
+                            : tr(`🟢 ${availableStock} réalisable${availableStock > 1 ? 's' : ''}`, `🟢 متاح (${availableStock})`)}
                         </span>
                       </div>
 
@@ -1160,10 +1156,9 @@ export default function InventoryView({
                         </p>
                       )}
 
-                      {/* Items list with custom pack prices */}
                       <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                         <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
-                          Composition du Pack ({pack.items.length} articles) :
+                          {tr(`Composition du Pack (${pack.items.length} articles) :`, `مكونات الحزمة (${pack.items.length} عناصر):`)}
                         </span>
 
                         <div className="space-y-2 max-h-48 overflow-y-auto pr-1 text-xs">
@@ -1216,7 +1211,7 @@ export default function InventoryView({
                       <div className="p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-200 flex items-center justify-between">
                         <div>
                           <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
-                            Prix Total du Pack
+                            {tr('Prix Total du Pack', 'السعر الإجمالي للحزمة')}
                           </span>
                           <div className="flex items-baseline gap-2 mt-0.5">
                             <span className="text-xl font-black text-indigo-900">
@@ -1253,27 +1248,26 @@ export default function InventoryView({
                         className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                       >
                         <ShoppingBag className="w-4 h-4 shrink-0" />
-                        <span>Vendre ce Pack ({formatCurrency(pack.totalPackPrice, currency)})</span>
+                        <span>{tr('Vendre ce Pack', 'بيع هذه الحزمة')} ({formatCurrency(pack.totalPackPrice, currency)})</span>
                       </button>
 
-                      {/* Edit & Delete bar */}
                       <div className="flex items-center justify-between text-xs pt-1 px-1">
                         <button
                           onClick={() => onOpenEditPackModal?.(pack)}
                           className="text-slate-600 hover:text-indigo-700 flex items-center gap-1.5 font-bold py-1 px-2 rounded-lg hover:bg-indigo-50 transition-colors cursor-pointer"
-                          title="Modifier les éléments ou les prix du pack"
+                          title={tr('Modifier les éléments ou les prix du pack', 'تعديل عناصر أو أسعار الحزمة')}
                         >
                           <Edit2 className="w-3.5 h-3.5" />
-                          <span>Modifier le Pack</span>
+                          <span>{tr('Modifier le Pack', 'تعديل الحزمة')}</span>
                         </button>
 
                         <button
                           onClick={() => onDeletePack?.(pack)}
                           className="text-slate-400 hover:text-rose-600 flex items-center gap-1 font-bold py-1 px-2 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
-                          title="Supprimer ce pack"
+                          title={tr('Supprimer ce pack', 'حذف هذه الحزمة')}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
-                          <span>Supprimer</span>
+                          <span>{tr('Supprimer', 'حذف')}</span>
                         </button>
                       </div>
                     </div>
@@ -1293,31 +1287,29 @@ export default function InventoryView({
               {selectedItemIds.size}
             </span>
             <span className="text-xs sm:text-sm font-bold">
-              article(s) sélectionné(s)
+              {tr('article(s) sélectionné(s)', 'منتج محدد')}
             </span>
           </div>
 
-          <div className="flex items-center gap-2 ml-auto flex-wrap sm:flex-nowrap">
-            {/* Direct Add Selection to Cart (Batch Sale) */}
+          <div className="flex items-center gap-2 ms-auto flex-wrap sm:flex-nowrap">
             <button
               type="button"
               onClick={handleAddSelectionToCart}
               className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shadow-md flex items-center gap-1.5 transition-transform active:scale-95 cursor-pointer"
-              title="Ajouter la sélection au Panier pour vendre tout en 1 étape"
+              title={tr('Ajouter la sélection au Panier pour vendre tout en 1 étape', 'إضافة المحدد إلى السلة للبيع دفعة واحدة')}
             >
               <ShoppingCart className="w-4 h-4" />
-              <span>+ Panier ({selectedItemIds.size})</span>
+              <span>{tr(`+ Panier (${selectedItemIds.size})`, `+ السلة (${selectedItemIds.size})`)}</span>
             </button>
 
-            {/* Create Pack with Selection */}
             <button
               type="button"
               onClick={handleCreatePackFromSelection}
               className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black shadow-md flex items-center gap-1.5 transition-transform active:scale-95 cursor-pointer"
-              title="Créer un pack réutilisable avec cette sélection"
+              title={tr('Créer un pack réutilisable avec cette sélection', 'إنشاء حزمة بهذه العناصر')}
             >
               <PackagePlus className="w-4 h-4" />
-              <span>Créer un Pack</span>
+              <span>{tr('Créer un Pack', 'إنشاء حزمة')}</span>
             </button>
 
             <button
@@ -1342,7 +1334,7 @@ export default function InventoryView({
           >
             <ShoppingCart className="w-5 h-5" />
             <span>
-              Mon Panier ({totalCartUnits} pcs · {formatCurrency(totalCartPrice, currency)})
+              {tr('Mon Panier', 'سلتي')} ({totalCartUnits} {tr('pcs', 'قطعة')} · {formatCurrency(totalCartPrice, currency)})
             </span>
             <ArrowRight className="w-4 h-4" />
           </button>
@@ -1384,7 +1376,7 @@ export default function InventoryView({
                     {cartPickingState.item.name}
                   </h4>
                   <p className="text-xs text-indigo-700 font-bold mt-0.5">
-                    Ajout au Panier de vente groupée
+                    {tr('Ajout au Panier de vente groupée', 'إضافة إلى سلة البيع المجمّع')}
                   </p>
                 </div>
               </div>
@@ -1404,7 +1396,7 @@ export default function InventoryView({
               {cartPickingState.item.sizes && cartPickingState.item.sizes.length > 1 && (
                 <div>
                   <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1.5">
-                    1. Choisir la taille :
+                    {tr('1. Choisir la taille :', '1. اختر المقاس:')}
                   </label>
                   <div className="flex flex-wrap gap-1.5">
                     {cartPickingState.item.sizes.map((sz, idx) => {
@@ -1443,8 +1435,8 @@ export default function InventoryView({
               <div>
                 <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1.5">
                   {cartPickingState.item.sizes && cartPickingState.item.sizes.length > 1
-                    ? '2. Choisir la couleur :'
-                    : '1. Choisir la couleur :'}
+                    ? tr('2. Choisir la couleur :', '2. اختر اللون:')
+                    : tr('1. Choisir la couleur :', '1. اختر اللون:')}
                 </label>
                 <div className="flex flex-wrap gap-1.5">
                   {cartPickingState.item.sizes?.[cartPickingState.sizeIdx]?.colors.map((c) => {
@@ -1487,7 +1479,7 @@ export default function InventoryView({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
                 <div>
                   <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1.5">
-                    Quantité à ajouter :
+                    {tr('Quantité à ajouter :', 'الكمية المراد إضافتها:')}
                   </label>
                   <div className="flex items-center gap-2">
                     <button
@@ -1542,10 +1534,10 @@ export default function InventoryView({
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="block text-xs font-black uppercase tracking-wider text-slate-700">
-                      Prix de vente unitaire :
+                      {tr('Prix de vente unitaire :', 'سعر البيع للوحدة:')}
                     </label>
                     <span className="text-[10px] text-slate-400">
-                      Normal : {formatCurrency(cartPickingState.item.sellingPrice, currency)}
+                      {tr('Normal :', 'الأصلي:')} {formatCurrency(cartPickingState.item.sellingPrice, currency)}
                     </span>
                   </div>
                   <div className="relative">
@@ -1575,7 +1567,7 @@ export default function InventoryView({
                 onClick={() => setCartPickingState(null)}
                 className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200 transition-colors cursor-pointer"
               >
-                Annuler
+                {tr('Annuler', 'إلغاء')}
               </button>
               <button
                 type="button"
@@ -1586,8 +1578,8 @@ export default function InventoryView({
                 <ShoppingCart className="w-4 h-4" />
                 <span>
                   {selectedCartVariantStock <= 0
-                    ? 'Rupture sur cette variante'
-                    : `Ajouter au Panier (${formatCurrency(cartPickingState.quantity * cartPickingState.customPrice, currency)})`}
+                    ? tr('Rupture sur cette variante', 'نفد مخزون هذا الخيار')
+                    : `${tr('Ajouter au Panier', 'إضافة إلى السلة')} (${formatCurrency(cartPickingState.quantity * cartPickingState.customPrice, currency)})`}
                 </span>
               </button>
             </div>
@@ -1620,7 +1612,7 @@ export default function InventoryView({
                     {quickRestockState.item.name}
                   </h4>
                   <p className="text-xs text-blue-700 font-bold mt-0.5">
-                    Ajouter du Stock
+                    {tr('Ajouter du Stock', 'إضافة إلى المخزون')}
                   </p>
                 </div>
               </div>
@@ -1638,7 +1630,7 @@ export default function InventoryView({
             {/* Quantity stepper with quick shortcuts */}
             <div>
               <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-2">
-                Combien de pièces voulez-vous ajouter ?
+                {tr('Combien de pièces voulez-vous ajouter ?', 'كم قطعة تريد إضافتها؟')}
               </label>
 
               <div className="flex items-center gap-3">
@@ -1684,7 +1676,7 @@ export default function InventoryView({
 
               {/* Booster buttons */}
               <div className="flex items-center gap-1.5 flex-wrap pt-2.5">
-                <span className="text-xs font-bold text-slate-500 mr-1">Raccourcis :</span>
+                <span className="text-xs font-bold text-slate-500 mx-1">{tr('Raccourcis :', 'اختصارات:')}</span>
                 {[5, 10, 20, 50, 100].map((amt) => (
                   <button
                     key={amt}
@@ -1708,7 +1700,7 @@ export default function InventoryView({
             {quickRestockState.item.sizes && quickRestockState.item.sizes.length > 1 && (
               <div>
                 <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1.5">
-                  Taille concernée :
+                  {tr('Taille concernée :', 'المقاس المعني:')}
                 </label>
                 <div className="flex flex-wrap gap-1.5">
                   {quickRestockState.item.sizes.map((sz, idx) => {
@@ -1742,7 +1734,7 @@ export default function InventoryView({
             {/* Color selection */}
             <div>
               <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1.5">
-                Couleur :
+                {tr('Couleur :', 'اللون:')}
               </label>
               <div className="flex flex-wrap gap-1.5">
                 {quickRestockState.item.sizes?.[quickRestockState.sizeIdx]?.colors.map((c) => {
@@ -1784,14 +1776,14 @@ export default function InventoryView({
                 onClick={() => setQuickRestockState(null)}
                 className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200 transition-colors cursor-pointer"
               >
-                Annuler
+                {tr('Annuler', 'إلغاء')}
               </button>
               <button
                 type="button"
                 onClick={confirmQuickRestock}
                 className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black shadow-md shadow-blue-500/20 transition-all active:scale-95 cursor-pointer"
               >
-                Valider l'ajout (+{quickRestockState.delta} pcs)
+                {tr(`Valider l'ajout (+${quickRestockState.delta} pcs)`, `تأكيد الإضافة (+${quickRestockState.delta} قطعة)`)}
               </button>
             </div>
           </div>

@@ -23,6 +23,7 @@ import {
 import { CartItem } from '@/types/inventory';
 import { CurrencyCode, formatCurrency, CURRENCY_CONFIG } from '@/lib/currency';
 import { getColorSwatch, CATEGORY_CONFIG } from '@/lib/categoryColors';
+import { useLanguage } from '@/lib/i18n';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -53,6 +54,7 @@ export default function CartDrawer({
   onCheckout,
   onNavigateToInventory,
 }: CartDrawerProps) {
+  const { isAr, tr } = useLanguage();
   const [buyerName, setBuyerName] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'card' | 'transfer' | 'autre'>('cash');
   const [notes, setNotes] = useState('');
@@ -164,8 +166,8 @@ export default function CartDrawer({
         className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
       />
 
-      <div className="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
-        <div className="w-screen max-w-xl bg-white shadow-2xl flex flex-col justify-between text-slate-900 border-l border-slate-200 animate-slideLeft">
+      <div className={`fixed inset-y-0 max-w-full flex ${isAr ? 'left-0 pr-6 sm:pr-10' : 'right-0 pl-6 sm:pl-10'}`}>
+        <div className={`w-screen max-w-xl bg-white shadow-2xl flex flex-col justify-between text-slate-900 border-slate-200 ${isAr ? 'border-r' : 'border-l'}`}>
           {/* 1. Header */}
           <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
             <div className="flex items-center gap-3">
@@ -174,13 +176,13 @@ export default function CartDrawer({
               </div>
               <div>
                 <h3 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
-                  <span>Panier de Vente Groupée</span>
+                  <span>{tr('Panier de Vente Groupée', 'سلة البيع المجمّع')}</span>
                   <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold border border-emerald-300">
-                    {totalUnits} article{totalUnits > 1 ? 's' : ''}
+                    {totalUnits} {tr(totalUnits > 1 ? 'articles' : 'article', 'قطعة')}
                   </span>
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Modifiez le prix unitaire de chaque élément et validez en 1 étape.
+                  {tr('Modifiez le prix unitaire de chaque élément et validez en 1 étape.', 'عدّل سعر كل منتج وأكّد البيع في خطوة واحدة.')}
                 </p>
               </div>
             </div>
@@ -191,7 +193,7 @@ export default function CartDrawer({
                   type="button"
                   onClick={handleClearAll}
                   className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl text-xs font-bold transition-colors cursor-pointer"
-                  title="Vider le panier"
+                  title={tr('Vider le panier', 'إفراغ السلة')}
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -221,11 +223,13 @@ export default function CartDrawer({
                   <ShoppingCart className="w-8 h-8 opacity-40" />
                 </div>
                 <h4 className="text-base font-black text-slate-900">
-                  Votre panier de vente est vide
+                  {tr('Votre panier de vente est vide', 'سلة المبيعات فارغة')}
                 </h4>
                 <p className="text-xs text-slate-500 max-w-xs mx-auto leading-relaxed">
-                  Ajoutez plusieurs équipements depuis l'inventaire en cliquant sur{' '}
-                  <strong className="text-emerald-700">« + Panier »</strong> ou en sélectionnant plusieurs articles.
+                  {tr(
+                    'Ajoutez plusieurs équipements depuis l\'inventaire en cliquant sur « + Panier » ou en sélectionnant plusieurs articles.',
+                    'أضف عدة منتجات من المخزون بالضغط على « + السلة » أو عبر تحديد عدة منتجات.'
+                  )}
                 </p>
                 {onNavigateToInventory && (
                   <button
@@ -236,18 +240,17 @@ export default function CartDrawer({
                     }}
                     className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-black rounded-xl shadow-md shadow-blue-500/20 cursor-pointer"
                   >
-                    <span>Parcourir mon stock</span>
+                    <span>{tr('Parcourir mon stock', 'تصفح المخزون')}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
             ) : (
               <>
-                {/* Global discount shortcuts */}
                 <div className="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-200 flex items-center justify-between gap-2 flex-wrap">
                   <span className="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
                     <Percent className="w-3.5 h-3.5 text-indigo-600" />
-                    <span>Réduction globale rapide :</span>
+                    <span>{tr('Réduction globale rapide :', 'تخفيض شامل سريع:')}</span>
                   </span>
                   <div className="flex items-center gap-1.5">
                     {[5, 10, 15, 20].map((pct) => (
@@ -330,7 +333,7 @@ export default function CartDrawer({
                           {/* Quantity Stepper */}
                           <div>
                             <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block mb-1">
-                              Quantité (Max: {line.maxStock})
+                              {tr('Quantité', 'الكمية')} ({tr('Max:', 'الحد:')} {line.maxStock})
                             </span>
                             <div className="flex items-center gap-1.5 bg-slate-50 rounded-xl p-1 border border-slate-200 w-fit">
                               <button
@@ -358,7 +361,7 @@ export default function CartDrawer({
                           <div>
                             <div className="flex items-center justify-between mb-1">
                               <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
-                                Prix unitaire dans ce panier
+                                {tr('Prix unitaire dans ce panier', 'سعر الوحدة في السلة')}
                               </span>
                               {isDiscounted && (
                                 <span className="text-[10px] line-through text-slate-400">
@@ -394,15 +397,15 @@ export default function CartDrawer({
                           <div>
                             {isDiscounted ? (
                               <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                                <span>Remise : -{formatCurrency(lineDiscount * line.quantity, currency)}</span>
+                                <span>{tr('Remise :', 'تخفيض:')} -{formatCurrency(lineDiscount * line.quantity, currency)}</span>
                               </span>
                             ) : (
-                              <span className="text-[11px] text-slate-500 font-medium">Prix régulier</span>
+                              <span className="text-[11px] text-slate-500 font-medium">{tr('Prix régulier', 'السعر العادي')}</span>
                             )}
                           </div>
 
-                          <div className="text-right">
-                            <span className="text-[10px] text-slate-500 mr-1.5 font-medium">Sous-total :</span>
+                          <div>
+                            <span className="text-[10px] text-slate-500 mx-1.5 font-medium">{tr('Sous-total :', 'المجموع الفرعي:')}</span>
                             <span className="text-sm font-black text-blue-700">
                               {formatCurrency(lineTotal, currency)}
                             </span>
@@ -423,30 +426,32 @@ export default function CartDrawer({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1">
-                    Nom de l'adhérent / client :
+                    {tr("Nom de l'adhérent / client :", 'اسم المنخرط / الزبون:')}
                   </label>
                   <div className="relative">
-                    <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <User className={`w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 ${isAr ? 'right-3' : 'left-3'}`} />
                     <input
                       type="text"
                       value={buyerName}
                       onChange={(e) => handleBuyerNameChange(e.target.value)}
-                      placeholder="Ex: Tariq (adhérent)"
-                      className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-900 placeholder-slate-400 font-bold focus:outline-none focus:border-blue-600 shadow-xs"
+                      placeholder={tr('Ex: Tariq (adhérent)', 'مثال: طارق (منخرط)')}
+                      className={`w-full bg-white border border-slate-200 rounded-xl py-2 text-xs text-slate-900 placeholder-slate-400 font-bold focus:outline-none focus:border-blue-600 shadow-xs ${
+                        isAr ? 'pr-9 pl-3' : 'pl-9 pr-3'
+                      }`}
                     />
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1">
-                    Moyen de règlement :
+                    {tr('Moyen de règlement :', 'طريقة الدفع:')}
                   </label>
                   <div className="grid grid-cols-4 gap-1">
                     {[
-                      { id: 'cash', label: 'Espèces', icon: Banknote },
-                      { id: 'card', label: 'Carte', icon: CreditCard },
-                      { id: 'transfer', label: 'Virement', icon: Landmark },
-                      { id: 'autre', label: 'Autre', icon: Check },
+                      { id: 'cash', label: tr('Espèces', 'نقداً'), icon: Banknote },
+                      { id: 'card', label: tr('Carte', 'بطاقة'), icon: CreditCard },
+                      { id: 'transfer', label: tr('Virement', 'تحويل'), icon: Landmark },
+                      { id: 'autre', label: tr('Autre', 'أخرى'), icon: Check },
                     ].map((m) => {
                       const Icon = m.icon;
                       const isSelected = paymentMethod === m.id;
@@ -470,11 +475,10 @@ export default function CartDrawer({
                 </div>
               </div>
 
-              {/* Total & Discount summary banner */}
               <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-baseline justify-between">
                 <div>
                   <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
-                    Total net à encaisser
+                    {tr('Total net à encaisser', 'المبلغ الإجمالي للدفع')}
                   </span>
                   <div className="flex items-center gap-2 mt-0.5">
                     <span className="text-2xl font-black text-emerald-700">
@@ -489,25 +493,26 @@ export default function CartDrawer({
                 </div>
 
                 {totalDiscount > 0 && (
-                  <div className="text-right">
+                  <div>
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-black border border-emerald-300">
-                      Économie : -{formatCurrency(totalDiscount, currency)}
+                      {tr('Économie :', 'توفير:')} -{formatCurrency(totalDiscount, currency)}
                     </span>
                   </div>
                 )}
               </div>
 
-              {/* Warning if any cart item has unitPrice === 0 */}
               {cart.some((item) => Number(item.unitPrice) <= 0) && (
                 <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
                   <span>
-                    Un ou plusieurs articles sont à 0 {CURRENCY_CONFIG[currency]?.symbol || currency}. Vérifiez le prix unitaire avant d&apos;encaisser.
+                    {tr(
+                      `Un ou plusieurs articles sont à 0 ${CURRENCY_CONFIG[currency]?.symbol || currency}. Vérifiez le prix unitaire avant d'encaisser.`,
+                      `منتج واحد أو أكثر سعره 0 ${CURRENCY_CONFIG[currency]?.symbol || currency}. تحقق من السعر قبل التأكيد.`
+                    )}
                   </span>
                 </div>
               )}
 
-              {/* Main Submit Button */}
               <button
                 type="submit"
                 disabled={loading || cart.length === 0}
@@ -518,7 +523,9 @@ export default function CartDrawer({
                 ) : (
                   <>
                     <ShoppingBag className="w-5 h-5" />
-                    <span>Valider la Vente Groupée en 1 Étape ({formatCurrency(cartTotal, currency)})</span>
+                    <span>
+                      {tr('Valider la Vente Groupée en 1 Étape', 'تأكيد البيع المجمّع في خطوة واحدة')} ({formatCurrency(cartTotal, currency)})
+                    </span>
                   </>
                 )}
               </button>

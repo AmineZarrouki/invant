@@ -27,6 +27,7 @@ import {
   buildMonthlyIncomeRecords,
 } from '@/types/inventory';
 import { formatCurrency, CurrencyCode, CURRENCY_CONFIG } from '@/lib/currency';
+import { useLanguage, getMonthShortNames, getMonthFullNames } from '@/lib/i18n';
 
 interface MonthlySalesChartProps {
   sales: Sale[];
@@ -170,6 +171,9 @@ export default function MonthlySalesChart({
   currency,
   onSaveMonthlyAdjustment,
 }: MonthlySalesChartProps) {
+  const { lang, tr } = useLanguage();
+  const monthShortNames = getMonthShortNames(lang);
+  const monthFullNames = getMonthFullNames(lang);
   const currentYear = new Date().getFullYear();
   const currentMonthIdx = new Date().getMonth(); // 0..11
 
@@ -241,8 +245,8 @@ export default function MonthlySalesChart({
 
       return {
         ...record,
-        shortLabel: MONTH_SHORT_FR[idx],
-        fullLabel: `${MONTH_FULL_FR[idx]} ${selectedYear}`,
+        shortLabel: monthShortNames[idx],
+        fullLabel: `${monthFullNames[idx]} ${selectedYear}`,
         isPersisted:
           storedKeysSet.has(monthKey) ||
           record.totalIncome > 0 ||
@@ -250,7 +254,7 @@ export default function MonthlySalesChart({
           (selectedYear === currentYear && idx === currentMonthIdx),
       };
     });
-  }, [allMergedRecords, selectedYear, storedKeysSet, currentYear, currentMonthIdx]);
+  }, [allMergedRecords, selectedYear, storedKeysSet, currentYear, currentMonthIdx, monthShortNames, monthFullNames]);
 
   // Yearly totals
   const yearTotals = useMemo(() => {
@@ -463,17 +467,18 @@ export default function MonthlySalesChart({
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
-                Courbe des Ventes & Revenus Mensuels
+                {tr('Courbe des Ventes & Revenus Mensuels', 'منحنى المبيعات والمداخيل الشهرية')}
               </h3>
               <span className="inline-flex items-center gap-1 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-xs">
                 <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                <span>Revenus stockés mois par mois</span>
+                <span>{tr('Revenus stockés mois par mois', 'المداخيل محفوظة شهراً بشهر')}</span>
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Survolez un mois sur la courbe pour voir la part du{' '}
-              <strong className="text-emerald-700">Bénéfice net</strong> par rapport aux{' '}
-              <strong className="text-amber-700">Charges</strong> sur le revenu du mois.
+              {tr(
+                'Survolez un mois sur la courbe pour voir la part du Bénéfice net par rapport aux Charges sur le revenu du mois.',
+                'مرّر المؤشر على أي شهر لمعرفة نسبة الربح الصافي مقارنة بالتكاليف والمصاريف.'
+              )}
             </p>
           </div>
         </div>
@@ -484,7 +489,7 @@ export default function MonthlySalesChart({
           <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 p-1 rounded-xl text-xs">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold shadow-xs">
               <span className="w-2 h-2 rounded-full bg-white" />
-              <span>Revenu</span>
+              <span>{tr('Revenu', 'الدخل')}</span>
             </span>
 
             <button
@@ -495,14 +500,14 @@ export default function MonthlySalesChart({
                   ? 'bg-emerald-600 text-white shadow-xs'
                   : 'text-slate-500 hover:text-slate-800'
               }`}
-              title="Afficher / masquer la courbe du bénéfice net"
+              title={tr('Afficher / masquer la courbe du bénéfice net', 'إظهار / إخفاء منحنى الربح الصافي')}
             >
               <span
                 className={`w-2 h-2 rounded-full ${
                   showProfitCurve ? 'bg-white' : 'bg-emerald-500'
                 }`}
               />
-              <span>Profit</span>
+              <span>{tr('Profit', 'الربح')}</span>
             </button>
 
             <button
@@ -513,24 +518,24 @@ export default function MonthlySalesChart({
                   ? 'bg-amber-500 text-white shadow-xs'
                   : 'text-slate-500 hover:text-slate-800'
               }`}
-              title="Afficher / masquer la courbe des charges"
+              title={tr('Afficher / masquer la courbe des charges', 'إظهار / إخفاء منحنى التكاليف')}
             >
               <span
                 className={`w-2 h-2 rounded-full ${
                   showChargesCurve ? 'bg-white' : 'bg-amber-500'
                 }`}
               />
-              <span>Charges</span>
+              <span>{tr('Charges', 'التكاليف')}</span>
             </button>
           </div>
 
           {/* Year Stepper */}
-          <div className="flex items-center gap-1 bg-slate-100 border border-slate-200 rounded-xl p-1">
+          <div className="flex items-center gap-1 bg-slate-100 border border-slate-200 rounded-xl p-1" dir="ltr">
             <button
               type="button"
               onClick={() => setSelectedYear((y) => y - 1)}
               className="p-1.5 rounded-lg hover:bg-white text-slate-700 transition-colors cursor-pointer"
-              title="Année précédente"
+              title={tr('Année précédente', 'السنة السابقة')}
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -538,7 +543,7 @@ export default function MonthlySalesChart({
               value={selectedYear}
               onChange={(e) => setSelectedYear(Number(e.target.value))}
               className="px-2 py-1 bg-transparent text-xs font-black text-slate-900 outline-none cursor-pointer"
-              aria-label="Choisir l'année"
+              aria-label={tr("Choisir l'année", 'اختر السنة')}
             >
               {availableYears.map((yr) => (
                 <option key={yr} value={yr}>
@@ -553,7 +558,7 @@ export default function MonthlySalesChart({
               type="button"
               onClick={() => setSelectedYear((y) => y + 1)}
               className="p-1.5 rounded-lg hover:bg-white text-slate-700 transition-colors cursor-pointer"
-              title="Année suivante"
+              title={tr('Année suivante', 'السنة القادمة')}
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -566,13 +571,13 @@ export default function MonthlySalesChart({
         <div className="p-3.5 rounded-2xl bg-blue-50/60 border border-blue-200/80 flex items-center justify-between">
           <div>
             <span className="text-[11px] font-black uppercase tracking-wider text-blue-700">
-              Revenu Annuel ({selectedYear})
+              {tr(`Revenu Annuel (${selectedYear})`, `الدخل السنوي (${selectedYear})`)}
             </span>
             <div className="text-lg sm:text-xl font-black text-slate-900 mt-0.5">
               {formatCurrency(yearTotals.income, currency)}
             </div>
             <span className="text-[11px] text-slate-600 font-medium">
-              {yearTotals.salesCount} ventes · {yearTotals.unitsSold} pcs
+              {yearTotals.salesCount} {tr('ventes', 'مبيعات')} · {yearTotals.unitsSold} {tr('pcs', 'قطعة')}
             </span>
           </div>
           <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
@@ -583,13 +588,13 @@ export default function MonthlySalesChart({
         <div className="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200/80 flex items-center justify-between">
           <div>
             <span className="text-[11px] font-black uppercase tracking-wider text-amber-800">
-              Charges Cumulées ({selectedYear})
+              {tr(`Charges Cumulées (${selectedYear})`, `إجمالي التكاليف (${selectedYear})`)}
             </span>
             <div className="text-lg sm:text-xl font-black text-amber-800 mt-0.5">
               {formatCurrency(yearTotals.charges, currency)}
             </div>
             <span className="text-[11px] text-slate-600 font-medium">
-              {yearTotals.chargePct}% du revenu annuel
+              {yearTotals.chargePct}% {tr('du revenu annuel', 'من الدخل السنوي')}
             </span>
           </div>
           <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-sm">
@@ -600,7 +605,7 @@ export default function MonthlySalesChart({
         <div className="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 flex items-center justify-between">
           <div>
             <span className="text-[11px] font-black uppercase tracking-wider text-emerald-800">
-              Bénéfice Net ({selectedYear})
+              {tr(`Bénéfice Net (${selectedYear})`, `الربح الصافي (${selectedYear})`)}
             </span>
             <div
               className={`text-lg sm:text-xl font-black mt-0.5 ${
@@ -611,7 +616,7 @@ export default function MonthlySalesChart({
               {formatCurrency(yearTotals.profit, currency)}
             </div>
             <span className="text-[11px] text-slate-600 font-medium">
-              Marge nette :{' '}
+              {tr('Marge nette :', 'صافي الهامش:')}{' '}
               <strong className="text-emerald-800">{yearTotals.profitPct}%</strong>
             </span>
           </div>
@@ -866,14 +871,14 @@ export default function MonthlySalesChart({
                   </span>
                 </div>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-                  {hoveredMonth.salesCount} vente{hoveredMonth.salesCount > 1 ? 's' : ''} · {hoveredMonth.unitsSold} pcs
+                  {hoveredMonth.salesCount} {tr(hoveredMonth.salesCount > 1 ? 'ventes' : 'vente', 'مبيعات')} · {hoveredMonth.unitsSold} {tr('pcs', 'قطعة')}
                 </span>
               </div>
 
               {/* Month Total Income */}
               <div className="mt-2.5 flex items-baseline justify-between">
                 <span className="text-xs text-slate-300 font-semibold">
-                  Revenu du mois (CA) :
+                  {tr('Revenu du mois (CA) :', 'دخل الشهر:')}
                 </span>
                 <span className="text-base font-black text-blue-400">
                   {formatCurrency(hoveredMonth.totalIncome, currency)}
@@ -883,11 +888,14 @@ export default function MonthlySalesChart({
               {/* Visual Split Bar: Profit vs Charges out of Month Income */}
               <div className="mt-3 space-y-1.5">
                 <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  <span>Répartition Charges / Profit</span>
+                  <span>{tr('Répartition Charges / Profit', 'توزيع التكاليف / الربح')}</span>
                   <span>
                     {hoveredMonth.totalIncome > 0 || hoveredMonth.totalCharges > 0
-                      ? `${split.chargePctLabel} charges · ${split.profitPctLabel} profit`
-                      : 'Aucune activité'}
+                      ? tr(
+                          `${split.chargePctLabel} charges · ${split.profitPctLabel} profit`,
+                          `${split.chargePctLabel} تكاليف · ${split.profitPctLabel} ربح`
+                        )
+                      : tr('Aucune activité', 'لا يوجد نشاط')}
                   </span>
                 </div>
 
@@ -912,22 +920,22 @@ export default function MonthlySalesChart({
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-1.5 text-amber-300 font-semibold">
                     <span className="w-2 h-2 rounded-full bg-amber-400" />
-                    <span>Charges (Coût & frais)</span>
+                    <span>{tr('Charges (Coût & frais)', 'التكاليف (الشراء والمصاريف)')}</span>
                   </span>
-                  <div className="text-right">
+                  <div>
                     <span className="font-black text-amber-300">
                       {formatCurrency(hoveredMonth.totalCharges, currency)}
                     </span>
-                    <span className="text-[10px] text-slate-400 ml-1.5">
+                    <span className="text-[10px] text-slate-400 mx-1.5">
                       ({split.chargePctLabel})
                     </span>
                   </div>
                 </div>
 
                 {hoveredMonth.extraCharges > 0 && (
-                  <div className="text-[10px] text-slate-400 pl-3.5 flex justify-between">
-                    <span>Dont achats stock: {formatCurrency(hoveredMonth.productCharges, currency)}</span>
-                    <span>+ Frais: {formatCurrency(hoveredMonth.extraCharges, currency)}</span>
+                  <div className="text-[10px] text-slate-400 px-3 flex justify-between">
+                    <span>{tr('Dont achats stock:', 'تكلفة السلع:')} {formatCurrency(hoveredMonth.productCharges, currency)}</span>
+                    <span>+ {tr('Frais:', 'مصاريف:')} {formatCurrency(hoveredMonth.extraCharges, currency)}</span>
                   </div>
                 )}
 
@@ -938,9 +946,9 @@ export default function MonthlySalesChart({
                         hoveredMonth.netProfit >= 0 ? 'bg-emerald-400' : 'bg-rose-400'
                       }`}
                     />
-                    <span>Bénéfice Net (Profit)</span>
+                    <span>{tr('Bénéfice Net (Profit)', 'الربح الصافي')}</span>
                   </span>
-                  <div className="text-right">
+                  <div>
                     <span
                       className={`font-black text-sm ${
                         hoveredMonth.netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'
@@ -949,7 +957,7 @@ export default function MonthlySalesChart({
                       {hoveredMonth.netProfit >= 0 ? '+' : ''}
                       {formatCurrency(hoveredMonth.netProfit, currency)}
                     </span>
-                    <span className="text-[10px] text-slate-300 ml-1.5 font-bold">
+                    <span className="text-[10px] text-slate-300 mx-1.5 font-bold">
                       ({split.profitPctLabel})
                     </span>
                   </div>
@@ -964,7 +972,7 @@ export default function MonthlySalesChart({
 
               {onSaveMonthlyAdjustment && (
                 <div className="mt-2.5 pt-2 border-t border-slate-800/80 text-[10px] text-blue-300/90 font-semibold flex items-center justify-between">
-                  <span>Cliquez sur le mois pour ajuster charges / revenus</span>
+                  <span>{tr('Cliquez sur le mois pour ajuster charges / revenus', 'اضغط على الشهر لتعديل التكاليف أو المداخيل')}</span>
                   <span>✎</span>
                 </div>
               )}
@@ -983,7 +991,7 @@ export default function MonthlySalesChart({
           >
             <Table className="w-4 h-4 text-blue-600" />
             <span>
-              Registre des Revenus Mensuels Stockés ({selectedYear})
+              {tr(`Registre des Revenus Mensuels Stockés (${selectedYear})`, `سجل المداخيل الشهرية المحفوظة (${selectedYear})`)}
             </span>
             {showLedgerTable ? (
               <ChevronUp className="w-4 h-4 text-slate-500" />
@@ -1004,7 +1012,7 @@ export default function MonthlySalesChart({
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition-colors cursor-pointer"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5 text-indigo-600" />
-                <span>Ajuster Charges / Mois</span>
+                <span>{tr('Ajuster Charges / Mois', 'تعديل المصاريف / الشهر')}</span>
               </button>
             )}
 
@@ -1014,7 +1022,7 @@ export default function MonthlySalesChart({
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold transition-colors shadow-xs cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 text-slate-500" />
-              <span>CSV Mensuel</span>
+              <span>{tr('CSV Mensuel', 'تصدير CSV الشهري')}</span>
             </button>
           </div>
         </div>
@@ -1025,14 +1033,14 @@ export default function MonthlySalesChart({
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="bg-slate-100/90 border-b border-slate-200 text-[11px] font-black uppercase tracking-wider text-slate-600">
-                    <th className="py-3 px-4">Mois</th>
-                    <th className="py-3 px-3">Opérations</th>
-                    <th className="py-3 px-3">Revenu Stocké (CA)</th>
-                    <th className="py-3 px-3">Charges (Coût + Frais)</th>
-                    <th className="py-3 px-3">Bénéfice Net</th>
-                    <th className="py-3 px-3">Part Profit / Charges</th>
+                    <th className="py-3 px-4">{tr('Mois', 'الشهر')}</th>
+                    <th className="py-3 px-3">{tr('Opérations', 'العمليات')}</th>
+                    <th className="py-3 px-3">{tr('Revenu Stocké (CA)', 'الدخل المحفوظ')}</th>
+                    <th className="py-3 px-3">{tr('Charges (Coût + Frais)', 'التكاليف والمصاريف')}</th>
+                    <th className="py-3 px-3">{tr('Bénéfice Net', 'الربح الصافي')}</th>
+                    <th className="py-3 px-3">{tr('Part Profit / Charges', 'نسبة الربح / التكاليف')}</th>
                     {onSaveMonthlyAdjustment && (
-                      <th className="py-3 px-4 text-right">Action</th>
+                      <th className="py-3 px-4 text-right">{tr('Action', 'إجراء')}</th>
                     )}
                   </tr>
                 </thead>
@@ -1053,7 +1061,7 @@ export default function MonthlySalesChart({
                             <span>{m.fullLabel}</span>
                             {isCurrent && (
                               <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-black">
-                                En cours
+                                {tr('En cours', 'الحالي')}
                               </span>
                             )}
                           </div>
@@ -1064,13 +1072,13 @@ export default function MonthlySalesChart({
                           )}
                         </td>
                         <td className="py-3 px-3 text-slate-600 font-semibold whitespace-nowrap">
-                          {m.salesCount} vente{m.salesCount > 1 ? 's' : ''} ({m.unitsSold} pcs)
+                          {m.salesCount} {tr(m.salesCount > 1 ? 'ventes' : 'vente', 'مبيعات')} ({m.unitsSold} {tr('pcs', 'قطعة')})
                         </td>
                         <td className="py-3 px-3 font-black text-blue-700 whitespace-nowrap">
                           {formatCurrency(m.totalIncome, currency)}
                           {m.manualIncome !== 0 && (
                             <span className="block text-[10px] text-indigo-600 font-semibold">
-                              dont manuel: {formatCurrency(m.manualIncome, currency)}
+                              {tr('dont manuel:', 'منها يدوي:')} {formatCurrency(m.manualIncome, currency)}
                             </span>
                           )}
                         </td>
@@ -1078,7 +1086,7 @@ export default function MonthlySalesChart({
                           {formatCurrency(m.totalCharges, currency)}
                           {m.extraCharges > 0 && (
                             <span className="block text-[10px] text-amber-600 font-semibold">
-                              dont frais: +{formatCurrency(m.extraCharges, currency)}
+                              {tr('dont frais:', 'منها مصاريف:')} +{formatCurrency(m.extraCharges, currency)}
                             </span>
                           )}
                         </td>
@@ -1104,8 +1112,8 @@ export default function MonthlySalesChart({
                                 />
                               </div>
                               <div className="flex justify-between text-[10px] font-bold">
-                                <span className="text-amber-700">{split.chargePctLabel} chg</span>
-                                <span className="text-emerald-700">{split.profitPctLabel} profit</span>
+                                <span className="text-amber-700">{split.chargePctLabel} {tr('chg', 'تكاليف')}</span>
+                                <span className="text-emerald-700">{split.profitPctLabel} {tr('profit', 'ربح')}</span>
                               </div>
                             </div>
                           ) : (
@@ -1119,7 +1127,7 @@ export default function MonthlySalesChart({
                               onClick={() => openEditMonthModal(m)}
                               className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 font-bold text-[11px] transition-colors cursor-pointer"
                             >
-                              Modifier
+                              {tr('Modifier', 'تعديل')}
                             </button>
                           </td>
                         )}
@@ -1148,10 +1156,10 @@ export default function MonthlySalesChart({
                   </div>
                   <div>
                     <h4 className="text-base font-black text-slate-900">
-                      Bilan Mensuel · {MONTH_FULL_FR[editingMonth.month - 1]} {editingMonth.year}
+                      {tr('Bilan Mensuel', 'الحصيلة الشهرية')} · {monthFullNames[editingMonth.month - 1]} {editingMonth.year}
                     </h4>
                     <p className="text-xs text-slate-500">
-                      Enregistrer des charges annexes ou un revenu complémentaire
+                      {tr('Enregistrer des charges annexes ou un revenu complémentaire', 'تسجيل مصاريف إضافية أو مداخيل تكميلية')}
                     </p>
                   </div>
                 </div>
@@ -1171,30 +1179,33 @@ export default function MonthlySalesChart({
                   </div>
                 )}
 
-                {/* Read-only auto-computed sales summary */}
                 <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
                   <div className="flex items-center gap-1.5 font-black text-slate-700 mb-1">
                     <Info className="w-3.5 h-3.5 text-blue-600" />
-                    <span>Calculé automatiquement depuis vos ventes ({editingMonth.salesCount}) :</span>
+                    <span>
+                      {tr(
+                        `Calculé automatiquement depuis vos ventes (${editingMonth.salesCount}) :`,
+                        `محسوب تلقائياً من مبيعاتك (${editingMonth.salesCount}):`
+                      )}
+                    </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Ventes enregistrées :</span>
+                    <span className="text-slate-600">{tr('Ventes enregistrées :', 'المبيعات المسجلة:')}</span>
                     <strong className="text-blue-700">
                       {formatCurrency(editingMonth.salesIncome, currency)}
                     </strong>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-600">Coût d&apos;achat des articles vendus :</span>
+                    <span className="text-slate-600">{tr("Coût d'achat des articles vendus :", 'تكلفة شراء المنتجات المباعة:')}</span>
                     <strong className="text-amber-700">
                       {formatCurrency(editingMonth.productCharges, currency)}
                     </strong>
                   </div>
                 </div>
 
-                {/* Extra monthly charges */}
                 <div>
                   <label className="block text-xs font-black text-slate-700 mb-1">
-                    Charges supplémentaires du mois ({currencySymbol}) :
+                    {tr(`Charges supplémentaires du mois (${currencySymbol}) :`, `مصاريف إضافية للشهر (${currencySymbol}):`)}
                   </label>
                   <input
                     type="number"
@@ -1202,18 +1213,20 @@ export default function MonthlySalesChart({
                     step="0.01"
                     value={draftExtraCharges}
                     onChange={(e) => setDraftExtraCharges(e.target.value)}
-                    placeholder="Ex: transport, livraison, loyer..."
+                    placeholder={tr('Ex: transport, livraison, loyer...', 'مثال: نقل، توصيل، كراء...')}
                     className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-amber-500"
                   />
                   <p className="text-[11px] text-slate-500 mt-1">
-                    S&apos;ajoute au coût d&apos;achat des équipements pour calculer votre profit réel du mois.
+                    {tr(
+                      "S'ajoute au coût d'achat des équipements pour calculer votre profit réel du mois.",
+                      'تُضاف إلى تكلفة الشراء لحساب الربح الحقيقي للشهر.'
+                    )}
                   </p>
                 </div>
 
-                {/* Manual income adjustment */}
                 <div>
                   <label className="block text-xs font-black text-slate-700 mb-1">
-                    Revenu complémentaire / Archive manuelle ({currencySymbol}) :
+                    {tr(`Revenu complémentaire / Archive manuelle (${currencySymbol}) :`, `دخل تكميلي / أرشيف يدوي (${currencySymbol}):`)}
                   </label>
                   <input
                     type="number"
@@ -1224,40 +1237,41 @@ export default function MonthlySalesChart({
                     className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600"
                   />
                   <p className="text-[11px] text-slate-500 mt-1">
-                    Utile pour stocker le revenu d&apos;un ancien mois ou une recette hors inventaire.
+                    {tr(
+                      "Utile pour stocker le revenu d'un ancien mois ou une recette hors inventaire.",
+                      'مفيد لحفظ مداخيل شهر سابق أو مداخيل خارج المخزون.'
+                    )}
                   </p>
                 </div>
 
-                {/* Notes */}
                 <div>
                   <label className="block text-xs font-black text-slate-700 mb-1">
-                    Note du mois (optionnel) :
+                    {tr('Note du mois (optionnel) :', 'ملاحظة الشهر (اختياري):')}
                   </label>
                   <input
                     type="text"
                     value={draftNotes}
                     onChange={(e) => setDraftNotes(e.target.value)}
-                    placeholder="Ex: Rentrée sportive Septembre, arrivage gants..."
+                    placeholder={tr('Ex: Rentrée sportive Septembre, arrivage gants...', 'مثال: بداية الموسم الرياضي، شحنة قفازات...')}
                     className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-medium text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600"
                   />
                 </div>
 
-                {/* Live Preview Box */}
                 <div className="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1.5 text-xs">
                   <div className="flex justify-between font-bold text-slate-700">
-                    <span>Revenu Total Stocké :</span>
+                    <span>{tr('Revenu Total Stocké :', 'إجمالي الدخل المحفوظ:')}</span>
                     <span className="text-blue-700">
                       {formatCurrency(previewTotalIncome, currency)}
                     </span>
                   </div>
                   <div className="flex justify-between font-bold text-slate-700">
-                    <span>Charges Totales :</span>
+                    <span>{tr('Charges Totales :', 'إجمالي التكاليف:')}</span>
                     <span className="text-amber-700">
                       {formatCurrency(previewTotalCharges, currency)}
                     </span>
                   </div>
                   <div className="flex justify-between font-black text-sm pt-1 border-t border-emerald-200/80">
-                    <span className="text-slate-900">Bénéfice Net du Mois :</span>
+                    <span className="text-slate-900">{tr('Bénéfice Net du Mois :', 'الربح الصافي للشهر:')}</span>
                     <span
                       className={
                         previewNetProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'
@@ -1269,14 +1283,13 @@ export default function MonthlySalesChart({
                   </div>
                 </div>
 
-                {/* Actions */}
                 <div className="flex items-center justify-end gap-2 pt-2">
                   <button
                     type="button"
                     onClick={() => setEditingMonth(null)}
                     className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
                   >
-                    Annuler
+                    {tr('Annuler', 'إلغاء')}
                   </button>
                   <button
                     type="submit"
@@ -1284,7 +1297,7 @@ export default function MonthlySalesChart({
                     className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black shadow-md shadow-blue-500/20 transition-all disabled:opacity-50 cursor-pointer"
                   >
                     <Check className="w-4 h-4" />
-                    <span>{savingMonth ? 'Sauvegarde...' : 'Enregistrer le Mois'}</span>
+                    <span>{savingMonth ? tr('Sauvegarde...', 'جارٍ الحفظ...') : tr('Enregistrer le Mois', 'حفظ الشهر')}</span>
                   </button>
                 </div>
               </form>

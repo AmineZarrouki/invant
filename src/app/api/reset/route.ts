@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { resetDatabase, computeInventoryStats } from '@/lib/db';
+import { resetDatabase, computeInventoryStats, getAuditLogs } from '@/lib/db';
 
 export async function POST() {
   try {
@@ -13,6 +13,7 @@ export async function POST() {
       expenses,
       cashConfig
     );
+    const auditLogs = await getAuditLogs();
     return NextResponse.json({
       success: true,
       equipment,
@@ -20,6 +21,7 @@ export async function POST() {
       deletions,
       monthlyIncomes,
       expenses,
+      auditLogs,
       stats,
     });
   } catch (error) {

@@ -18,6 +18,7 @@ import {
 import { Equipment, getFirstInStockVariant } from '@/types/inventory';
 import { CurrencyCode, CURRENCY_CONFIG, formatCurrency } from '@/lib/currency';
 import { getColorSwatch } from '@/lib/categoryColors';
+import { useLanguage } from '@/lib/i18n';
 
 interface QuickSaleModalProps {
   isOpen: boolean;
@@ -54,6 +55,7 @@ export default function QuickSaleModal({
   onAddToCart,
   currency,
 }: QuickSaleModalProps) {
+  const { tr } = useLanguage();
   const [selectedSizeIndex, setSelectedSizeIndex] = useState<number>(0);
   const [selectedColor, setSelectedColor] = useState<string>('');
   const [soldPrice, setSoldPrice] = useState<number>(0);
@@ -121,11 +123,16 @@ export default function QuickSaleModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (currentVariantStock < quantity) {
-      setError(`Stock insuffisant pour cette variante (${currentVariantStock} disponible(s))`);
+      setError(
+        tr(
+          `Stock insuffisant pour cette variante (${currentVariantStock} disponible(s))`,
+          `المخزون غير كافٍ لهذا الخيار (${currentVariantStock} متوفر فقط)`
+        )
+      );
       return;
     }
     if (!isAdjustingWithoutSale && soldPrice <= 0) {
-      setError('Veuillez saisir le montant encaissé.');
+      setError(tr('Veuillez saisir le montant encaissé.', 'يرجى إدخال المبلغ المدفوع.'));
       return;
     }
 
@@ -192,7 +199,9 @@ export default function QuickSaleModal({
                 {equipment.name}
               </h3>
               <p className="text-xs text-slate-500 font-medium">
-                {isAdjustingWithoutSale ? 'Correction de stock (Perte/Casse)' : 'Vente directe ou ajout au Panier'}
+                {isAdjustingWithoutSale
+                  ? tr('Correction de stock (Perte/Casse)', 'تصحيح المخزون (تلف / ضياع)')
+                  : tr('Vente directe ou ajout au Panier', 'بيع مباشر أو إضافة إلى السلة')}
               </p>
             </div>
           </div>
@@ -219,7 +228,7 @@ export default function QuickSaleModal({
             {hasMultipleSizes && (
               <div>
                 <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-2">
-                  1. Choisir la Taille :
+                  {tr('1. Choisir la Taille :', '1. اختر المقاس:')}
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {equipment.sizes?.map((sz, idx) => {
@@ -250,7 +259,9 @@ export default function QuickSaleModal({
             {/* Color selection */}
             <div>
               <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-2">
-                {hasMultipleSizes ? '2. Choisir la Couleur :' : 'Choisir la Couleur :'}
+                {hasMultipleSizes
+                  ? tr('2. Choisir la Couleur :', '2. اختر اللون:')
+                  : tr('Choisir la Couleur :', 'اختر اللون:')}
               </label>
               <div className="flex flex-wrap gap-2">
                 {currentSizeVariant?.colors.map((c) => {
@@ -287,7 +298,7 @@ export default function QuickSaleModal({
             {/* Stock status for chosen variant */}
             <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
               <span className="text-slate-600">
-                Stock pour {currentSizeVariant?.size ? `${currentSizeVariant.size} - ` : ''}
+                {tr('Stock pour', 'المخزون لـ')} {currentSizeVariant?.size ? `${currentSizeVariant.size} - ` : ''}
                 <strong className="text-slate-900 font-bold">{selectedColor}</strong> :
               </span>
               <span
@@ -295,18 +306,23 @@ export default function QuickSaleModal({
                   currentVariantStock > 0 ? 'text-emerald-700' : 'text-rose-600'
                 }`}
               >
-                {currentVariantStock > 0 ? `🟢 ${currentVariantStock} disponible(s)` : '🔴 Rupture (0 pc)'}
+                {currentVariantStock > 0
+                  ? tr(`🟢 ${currentVariantStock} disponible(s)`, `🟢 متوفر (${currentVariantStock})`)
+                  : tr('🔴 Rupture (0 pc)', '🔴 نفد المخزون (0)')}
               </span>
             </div>
           </div>
 
           {!isAdjustingWithoutSale ? (
             <>
-              {/* Quantity */}
               <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-200 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5">
                 <div>
-                  <span className="text-xs font-black uppercase text-slate-700 block">Quantité vendue</span>
-                  <span className="text-xs text-slate-500">Combien de pièces prend le client ?</span>
+                  <span className="text-xs font-black uppercase text-slate-700 block">
+                    {tr('Quantité vendue', 'الكمية المباعة')}
+                  </span>
+                  <span className="text-xs text-slate-500">
+                    {tr('Combien de pièces prend le client ?', 'كم قطعة سيشتري الزبون؟')}
+                  </span>
                 </div>
                 <div className="flex items-center gap-3">
                   <button
@@ -344,9 +360,11 @@ export default function QuickSaleModal({
               <div className="p-4 rounded-2xl bg-blue-50/60 border border-blue-200 shadow-md shadow-blue-500/10 ring-1 ring-blue-500/20 space-y-3">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-black uppercase text-blue-800">
-                    Prix de vente unitaire ({currSymbol})
+                    {tr(`Prix de vente unitaire (${currSymbol})`, `سعر البيع للوحدة (${currSymbol})`)}
                   </label>
-                  <span className="text-xs text-slate-500">Modifiable en cas de remise</span>
+                  <span className="text-xs text-slate-500">
+                    {tr('Modifiable en cas de remise', 'قابل للتعديل عند التخفيض')}
+                  </span>
                 </div>
 
                 <div className="relative">
@@ -361,11 +379,10 @@ export default function QuickSaleModal({
                   />
                 </div>
 
-                {/* Profit calculation */}
                 <div className="p-3 rounded-xl bg-white border border-blue-100 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-1.5">
                     <TrendingUp className="w-4 h-4 text-emerald-600" />
-                    <span className="text-slate-700 font-bold">Votre bénéfice net :</span>
+                    <span className="text-slate-700 font-bold">{tr('Votre bénéfice net :', 'ربحك الصافي:')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="font-black text-emerald-700 text-sm">
@@ -373,24 +390,23 @@ export default function QuickSaleModal({
                     </span>
                     {soldPrice > 0 && (
                       <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 text-xs font-black border border-emerald-200">
-                        {marginPercent}% marge
+                        {marginPercent}% {tr('marge', 'هامش')}
                       </span>
                     )}
                   </div>
                 </div>
               </div>
 
-              {/* Payment Method */}
               <div>
                 <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-2">
-                  Moyen de paiement :
+                  {tr('Moyen de paiement :', 'طريقة الدفع:')}
                 </label>
                 <div className="grid grid-cols-4 gap-2">
                   {[
-                    { id: 'cash', label: 'Espèces', icon: Banknote },
-                    { id: 'card', label: 'Carte', icon: CreditCard },
-                    { id: 'transfer', label: 'Virement', icon: Landmark },
-                    { id: 'autre', label: 'Autre', icon: Check },
+                    { id: 'cash', label: tr('Espèces', 'نقداً'), icon: Banknote },
+                    { id: 'card', label: tr('Carte', 'بطاقة'), icon: CreditCard },
+                    { id: 'transfer', label: tr('Virement', 'تحويل'), icon: Landmark },
+                    { id: 'autre', label: tr('Autre', 'أخرى'), icon: Check },
                   ].map((m) => {
                     const Icon = m.icon;
                     const isSelected = paymentMethod === m.id;
@@ -413,18 +429,17 @@ export default function QuickSaleModal({
                 </div>
               </div>
 
-              {/* Buyer & Notes */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <input
                   type="text"
-                  placeholder="Nom de l'adhérent (optionnel)"
+                  placeholder={tr("Nom de l'adhérent (optionnel)", 'اسم المنخرط / الزبون (اختياري)')}
                   value={buyerName}
                   onChange={(e) => setBuyerName(e.target.value)}
                   className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600 font-medium transition-colors"
                 />
                 <input
                   type="text"
-                  placeholder="Remarque (ex: taille essayée au dojo)"
+                  placeholder={tr('Remarque (ex: taille essayée au dojo)', 'ملاحظة (اختياري)')}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600 font-medium transition-colors"
@@ -433,24 +448,26 @@ export default function QuickSaleModal({
             </>
           ) : (
             <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-              <span className="font-bold">Mode Correction :</span> Le stock sera réduit de {quantity} pièce(s) sans générer de vente commerciale (perte ou casse).
+              <span className="font-bold">{tr('Mode Correction :', 'وضع التصحيح:')}</span>{' '}
+              {tr(
+                `Le stock sera réduit de ${quantity} pièce(s) sans générer de vente commerciale (perte ou casse).`,
+                `سيتم إنقاص المخزون بـ ${quantity} قطعة دون تسجيل عملية بيع (تلف أو ضياع).`
+              )}
             </div>
           )}
 
-          {/* Toggle between Sale & Stock Correction */}
           <div className="pt-1 flex items-center justify-between text-xs text-slate-500">
             <button
               type="button"
               onClick={() => setIsAdjustingWithoutSale(!isAdjustingWithoutSale)}
-              className="text-slate-500 hover:text-slate-900 underline transition-colors"
+              className="text-slate-500 hover:text-slate-900 underline transition-colors cursor-pointer"
             >
               {isAdjustingWithoutSale
-                ? '← Revenir à la vente normale'
-                : 'Ajuster sans vente (casse / perte)'}
+                ? tr('← Revenir à la vente normale', '→ العودة إلى البيع العادي')
+                : tr('Ajuster sans vente (casse / perte)', 'خصم بدون بيع (تلف / ضياع)')}
             </button>
           </div>
 
-          {/* Checkout Buttons */}
           <div className="pt-2 space-y-2">
             {!isAdjustingWithoutSale && onAddToCart && (
               <button
@@ -470,7 +487,9 @@ export default function QuickSaleModal({
                 className="w-full py-3 px-4 rounded-2xl bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 hover:border-indigo-600 font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-xs"
               >
                 <ShoppingCart className="w-4 h-4" />
-                <span>Ajouter au Panier & continuer ({formatCurrency(totalRevenue, currency)})</span>
+                <span>
+                  {tr('Ajouter au Panier & continuer', 'إضافة إلى السلة والمتابعة')} ({formatCurrency(totalRevenue, currency)})
+                </span>
               </button>
             )}
 
@@ -482,10 +501,10 @@ export default function QuickSaleModal({
               <Check className="w-5 h-5 stroke-[3]" />
               <span>
                 {loading
-                  ? 'Enregistrement...'
+                  ? tr('Enregistrement...', 'جارٍ الحفظ...')
                   : isAdjustingWithoutSale
-                  ? `Confirmer la déduction (-${quantity} pcs)`
-                  : `Vendre Directement (${formatCurrency(totalRevenue, currency)})`}
+                  ? tr(`Confirmer la déduction (-${quantity} pcs)`, `تأكيد الخصم (-${quantity} قطعة)`)
+                  : `${tr('Vendre Directement', 'بيع مباشر')} (${formatCurrency(totalRevenue, currency)})`}
               </span>
             </button>
           </div>

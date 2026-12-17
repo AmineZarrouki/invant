@@ -1,21 +1,28 @@
 import { NextResponse } from 'next/server';
 import {
   getPacks,
+  getAuditLogs,
   saveEquipmentList,
   saveSalesList,
   savePacksList,
   saveDeletionsList,
   saveExpensesList,
   saveCashConfig,
+  saveAuditLogs,
+  recordBackupImportAudit,
   syncMonthlyIncomesWithSales,
   computeLiveStats,
 } from '@/lib/db';
 
 export async function GET() {
   try {
-    const [ctx, packs] = await Promise.all([computeLiveStats(), getPacks()]);
+    const [ctx, packs, auditLogs] = await Promise.all([
+      computeLiveStats(),
+      getPacks(),
+      getAuditLogs(),
+    ]);
     const payload = {
-      version: '2.1',
+      version: '2.2',
       exportedAt: new Date().toISOString(),
       equipment: ctx.equipment,
       sales: ctx.sales,
@@ -23,6 +30,7 @@ export async function GET() {
       deletions: ctx.deletions,
       monthlyIncomes: ctx.monthlyIncomes,
       expenses: ctx.expenses,
+      auditLogs,
       initialCashBalance: ctx.cashConfig.initialCashBalance,
       cashBaselineNetFlow: ctx.cashConfig.baselineNetFlow,
       ...(ctx.cashConfig.calibratedAt ? { cashCalibratedAt: ctx.cashConfig.calibratedAt } : {}),
@@ -62,6 +70,9 @@ export async function POST(request: Request) {
     if (Array.isArray(data.expenses)) {
       await saveExpensesList(data.expenses);
     }
+    if (Array.isArray(data.auditLogs)) {
+      await saveAuditLogs(data.auditLogs);
+    }
     if (typeof data.initialCashBalance === 'number' && Number.isFinite(data.initialCashBalance)) {
       await saveCashConfig({
         initialCashBalance: data.initialCashBalance,
@@ -88,6 +99,15 @@ export async function POST(request: Request) {
         })
       : ctx0;
 
+    await recordBackupImportAudit({
+      equipmentCount: ctx.equipment.length,
+      salesCount: ctx.sales.length,
+      packsCount: packs.length,
+      expensesCount: ctx.expenses.length,
+      deletionsCount: ctx.deletions.length,
+    });
+    const auditLogs = await getAuditLogs();
+
     return NextResponse.json({
       success: true,
       equipment: ctx.equipment,
@@ -96,6 +116,7 @@ export async function POST(request: Request) {
       deletions: ctx.deletions,
       monthlyIncomes: ctx.monthlyIncomes,
       expenses: ctx.expenses,
+      auditLogs,
       stats: ctx.stats,
     });
   } catch (error) {

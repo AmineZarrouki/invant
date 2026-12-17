@@ -10,6 +10,7 @@ import {
   ShoppingCart,
   ChevronDown,
   ChevronUp,
+  Activity,
 } from 'lucide-react';
 import {
   Equipment,
@@ -19,11 +20,14 @@ import {
   MonthlyIncomeRecord,
   InventoryExpense,
   AddExpensePayload,
+  DatabaseAuditLog,
 } from '@/types/inventory';
 import { formatCurrency, CurrencyCode } from '@/lib/currency';
+import { useLanguage, getPaymentLabel, formatLocaleDateTime } from '@/lib/i18n';
 import DeletionHistoryView from './DeletionHistoryView';
 import MonthlySalesChart from './MonthlySalesChart';
 import InventoryExpensesChart from './InventoryExpensesChart';
+import AuditLogsView from './AuditLogsView';
 
 interface SalesHistoryViewProps {
   equipment?: Equipment[];
@@ -31,6 +35,11 @@ interface SalesHistoryViewProps {
   deletions: DeletionLog[];
   expenses?: InventoryExpense[];
   monthlyIncomes?: MonthlyIncomeRecord[];
+  auditLogs?: DatabaseAuditLog[];
+  isCloud?: boolean;
+  storageProvider?: string;
+  onRefreshAuditLogs?: () => Promise<void> | void;
+  onClearAuditLogs?: () => Promise<void> | void;
   onSaveMonthlyAdjustment?: (payload: {
     monthKey: string;
     manualIncome: number;
@@ -44,8 +53,8 @@ interface SalesHistoryViewProps {
   onRefundSale: (saleId: string) => Promise<void>;
   onRefundSalesBatch?: (saleIds: string[]) => Promise<void>;
   onRestoreDeletedItem: (deletionId: string) => Promise<void>;
-  activeSubTab?: 'sales' | 'expenses' | 'deletions';
-  onChangeSubTab?: (tab: 'sales' | 'expenses' | 'deletions') => void;
+  activeSubTab?: 'sales' | 'expenses' | 'audit' | 'deletions';
+  onChangeSubTab?: (tab: 'sales' | 'expenses' | 'audit' | 'deletions') => void;
 }
 
 interface DisplaySaleTransaction {
@@ -76,6 +85,11 @@ export default function SalesHistoryView({
   deletions,
   expenses = [],
   monthlyIncomes = [],
+  auditLogs = [],
+  isCloud = false,
+  storageProvider,
+  onRefreshAuditLogs,
+  onClearAuditLogs,
   onSaveMonthlyAdjustment,
   onAddExpense,
   onImportExpensesFromInventory,
@@ -87,7 +101,8 @@ export default function SalesHistoryView({
   activeSubTab = 'sales',
   onChangeSubTab,
 }: SalesHistoryViewProps) {
-  const [internalSubTab, setInternalSubTab] = useState<'sales' | 'expenses' | 'deletions'>('sales');
+  const { lang, isAr, tr } = useLanguage();
+  const [internalSubTab, setInternalSubTab] = useState<'sales' | 'expenses' | 'audit' | 'deletions'>('sales');
   const currentSubTab = onChangeSubTab ? activeSubTab : internalSubTab;
   const setSubTab = onChangeSubTab ? onChangeSubTab : setInternalSubTab;
 
@@ -215,13 +230,22 @@ export default function SalesHistoryView({
 
   const handleRefundTransaction = async (tx: DisplaySaleTransaction) => {
     const desc = tx.isGrouped
-      ? `la vente groupée (${tx.lines.length} articles, ${tx.totalQuantity} pièces : ${tx.lines
-          .map((l) => `${l.quantity}x ${l.equipmentName}`)
-          .join(', ')})`
-      : `la vente de ${tx.totalQuantity}x "${tx.summaryTitle}"`;
+      ? tr(
+          `la vente groupée (${tx.lines.length} articles, ${tx.totalQuantity} pièces : ${tx.lines
+            .map((l) => `${l.quantity}x ${l.equipmentName}`)
+            .join(', ')})`,
+          `عملية البيع المجمّعة (${tx.lines.length} أصناف، ${tx.totalQuantity} قطعة)`
+        )
+      : tr(
+          `la vente de ${tx.totalQuantity}x "${tx.summaryTitle}"`,
+          `بيع ${tx.totalQuantity}× "${tx.summaryTitle}"`
+        );
 
     const confirmRefund = window.confirm(
-      `Confirmer l'annulation de ${desc} pour ${tx.buyerName || 'Client'} ?\nLe stock de chaque article sera automatiquement réintégré dans l'inventaire et la caisse sera mise à jour.`
+      tr(
+        `Confirmer l'annulation de ${desc} pour ${tx.buyerName || 'Client'} ?\nLe stock de chaque article sera automatiquement réintégré dans l'inventaire et la caisse sera mise à jour.`,
+        `هل تؤكد إلغاء ${desc} للزبون ${tx.buyerName || 'زبون'}؟\nسيتم إرجاع كل قطعة تلقائياً إلى المخزون وتحديث الصندوق.`
+      )
     );
     if (!confirmRefund) return;
 
@@ -237,7 +261,7 @@ export default function SalesHistoryView({
         await onRefundSale(tx.saleIds[0]);
       }
     } catch (err: any) {
-      alert(typeof err === 'string' ? err : err?.message || 'Erreur lors du remboursement');
+      alert(typeof err === 'string' ? err : err?.message || tr('Erreur lors du remboursement', 'خطأ أثناء إلغاء البيع'));
     } finally {
       setLoadingRefundKey(null);
     }
@@ -301,7 +325,7 @@ export default function SalesHistoryView({
           }`}
         >
           <History className="w-4 h-4" />
-          <span>Toutes les Ventes</span>
+          <span>{tr('Toutes les Ventes', 'جميع المبيعات')}</span>
           <span
             className={`text-xs px-2 py-0.5 rounded-full font-bold shadow-sm ${
               currentSubTab === 'sales'
@@ -322,7 +346,7 @@ export default function SalesHistoryView({
           }`}
         >
           <Receipt className="w-4 h-4" />
-          <span>Achats &amp; Dépenses</span>
+          <span>{tr('Achats & Dépenses', 'المشتريات والمصاريف')}</span>
           <span
             className={`text-xs px-2 py-0.5 rounded-full font-bold shadow-sm ${
               currentSubTab === 'expenses'
@@ -335,6 +359,30 @@ export default function SalesHistoryView({
         </button>
 
         <button
+          onClick={() => {
+            setSubTab('audit');
+            onRefreshAuditLogs?.();
+          }}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
+            currentSubTab === 'audit'
+              ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+          }`}
+        >
+          <Activity className="w-4 h-4" />
+          <span>{tr('Journal DB (Transactions)', 'سجل معاملات قاعدة البيانات')}</span>
+          <span
+            className={`text-xs px-2 py-0.5 rounded-full font-bold shadow-sm ${
+              currentSubTab === 'audit'
+                ? 'bg-white/20 text-white'
+                : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+            }`}
+          >
+            {auditLogs.length}
+          </span>
+        </button>
+
+        <button
           onClick={() => setSubTab('deletions')}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
             currentSubTab === 'deletions'
@@ -343,7 +391,7 @@ export default function SalesHistoryView({
           }`}
         >
           <RotateCcw className="w-4 h-4" />
-          <span>Corbeille (Matériel Supprimé)</span>
+          <span>{tr('Corbeille (Matériel Supprimé)', 'سلة المحذوفات')}</span>
           <span
             className={`text-xs px-2 py-0.5 rounded-full font-bold shadow-sm ${
               currentSubTab === 'deletions'
@@ -362,6 +410,14 @@ export default function SalesHistoryView({
           currency={currency}
           onRestoreItem={onRestoreDeletedItem}
         />
+      ) : currentSubTab === 'audit' ? (
+        <AuditLogsView
+          logs={auditLogs}
+          isCloud={isCloud}
+          provider={storageProvider}
+          onRefresh={() => onRefreshAuditLogs?.()}
+          onClearLogs={onClearAuditLogs}
+        />
       ) : currentSubTab === 'expenses' ? (
         <InventoryExpensesChart
           expenses={expenses}
@@ -379,10 +435,13 @@ export default function SalesHistoryView({
             <div>
               <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
                 <History className="w-6 h-6 text-blue-600" />
-                <span>Historique des Ventes &amp; Transactions</span>
+                <span>{tr('Historique des Ventes & Transactions', 'سجل المبيعات والمعاملات')}</span>
               </h2>
               <p className="text-xs text-slate-500 mt-1">
-                Journal complet des ventes, réintégration automatique en stock par taille/couleur en cas d’annulation
+                {tr(
+                  'Journal complet des ventes, réintégration automatique en stock par taille/couleur en cas d’annulation',
+                  'سجل كامل للمبيعات مع إعادة تلقائية للمخزون حسب المقاس واللون عند إلغاء أي عملية بيع'
+                )}
               </p>
             </div>
 
@@ -392,37 +451,46 @@ export default function SalesHistoryView({
               className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors border border-slate-200 disabled:opacity-40 shadow-sm cursor-pointer"
             >
               <Download className="w-4 h-4 text-slate-500" />
-              <span>Exporter CSV</span>
+              <span>{tr('Exporter CSV', 'تصدير CSV')}</span>
             </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5 hover:shadow-lg transition-all">
               <span className="text-xs uppercase font-bold text-slate-500">
-                Total Ventes (Filtrées)
+                {tr('Total Ventes (Filtrées)', 'إجمالي المبيعات (المصفّاة)')}
               </span>
               <div className="text-2xl font-black text-slate-900 mt-1">
-                {filteredTransactions.length} vente{filteredTransactions.length > 1 ? 's' : ''}
+                {filteredTransactions.length}{' '}
+                {tr(filteredTransactions.length > 1 ? 'ventes' : 'vente', 'عملية بيع')}
               </div>
-              <p className="text-xs text-slate-500 mt-1">{totalUnits} articles vendus au dojo</p>
+              <p className="text-xs text-slate-500 mt-1">
+                {totalUnits} {tr('articles vendus au dojo', 'قطعة مباعة في النادي')}
+              </p>
             </div>
 
             <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5 hover:shadow-lg transition-all">
-              <span className="text-xs uppercase font-bold text-blue-600">Chiffre d’Affaires</span>
+              <span className="text-xs uppercase font-bold text-blue-600">
+                {tr('Chiffre d’Affaires', 'رقم المعاملات')}
+              </span>
               <div className="text-2xl font-black text-blue-600 mt-1">
                 {formatCurrency(totalRevenue, currency)}
               </div>
-              <p className="text-xs text-slate-500 mt-1">Encaissé sur la sélection</p>
+              <p className="text-xs text-slate-500 mt-1">
+                {tr('Encaissé sur la sélection', 'المبلغ المحصّل من المبيعات المحددة')}
+              </p>
             </div>
 
             <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5 hover:shadow-lg transition-all">
               <span className="text-xs uppercase font-bold text-emerald-600">
-                Marge Nette Réalisée
+                {tr('Marge Nette Réalisée', 'الربح الصافي المحقّق')}
               </span>
               <div className="text-2xl font-black text-emerald-600 mt-1">
                 +{formatCurrency(totalProfit, currency)}
               </div>
-              <p className="text-xs text-slate-500 mt-1">Bénéfice calculé après coût matériel</p>
+              <p className="text-xs text-slate-500 mt-1">
+                {tr('Bénéfice calculé après coût matériel', 'الربح المحسوب بعد خصم تكلفة الشراء')}
+              </p>
             </div>
           </div>
 
@@ -435,13 +503,22 @@ export default function SalesHistoryView({
 
           <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 flex flex-col sm:flex-row gap-3 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5">
             <div className="flex-1 relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search
+                className={`w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 ${
+                  isAr ? 'right-3.5' : 'left-3.5'
+                }`}
+              />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Rechercher par article, client, taille, couleur..."
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white font-medium shadow-inner"
+                placeholder={tr(
+                  'Rechercher par article, client, taille, couleur...',
+                  'ابحث بالمنتج أو الزبون أو المقاس أو اللون...'
+                )}
+                className={`w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white font-medium shadow-inner ${
+                  isAr ? 'pr-10 pl-4' : 'pl-10 pr-4'
+                }`}
               />
             </div>
 
@@ -450,11 +527,11 @@ export default function SalesHistoryView({
               onChange={(e) => setPaymentFilter(e.target.value)}
               className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-600 focus:bg-white cursor-pointer shadow-sm"
             >
-              <option value="all">Tous les modes de paiement</option>
-              <option value="cash">Espèces</option>
-              <option value="card">Carte bancaire</option>
-              <option value="transfer">Virement</option>
-              <option value="autre">Autre</option>
+              <option value="all">{tr('Tous les modes de paiement', 'جميع طرق الدفع')}</option>
+              <option value="cash">{tr('Espèces', 'نقداً')}</option>
+              <option value="card">{tr('Carte bancaire', 'بطاقة بنكية')}</option>
+              <option value="transfer">{tr('Virement', 'تحويل بنكي')}</option>
+              <option value="autre">{tr('Autre', 'أخرى')}</option>
             </select>
           </div>
 
@@ -462,7 +539,7 @@ export default function SalesHistoryView({
             <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-slate-500 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5">
               <History className="w-10 h-10 mx-auto text-slate-400 mb-2 opacity-50" />
               <p className="text-sm font-semibold text-slate-700">
-                Aucune vente ne correspond à ces critères.
+                {tr('Aucune vente ne correspond à ces critères.', 'لا توجد مبيعات تطابق هذه المعايير.')}
               </p>
             </div>
           ) : (
@@ -471,15 +548,15 @@ export default function SalesHistoryView({
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b-2 border-slate-300 bg-slate-100/80 text-xs font-black text-slate-700 uppercase tracking-wider">
-                      <th className="py-4 px-4 border-r border-slate-200/80">Date &amp; Heure</th>
-                      <th className="py-4 px-4 border-r border-slate-200/80">Article(s) Vendu(s)</th>
-                      <th className="py-4 px-3 border-r border-slate-200/80">Qté</th>
-                      <th className="py-4 px-3 border-r border-slate-200/80">Prix Unit.</th>
-                      <th className="py-4 px-3 border-r border-slate-200/80">Montant Total</th>
-                      <th className="py-4 px-3 border-r border-slate-200/80">Bénéfice</th>
-                      <th className="py-4 px-3 border-r border-slate-200/80">Client</th>
-                      <th className="py-4 px-3 border-r border-slate-200/80">Paiement</th>
-                      <th className="py-4 px-4 text-right">Action</th>
+                      <th className="py-4 px-4 border-r border-slate-200/80">{tr('Date & Heure', 'التاريخ والوقت')}</th>
+                      <th className="py-4 px-4 border-r border-slate-200/80">{tr('Article(s) Vendu(s)', 'المنتجات المباعة')}</th>
+                      <th className="py-4 px-3 border-r border-slate-200/80">{tr('Qté', 'الكمية')}</th>
+                      <th className="py-4 px-3 border-r border-slate-200/80">{tr('Prix Unit.', 'سعر الوحدة')}</th>
+                      <th className="py-4 px-3 border-r border-slate-200/80">{tr('Montant Total', 'المجموع')}</th>
+                      <th className="py-4 px-3 border-r border-slate-200/80">{tr('Bénéfice', 'الربح')}</th>
+                      <th className="py-4 px-3 border-r border-slate-200/80">{tr('Client', 'الزبون')}</th>
+                      <th className="py-4 px-3 border-r border-slate-200/80">{tr('Paiement', 'الدفع')}</th>
+                      <th className="py-4 px-4 text-right">{tr('Action', 'إجراء')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y-2 divide-slate-200 text-xs">
@@ -498,12 +575,7 @@ export default function SalesHistoryView({
                             } ${isExpanded ? 'bg-emerald-50/30' : ''}`}
                           >
                             <td className="py-4 px-4 text-slate-500 whitespace-nowrap border-r border-slate-200/60 font-medium">
-                              {new Date(tx.date).toLocaleDateString('fr-FR', {
-                                day: '2-digit',
-                                month: 'short',
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              })}
+                              {formatLocaleDateTime(tx.date, lang)}
                             </td>
                             <td className="py-4 px-4 border-r border-slate-200/60">
                               {tx.isGrouped ? (
@@ -511,7 +583,12 @@ export default function SalesHistoryView({
                                   <div className="flex items-center gap-2 flex-wrap">
                                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-black shadow-xs">
                                       <ShoppingCart className="w-3 h-3 text-emerald-600" />
-                                      <span>Panier · {tx.lines.length} articles</span>
+                                      <span>
+                                        {tr(
+                                          `Panier · ${tx.lines.length} articles`,
+                                          `سلة · ${tx.lines.length} أصناف`
+                                        )}
+                                      </span>
                                       {isExpanded ? (
                                         <ChevronUp className="w-3 h-3" />
                                       ) : (
@@ -523,8 +600,10 @@ export default function SalesHistoryView({
                                     </span>
                                   </div>
                                   <div className="text-[11px] text-slate-500 font-medium">
-                                    Cliquez pour {isExpanded ? 'masquer' : 'voir'} le détail des{' '}
-                                    {tx.lines.length} articles
+                                    {tr(
+                                      `Cliquez pour ${isExpanded ? 'masquer' : 'voir'} le détail des ${tx.lines.length} articles`,
+                                      `اضغط لـ${isExpanded ? 'إخفاء' : 'عرض'} تفاصيل ${tx.lines.length} أصناف`
+                                    )}
                                   </div>
                                 </div>
                               ) : (
@@ -548,7 +627,7 @@ export default function SalesHistoryView({
                             <td className="py-4 px-3 text-slate-600 font-semibold border-r border-slate-200/60 whitespace-nowrap">
                               {tx.isGrouped ? (
                                 <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                                  Groupé
+                                  {tr('Groupé', 'مجمّع')}
                                 </span>
                               ) : (
                                 formatCurrency(singleLine?.unitPrice || 0, currency)
@@ -561,11 +640,11 @@ export default function SalesHistoryView({
                               +{formatCurrency(tx.totalProfit, currency)}
                             </td>
                             <td className="py-4 px-3 text-slate-800 font-semibold border-r border-slate-200/60">
-                              {tx.buyerName || 'Client'}
+                              {tx.buyerName || tr('Client', 'زبون')}
                             </td>
                             <td className="py-4 px-3 border-r border-slate-200/60">
                               <span className="px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 shadow-sm">
-                                {PAYMENT_LABELS[tx.paymentMethod] || tx.paymentMethod}
+                                {getPaymentLabel(tx.paymentMethod, lang)}
                               </span>
                             </td>
                             <td
@@ -578,13 +657,21 @@ export default function SalesHistoryView({
                                 className="flex items-center gap-1 ml-auto px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 text-slate-600 text-xs font-bold transition-colors border border-slate-200 disabled:opacity-40 cursor-pointer shadow-sm"
                                 title={
                                   tx.isGrouped
-                                    ? 'Annuler toute cette vente groupée et réintégrer tout le stock'
-                                    : 'Annuler cette vente et remettre le stock'
+                                    ? tr(
+                                        'Annuler toute cette vente groupée et réintégrer tout le stock',
+                                        'إلغاء عملية البيع المجمّعة وإرجاع كل المخزون'
+                                      )
+                                    : tr(
+                                        'Annuler cette vente et remettre le stock',
+                                        'إلغاء هذا البيع وإرجاع المخزون'
+                                      )
                                 }
                               >
                                 <RotateCcw className="w-3.5 h-3.5" />
                                 <span>
-                                  {loadingRefundKey === tx.key ? 'Annulation...' : 'Annuler'}
+                                  {loadingRefundKey === tx.key
+                                    ? tr('Annulation...', 'جارٍ الإلغاء...')
+                                    : tr('Annuler', 'إلغاء')}
                                 </span>
                               </button>
                             </td>
@@ -597,12 +684,14 @@ export default function SalesHistoryView({
                                 <div className="rounded-2xl bg-white border border-emerald-200/90 p-3.5 shadow-xs space-y-2">
                                   <div className="flex items-center justify-between text-[11px] font-black uppercase tracking-wider text-emerald-800 pb-1.5 border-b border-slate-100">
                                     <span>
-                                      Détail de la vente groupée ({tx.lines.length} articles ·{' '}
-                                      {tx.totalQuantity} pièces)
+                                      {tr(
+                                        `Détail de la vente groupée (${tx.lines.length} articles · ${tx.totalQuantity} pièces)`,
+                                        `تفاصيل البيع المجمّع (${tx.lines.length} أصناف · ${tx.totalQuantity} قطعة)`
+                                      )}
                                     </span>
                                     {tx.notes && (
                                       <span className="normal-case font-medium text-slate-500">
-                                        Note : {tx.notes}
+                                        {tr('Note :', 'ملاحظة:')} {tx.notes}
                                       </span>
                                     )}
                                   </div>
@@ -620,7 +709,7 @@ export default function SalesHistoryView({
                                             <span className="font-bold text-slate-900">
                                               {line.equipmentName}
                                             </span>
-                                            <span className="text-slate-500 ml-2 text-[11px]">
+                                            <span className="text-slate-500 mx-2 text-[11px]">
                                               {[line.brand, line.size, line.color]
                                                 .filter(Boolean)
                                                 .join(' • ')}
@@ -629,13 +718,13 @@ export default function SalesHistoryView({
                                         </div>
                                         <div className="flex items-center gap-4 shrink-0 text-[11px]">
                                           <span className="text-slate-500 font-semibold">
-                                            {formatCurrency(line.unitPrice, currency)} / u
+                                            {formatCurrency(line.unitPrice, currency)} / {tr('u', 'وحدة')}
                                           </span>
                                           <span className="font-black text-blue-700">
                                             {formatCurrency(line.totalPrice, currency)}
                                           </span>
                                           <span className="font-bold text-emerald-700">
-                                            +{formatCurrency(line.profit, currency)} net
+                                            +{formatCurrency(line.profit, currency)} {tr('net', 'صافي')}
                                           </span>
                                         </div>
                                       </div>

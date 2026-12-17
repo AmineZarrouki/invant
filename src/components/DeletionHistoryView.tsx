@@ -11,6 +11,7 @@ import {
 import { DeletionLog } from '@/types/inventory';
 import { formatCurrency, CurrencyCode } from '@/lib/currency';
 import { getColorSwatch } from '@/lib/categoryColors';
+import { useLanguage, formatLocaleDateTime } from '@/lib/i18n';
 
 interface DeletionHistoryViewProps {
   deletions: DeletionLog[];
@@ -23,6 +24,7 @@ export default function DeletionHistoryView({
   currency,
   onRestoreItem,
 }: DeletionHistoryViewProps) {
+  const { lang, isAr, tr } = useLanguage();
   const [searchTerm, setSearchTerm] = useState('');
   const [restoringId, setRestoringId] = useState<string | null>(null);
 
@@ -48,7 +50,10 @@ export default function DeletionHistoryView({
 
   const handleRestore = async (log: DeletionLog) => {
     const confirm = window.confirm(
-      `Restaurer "${log.equipmentName}" (${log.stockAtDeletion} pcs) dans l’inventaire actif ?`
+      tr(
+        `Restaurer "${log.equipmentName}" (${log.stockAtDeletion} pcs) dans l’inventaire actif ?`,
+        `استعادة "${log.equipmentName}" (${log.stockAtDeletion} قطعة) إلى المخزون النشط؟`
+      )
     );
     if (!confirm) return;
 
@@ -114,13 +119,16 @@ export default function DeletionHistoryView({
         <div>
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
             <Trash2 className="w-6 h-6 text-rose-600" />
-            <span>Journal des Suppressions</span>
+            <span>{tr('Journal des Suppressions', 'سجل المحذوفات')}</span>
             <span className="text-xs px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold">
-              {deletions.length} archivé{deletions.length > 1 ? 's' : ''}
+              {deletions.length} {tr(deletions.length > 1 ? 'archivés' : 'archivé', 'مؤرشف')}
             </span>
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Historique d’audit de tous les matériels supprimés. Restaurez tout article en un clic dans le stock actif.
+            {tr(
+              'Historique d’audit de tous les matériels supprimés. Restaurez tout article en un clic dans le stock actif.',
+              'سجل كامل لجميع المعدات المحذوفة مع إمكانية استعادة أي عنصر بنقرة واحدة.'
+            )}
           </p>
         </div>
 
@@ -130,45 +138,45 @@ export default function DeletionHistoryView({
           className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors border border-slate-200 disabled:opacity-40 shadow-sm cursor-pointer"
         >
           <Download className="w-4 h-4 text-slate-500" />
-          <span>Exporter CSV</span>
+          <span>{tr('Exporter CSV', 'تصدير CSV')}</span>
         </button>
       </div>
 
-      {/* Overview Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5">
-          <span className="text-xs uppercase font-bold text-slate-500">Total Suppressions</span>
+          <span className="text-xs uppercase font-bold text-slate-500">{tr('Total Suppressions', 'إجمالي المحذوفات')}</span>
           <div className="text-2xl font-black text-slate-900 mt-1">
-            {filteredDeletions.length} référence{filteredDeletions.length > 1 ? 's' : ''}
+            {filteredDeletions.length} {tr(filteredDeletions.length > 1 ? 'références' : 'référence', 'عنصر')}
           </div>
-          <p className="text-xs text-slate-500 mt-1">Éléments tracés dans le journal</p>
+          <p className="text-xs text-slate-500 mt-1">{tr('Éléments tracés dans le journal', 'عناصر محفوظة في السجل')}</p>
         </div>
 
         <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5">
-          <span className="text-xs uppercase font-bold text-amber-700">Volume de Stock Retiré</span>
+          <span className="text-xs uppercase font-bold text-amber-700">{tr('Volume de Stock Retiré', 'حجم المخزون المحذوف')}</span>
           <div className="text-2xl font-black text-amber-700 mt-1">
-            {totalLostUnits} pièces
+            {totalLostUnits} {tr('pièces', 'قطعة')}
           </div>
-          <p className="text-xs text-slate-500 mt-1">Unités retirées du stock actif</p>
+          <p className="text-xs text-slate-500 mt-1">{tr('Unités retirées du stock actif', 'وحدات أُزيلت من المخزون النشط')}</p>
         </div>
 
         <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5">
-          <span className="text-xs uppercase font-bold text-emerald-700">Restauration Rapide</span>
-          <div className="text-2xl font-black text-emerald-700 mt-1">100% Réversible</div>
-          <p className="text-xs text-slate-500 mt-1">Restauration directe avec variantes d’origine</p>
+          <span className="text-xs uppercase font-bold text-emerald-700">{tr('Restauration Rapide', 'استعادة سريعة')}</span>
+          <div className="text-2xl font-black text-emerald-700 mt-1">{tr('100% Réversible', 'قابل للاستعادة 100%')}</div>
+          <p className="text-xs text-slate-500 mt-1">{tr('Restauration directe avec variantes d’origine', 'استعادة فورية مع جميع المقاسات والألوان')}</p>
         </div>
       </div>
 
-      {/* Search Input */}
       <div className="p-4 rounded-2xl bg-white border border-slate-200 flex items-center gap-3 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5">
         <div className="flex-1 relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className={`w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 ${isAr ? 'right-3.5' : 'left-3.5'}`} />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Rechercher dans l'historique par nom, marque, taille, motif..."
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white font-medium"
+            placeholder={tr("Rechercher dans l'historique par nom, marque, taille, motif...", 'ابحث في المحذوفات بالاسم أو العلامة أو المقاس...')}
+            className={`w-full bg-slate-50 border border-slate-200 rounded-xl py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white font-medium ${
+              isAr ? 'pr-10 pl-4' : 'pl-10 pr-4'
+            }`}
           />
         </div>
         {searchTerm && (
@@ -176,24 +184,26 @@ export default function DeletionHistoryView({
             onClick={() => setSearchTerm('')}
             className="px-3 py-2 rounded-xl bg-slate-100 text-xs font-bold text-slate-700 hover:bg-slate-200 cursor-pointer"
           >
-            Effacer
+            {tr('Effacer', 'مسح')}
           </button>
         )}
       </div>
 
-      {/* Table or Empty State */}
       {filteredDeletions.length === 0 ? (
         <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-slate-500 shadow-md shadow-slate-200/80 ring-1 ring-slate-900/5">
           <Trash2 className="w-10 h-10 mx-auto text-slate-400 mb-2 opacity-50" />
           <p className="text-sm font-bold text-slate-700">
             {deletions.length === 0
-              ? 'Aucune suppression enregistrée.'
-              : 'Aucun résultat trouvé pour votre recherche.'}
+              ? tr('Aucune suppression enregistrée.', 'لا توجد محذوفات مسجلة.')
+              : tr('Aucun résultat trouvé pour votre recherche.', 'لم يتم العثور على نتائج لبحثك.')}
           </p>
           <p className="text-xs text-slate-500 mt-1">
             {deletions.length === 0
-              ? 'Tous les articles supprimés via le compte à rebours de 5s apparaîtront ici avec possibilité de restauration.'
-              : 'Essayez avec un autre mot-clé.'}
+              ? tr(
+                  'Tous les articles supprimés via le compte à rebours de 5s apparaîtront ici avec possibilité de restauration.',
+                  'جميع العناصر المحذوفة ستظهر هنا مع إمكانية استعادتها.'
+                )
+              : tr('Essayez avec un autre mot-clé.', 'جرّب كلمة بحث أخرى.')}
           </p>
         </div>
       ) : (
@@ -202,26 +212,20 @@ export default function DeletionHistoryView({
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b-2 border-slate-200 bg-slate-50 text-xs font-extrabold text-slate-700 uppercase tracking-wider">
-                  <th className="py-3.5 px-4 border-r border-slate-200/70">Date & Heure</th>
-                  <th className="py-3.5 px-4 border-r border-slate-200/70">Matériel Supprimé</th>
-                  <th className="py-3.5 px-3 border-r border-slate-200/70">Taille & Couleur</th>
-                  <th className="py-3.5 px-3 border-r border-slate-200/70">Stock au Retrait</th>
-                  <th className="py-3.5 px-3 border-r border-slate-200/70">Prix</th>
-                  <th className="py-3.5 px-3 border-r border-slate-200/70">Motif Archivé</th>
-                  <th className="py-3.5 px-4 text-right">Action</th>
+                  <th className="py-3.5 px-4 border-r border-slate-200/70">{tr('Date & Heure', 'التاريخ والوقت')}</th>
+                  <th className="py-3.5 px-4 border-r border-slate-200/70">{tr('Matériel Supprimé', 'المعدة المحذوفة')}</th>
+                  <th className="py-3.5 px-3 border-r border-slate-200/70">{tr('Taille & Couleur', 'المقاس واللون')}</th>
+                  <th className="py-3.5 px-3 border-r border-slate-200/70">{tr('Stock au Retrait', 'المخزون عند الحذف')}</th>
+                  <th className="py-3.5 px-3 border-r border-slate-200/70">{tr('Prix', 'السعر')}</th>
+                  <th className="py-3.5 px-3 border-r border-slate-200/70">{tr('Motif Archivé', 'سبب الحذف')}</th>
+                  <th className="py-3.5 px-4 text-right">{tr('Action', 'إجراء')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y-2 divide-slate-200 text-xs">
                 {filteredDeletions.map((log) => (
                   <tr key={log.id} className="hover:bg-slate-50/80 transition-colors border-b-2 border-slate-200">
                     <td className="py-3.5 px-4 text-slate-500 whitespace-nowrap border-r border-slate-200/60">
-                      {new Date(log.deletedAt).toLocaleDateString('fr-FR', {
-                        day: '2-digit',
-                        month: 'short',
-                        year: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
+                      {formatLocaleDateTime(log.deletedAt, lang)}
                     </td>
                     <td className="py-3.5 px-4 border-r border-slate-200/60">
                       <div className="font-bold text-slate-900">{log.equipmentName}</div>
@@ -286,7 +290,11 @@ export default function DeletionHistoryView({
                         title="Restaurer cet équipement dans l’inventaire actif"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
-                        <span>{restoringId === log.id ? 'Restauration...' : 'Restaurer'}</span>
+                        <span>
+                          {restoringId === log.id
+                            ? tr('Restauration...', 'جارٍ الاستعادة...')
+                            : tr('Restaurer', 'استعادة')}
+                        </span>
                       </button>
                     </td>
                   </tr>
