@@ -1,11 +1,9 @@
 import { NextResponse } from 'next/server';
 import {
   getSales,
-  getEquipment,
-  getDeletions,
   getMonthlyIncomes,
   upsertMonthlyIncomeMeta,
-  computeInventoryStats,
+  computeLiveStats,
 } from '@/lib/db';
 
 export async function GET() {
@@ -41,12 +39,7 @@ export async function PUT(request: Request) {
       notes: notes !== undefined ? String(notes).trim() : undefined,
     });
 
-    const [equipment, sales, deletions] = await Promise.all([
-      getEquipment(),
-      getSales(),
-      getDeletions(),
-    ]);
-    const stats = computeInventoryStats(equipment, sales, deletions, monthlyIncomes);
+    const { stats } = await computeLiveStats({ monthlyIncomes });
 
     return NextResponse.json({
       success: true,

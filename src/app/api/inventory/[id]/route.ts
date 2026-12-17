@@ -2,11 +2,7 @@ import { NextResponse } from 'next/server';
 import {
   updateEquipment,
   deleteEquipment,
-  getEquipment,
-  getSales,
-  getDeletions,
-  getMonthlyIncomes,
-  computeInventoryStats,
+  computeLiveStats,
 } from '@/lib/db';
 
 export async function PUT(
@@ -17,16 +13,20 @@ export async function PUT(
     const { id } = await params;
     const updates = await request.json();
 
-    const updated = await updateEquipment(id, updates);
-    if (!updated) {
+    const result = await updateEquipment(id, updates);
+    if (!result) {
       return NextResponse.json({ success: false, error: 'Équipement non trouvé' }, { status: 404 });
     }
 
-    const [equipment, sales, deletions] = await Promise.all([getEquipment(), getSales(), getDeletions()]);
-    const monthlyIncomes = await getMonthlyIncomes(sales);
-    const stats = computeInventoryStats(equipment, sales, deletions, monthlyIncomes);
+    const { stats } = await computeLiveStats({ expenses: result.expenses });
 
-    return NextResponse.json({ success: true, item: updated, stats });
+    return NextResponse.json({
+      success: true,
+      item: result.item,
+      addedExpense: result.addedExpense,
+      expenses: result.expenses,
+      stats,
+    });
   } catch (error) {
     console.error('API Inventory PUT error:', error);
     return NextResponse.json({ success: false, error: 'Erreur lors de la mise à jour' }, { status: 500 });
@@ -52,9 +52,7 @@ export async function DELETE(
       return NextResponse.json({ success: false, error: 'Équipement non trouvé' }, { status: 404 });
     }
 
-    const [equipment, sales, deletions] = await Promise.all([getEquipment(), getSales(), getDeletions()]);
-    const monthlyIncomes = await getMonthlyIncomes(sales);
-    const stats = computeInventoryStats(equipment, sales, deletions, monthlyIncomes);
+    const { stats } = await computeLiveStats();
 
     return NextResponse.json({ success: true, deletedLog: result.deletedLog, stats });
   } catch (error) {

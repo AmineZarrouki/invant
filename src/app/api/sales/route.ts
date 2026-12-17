@@ -3,10 +3,9 @@ import {
   getSales,
   recordSale,
   recordBatchSale,
-  getEquipment,
-  getDeletions,
+  refundSalesBatch,
   getMonthlyIncomes,
-  computeInventoryStats,
+  computeLiveStats,
 } from '@/lib/db';
 
 export async function GET() {
@@ -16,7 +15,10 @@ export async function GET() {
     return NextResponse.json({ success: true, sales, monthlyIncomes });
   } catch (error) {
     console.error('API Sales GET error:', error);
-    return NextResponse.json({ success: false, error: 'Erreur lors du chargement des ventes' }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: 'Erreur lors du chargement des ventes' },
+      { status: 500 }
+    );
   }
 }
 
@@ -33,21 +35,16 @@ export async function POST(request: Request) {
         notes: body.notes,
       });
 
-      const [equipment, sales, deletions] = await Promise.all([
-        getEquipment(),
-        getSales(),
-        getDeletions(),
-      ]);
-      const monthlyIncomes = await getMonthlyIncomes(sales);
-      const stats = computeInventoryStats(equipment, sales, deletions, monthlyIncomes);
+      const ctx = await computeLiveStats();
 
       return NextResponse.json({
         success: true,
         isBatch: true,
         sales: result.sales,
+        allSales: ctx.sales,
         updatedEquipment: result.updatedEquipment,
-        monthlyIncomes,
-        stats,
+        monthlyIncomes: ctx.monthlyIncomes,
+        stats: ctx.stats,
       });
     }
 
@@ -55,7 +52,10 @@ export async function POST(request: Request) {
     const { equipmentId, size, color, quantity, unitPrice, buyerName, paymentMethod, notes } = body;
 
     if (!equipmentId || !quantity || quantity <= 0) {
-      return NextResponse.json({ success: false, error: 'Informations de vente incomplètes' }, { status: 400 });
+      return NextResponse.json(
+        { success: false, error: 'Informations de vente incomplètes' },
+        { status: 400 }
+      );
     }
 
     const result = await recordSale({
@@ -69,25 +69,50 @@ export async function POST(request: Request) {
       notes,
     });
 
-    const [equipment, sales, deletions] = await Promise.all([
-      getEquipment(),
-      getSales(),
-      getDeletions(),
-    ]);
-    const monthlyIncomes = await getMonthlyIncomes(sales);
-    const stats = computeInventoryStats(equipment, sales, deletions, monthlyIncomes);
+    const ctx = await computeLiveStats();
 
     return NextResponse.json({
       success: true,
       sale: result.sale,
       updatedEquipment: result.updatedEquipment,
-      monthlyIncomes,
-      stats,
+      monthlyIncomes: ctx.monthlyIncomes,
+      stats: ctx.stats,
     });
   } catch (error: any) {
     console.error('API Sales POST error:', error);
     return NextResponse.json(
       { success: false, error: error.message || 'Erreur lors de l’enregistrement de la vente' },
+      { status: 400 }
+    );
+  }
+}
+
+export async function DELETE(request: Request) {
+  try {
+    const body = await request.json();
+    const saleIds: string[] = Array.isArray(body?.saleIds) ? body.saleIds : [];
+    if (saleIds.length === 0) {
+      return NextResponse.json(
+        { success: false, error: 'Aucune vente sélectionnée à annuler' },
+        { status: 400 }
+      );
+    }
+
+    const result = await refundSalesBatch(saleIds);
+    const ctx = await computeLiveStats();
+
+    return NextResponse.json({
+      success: true,
+      refundedSales: result.refundedSales,
+      equipment: ctx.equipment,
+      sales: ctx.sales,
+      monthlyIncomes: ctx.monthlyIncomes,
+      stats: ctx.stats,
+    });
+  } catch (error: any) {
+    console.error('API Sales Batch DELETE error:', error);
+    return NextResponse.json(
+      { success: false, error: error.message || 'Erreur lors de l’annulation des ventes' },
       { status: 400 }
     );
   }

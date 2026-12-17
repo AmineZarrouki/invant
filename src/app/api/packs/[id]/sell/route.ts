@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { recordPackSale, getEquipment, getSales, getDeletions, getPacks, getMonthlyIncomes, computeInventoryStats } from '@/lib/db';
+import { recordPackSale, getPacks, computeLiveStats } from '@/lib/db';
 
 export async function POST(
   request: Request,
@@ -17,26 +17,19 @@ export async function POST(
       variantSelections,
     });
 
-    const [equipment, sales, deletions, packs] = await Promise.all([
-      getEquipment(),
-      getSales(),
-      getDeletions(),
-      getPacks(),
-    ]);
-    const monthlyIncomes = await getMonthlyIncomes(sales);
-    const stats = computeInventoryStats(equipment, sales, deletions, monthlyIncomes);
+    const [ctx, packs] = await Promise.all([computeLiveStats(), getPacks()]);
 
     return NextResponse.json({
       success: true,
       sales: result.sales,
-      allSales: sales,
+      allSales: ctx.sales,
       packName: result.pack.name,
       totalPackPrice: result.pack.totalPackPrice,
       updatedEquipment: result.updatedEquipment,
-      equipment,
+      equipment: ctx.equipment,
       packs,
-      monthlyIncomes,
-      stats,
+      monthlyIncomes: ctx.monthlyIncomes,
+      stats: ctx.stats,
     });
   } catch (error: any) {
     console.error('API Packs SELL error:', error);

@@ -7,20 +7,20 @@ import {
   History,
   Plus,
   Flame,
-  Coins,
   HelpCircle,
   Lock,
   ShoppingCart,
+  Settings,
 } from 'lucide-react';
-import { CurrencyCode, CURRENCY_CONFIG } from '@/lib/currency';
+import { CurrencyCode } from '@/lib/currency';
 import { InventoryStats } from '@/types/inventory';
 
 interface NavbarProps {
   activeTab: 'dashboard' | 'inventory' | 'pos' | 'sales' | 'settings';
   setActiveTab: (tab: 'dashboard' | 'inventory' | 'pos' | 'sales' | 'settings') => void;
   stats: InventoryStats | null;
-  currency: CurrencyCode;
-  setCurrency: (c: CurrencyCode) => void;
+  currency?: CurrencyCode;
+  setCurrency?: (c: CurrencyCode) => void;
   onOpenAddModal: () => void;
   onOpenHelpModal?: () => void;
   onLockSession?: () => void;
@@ -38,8 +38,6 @@ export default function Navbar({
   activeTab,
   setActiveTab,
   stats,
-  currency,
-  setCurrency,
   onOpenAddModal,
   onOpenHelpModal,
   onLockSession,
@@ -136,22 +134,18 @@ export default function Navbar({
               </button>
             )}
 
-            {/* Currency Selector */}
-            <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 shadow-sm hover:border-slate-300 transition-colors">
-              <Coins className="w-4 h-4 text-blue-600 hidden sm:block" />
-              <select
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-                className="bg-transparent text-slate-900 font-extrabold outline-none cursor-pointer text-xs"
-                title="Changer la devise"
-              >
-                {(Object.keys(CURRENCY_CONFIG) as CurrencyCode[]).map((c) => (
-                  <option key={c} value={c} className="bg-white text-slate-900">
-                    {c} ({CURRENCY_CONFIG[c].symbol})
-                  </option>
-                ))}
-              </select>
-            </div>
+            {/* Settings Button */}
+            <button
+              onClick={() => setActiveTab('settings')}
+              className={`p-2 rounded-xl border transition-colors shadow-sm cursor-pointer ${
+                activeTab === 'settings'
+                  ? 'bg-blue-600 text-white border-blue-600'
+                  : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700 hover:text-slate-900'
+              }`}
+              title="Paramètres & Sauvegardes"
+            >
+              <Settings className="w-4 h-4" />
+            </button>
 
             {/* Quick Lock Button */}
             {onLockSession && (

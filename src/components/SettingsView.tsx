@@ -13,7 +13,14 @@ import {
   Sparkles,
   ExternalLink,
 } from 'lucide-react';
-import { Equipment, Sale, EquipmentPack, DeletionLog, MonthlyIncomeRecord } from '@/types/inventory';
+import {
+  Equipment,
+  Sale,
+  EquipmentPack,
+  DeletionLog,
+  MonthlyIncomeRecord,
+  InventoryExpense,
+} from '@/types/inventory';
 import { CurrencyCode, CURRENCY_CONFIG } from '@/lib/currency';
 
 interface SettingsViewProps {
@@ -22,6 +29,7 @@ interface SettingsViewProps {
   packs?: EquipmentPack[];
   deletions?: DeletionLog[];
   monthlyIncomes?: MonthlyIncomeRecord[];
+  expenses?: InventoryExpense[];
   currency: CurrencyCode;
   setCurrency: (c: CurrencyCode) => void;
   onResetDatabase: () => Promise<void>;
@@ -31,6 +39,7 @@ interface SettingsViewProps {
     packs?: EquipmentPack[];
     deletions?: DeletionLog[];
     monthlyIncomes?: MonthlyIncomeRecord[];
+    expenses?: InventoryExpense[];
   }) => Promise<void>;
 }
 
@@ -40,12 +49,13 @@ export default function SettingsView({
   packs = [],
   deletions = [],
   monthlyIncomes = [],
+  expenses = [],
   currency,
   setCurrency,
   onResetDatabase,
   onImportDatabase,
 }: SettingsViewProps) {
-  const [activeJsonTab, setActiveJsonTab] = useState<'inventory' | 'sales' | 'monthly_incomes'>('inventory');
+  const [activeJsonTab, setActiveJsonTab] = useState<'inventory' | 'sales' | 'monthly_incomes' | 'expenses'>('inventory');
   const [resetting, setResetting] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [storageStatus, setStorageStatus] = useState<{ provider: string; isCloud: boolean } | null>(null);
@@ -64,13 +74,14 @@ export default function SettingsView({
   const handleDownloadBackup = () => {
     try {
       const payload = {
-        version: '1.2',
+        version: '2.1',
         exportedAt: new Date().toISOString(),
         equipment,
         sales,
         packs,
         deletions,
         monthlyIncomes,
+        expenses,
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -337,6 +348,14 @@ export default function SettingsView({
               >
                 Revenus Mensuels ({monthlyIncomes.length})
               </button>
+              <button
+                onClick={() => setActiveJsonTab('expenses')}
+                className={`px-3 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
+                  activeJsonTab === 'expenses' ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Achats ({expenses.length})
+              </button>
             </div>
           </div>
 
@@ -347,6 +366,8 @@ export default function SettingsView({
                   ? equipment.slice(0, 10)
                   : activeJsonTab === 'sales'
                   ? sales.slice(0, 10)
+                  : activeJsonTab === 'expenses'
+                  ? expenses.slice(0, 15)
                   : monthlyIncomes.slice(0, 12),
                 null,
                 2

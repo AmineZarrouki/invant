@@ -42,6 +42,20 @@ export interface Equipment {
   updatedAt: string;
 }
 
+export interface SaleLineItem {
+  equipmentId: string;
+  equipmentName: string;
+  category: EquipmentCategory;
+  brand: string;
+  size?: string;
+  color?: string;
+  quantity: number;
+  unitPrice: number;
+  totalPrice: number;
+  costPrice: number;
+  profit: number;
+}
+
 export interface Sale {
   id: string;
   equipmentId: string;
@@ -59,6 +73,43 @@ export interface Sale {
   paymentMethod: 'cash' | 'card' | 'transfer' | 'autre';
   date: string; // ISO string
   notes?: string;
+  items?: SaleLineItem[];
+}
+
+export interface InventoryExpense {
+  id: string;
+  equipmentId: string;
+  equipmentName: string;
+  category: EquipmentCategory;
+  brand: string;
+  size?: string;
+  color?: string;
+  quantity: number;
+  unitCost: number; // Prix d'achat unitaire (NOT sellingPrice)
+  totalCost: number; // quantity * unitCost
+  expenseType: 'new_item' | 'restock' | 'manual' | (string & {});
+  date: string;
+  notes?: string;
+}
+
+export interface AddExpensePayload {
+  equipmentId?: string;
+  equipmentName: string;
+  category?: string;
+  brand?: string;
+  size?: string;
+  color?: string;
+  quantity: number;
+  unitCost: number;
+  expenseType?: string;
+  date?: string;
+  notes?: string;
+}
+
+export interface CashConfig {
+  initialCashBalance: number;
+  baselineNetFlow: number;
+  calibratedAt?: string;
 }
 
 export interface DeletionLog {
@@ -269,6 +320,18 @@ export interface InventoryStats {
   recentSales: Sale[];
   lowStockItems: Equipment[];
   monthlyIncomes: MonthlyIncomeRecord[];
+  totalInventoryExpenses: number;
+  inventoryExpensesCount: number;
+  totalUnitsPurchased: number;
+  netProfitAfterInvestments: number;
+  totalExtraCharges: number;
+  totalManualIncome: number;
+  initialCashBalance: number;
+  cashBaselineNetFlow?: number;
+  cashDeltaSinceCalibration?: number;
+  cashCalibratedAt?: string;
+  cashSalesRevenue: number;
+  expectedCashInRegister: number;
 }
 
 export interface PackItem {

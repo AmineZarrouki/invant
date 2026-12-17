@@ -18,14 +18,19 @@ import {
   Check,
   Palette,
 } from 'lucide-react';
-import { Equipment, EquipmentCategory, SizeVariant } from '@/types/inventory';
-import { CurrencyCode, CURRENCY_CONFIG } from '@/lib/currency';
+import {
+  Equipment,
+  EquipmentCategory,
+  SizeVariant,
+  getEquipmentTotalStock,
+} from '@/types/inventory';
+import { CurrencyCode, CURRENCY_CONFIG, formatCurrency } from '@/lib/currency';
 import { STANDARD_COLORS, getColorSwatch, CATEGORY_CONFIG } from '@/lib/categoryColors';
 
 interface EquipmentModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (equipmentData: Partial<Equipment>) => Promise<void>;
+  onSave: (equipmentData: Partial<Equipment> & { recordExpense?: boolean }) => Promise<void>;
   initialData?: Equipment | null;
   currency: CurrencyCode;
 }
@@ -334,6 +339,9 @@ export default function EquipmentModal({
   // Manual name edit tracking
   const [isNameManuallyEdited, setIsNameManuallyEdited] = useState(false);
 
+  // Automatic purchase expense tracking (at costPrice, NOT sellingPrice)
+  const [recordExpense, setRecordExpense] = useState<boolean>(true);
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -485,6 +493,7 @@ export default function EquipmentModal({
         { id: 'c-1', color: 'Noir', isCustom: false, quantity: 10 },
       ]);
     }
+    setRecordExpense(true);
     setError(null);
   }, [initialData, isOpen]);
 
@@ -768,6 +777,12 @@ export default function EquipmentModal({
   const profitMargin = sellingPrice - costPrice;
   const marginPercent = costPrice > 0 ? Math.round((profitMargin / costPrice) * 100) : 0;
   const activeCategoryCfg = EQUIPMENT_TYPES.find((t) => t.id === category);
+  const existingStock = initialData ? getEquipmentTotalStock(initialData) : 0;
+  const expenseQuantity = initialData
+    ? Math.max(0, totalCalculatedQuantity - existingStock)
+    : totalCalculatedQuantity;
+  const totalPurchaseExpensePreview =
+    Math.round(expenseQuantity * (Number(costPrice) || 0) * 100) / 100;
 
   if (!isOpen) return null;
 
@@ -876,6 +891,7 @@ export default function EquipmentModal({
         sellingPrice: Number(sellingPrice) || 0,
         barcode: barcode.trim() || undefined,
         description: description.trim() || undefined,
+        recordExpense,
       });
       onClose();
     } catch (err: any) {
@@ -1587,6 +1603,53 @@ export default function EquipmentModal({
                 <p className="text-[11px] text-slate-500 mt-1">Devient jaune quand il reste ce nombre</p>
               </div>
             </div>
+
+            {/* Automatic Purchase Expense Tracking Preview (Prix d'achat uniquement) */}
+            {(!initialData || expenseQuantity > 0) && (
+              <div
+                className={`mt-2 p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-colors ${
+                  recordExpense && totalPurchaseExpensePreview > 0
+                    ? 'bg-rose-50/70 border-rose-200'
+                    : 'bg-white border-slate-200'
+                }`}
+              >
+                <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={recordExpense}
+                    onChange={(e) => setRecordExpense(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 accent-rose-600 rounded cursor-pointer"
+                  />
+                  <div>
+                    <span className="text-xs font-black text-slate-900 block">
+                      {initialData
+                        ? `Enregistrer le réapprovisionnement (+${expenseQuantity} pcs) dans le graphique des dépenses`
+                        : 'Enregistrer cet achat dans le graphique des dépenses matériel'}
+                    </span>
+                    <span className="text-[11px] text-slate-600 font-medium">
+                      Calculé uniquement sur le <strong className="text-rose-700">prix d&apos;achat fournisseur</strong> (pas le prix de vente) et déduit de la caisse.
+                    </span>
+                  </div>
+                </label>
+
+                <div className="shrink-0 text-right pl-6 sm:pl-0">
+                  <div
+                    className={`text-sm font-black ${
+                      recordExpense && totalPurchaseExpensePreview > 0
+                        ? 'text-rose-700'
+                        : 'text-slate-400'
+                    }`}
+                  >
+                    {recordExpense && totalPurchaseExpensePreview > 0
+                      ? `−${formatCurrency(totalPurchaseExpensePreview, currency)}`
+                      : '0 ' + currSymbol}
+                  </div>
+                  <div className="text-[10px] font-bold text-slate-500">
+                    {expenseQuantity} pcs × {costPrice || 0} {currSymbol}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* STEP 5: OPTIONAL DETAILS (BARCODE & DESCRIPTION) */}

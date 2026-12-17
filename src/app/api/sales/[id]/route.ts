@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { refundSale, getEquipment, getSales, getDeletions, getMonthlyIncomes, computeInventoryStats } from '@/lib/db';
+import { refundSale, computeLiveStats } from '@/lib/db';
 
 export async function DELETE(
   request: Request,
@@ -9,19 +9,15 @@ export async function DELETE(
     const { id } = await params;
     const result = await refundSale(id);
 
-    const [equipment, sales, deletions] = await Promise.all([
-      getEquipment(),
-      getSales(),
-      getDeletions(),
-    ]);
-    const monthlyIncomes = await getMonthlyIncomes(sales);
-    const stats = computeInventoryStats(equipment, sales, deletions, monthlyIncomes);
+    const ctx = await computeLiveStats();
 
     return NextResponse.json({
       success: true,
       refundedSale: result.refundedSale,
-      monthlyIncomes,
-      stats,
+      equipment: ctx.equipment,
+      sales: ctx.sales,
+      monthlyIncomes: ctx.monthlyIncomes,
+      stats: ctx.stats,
     });
   } catch (error: any) {
     console.error('API Sales DELETE error:', error);

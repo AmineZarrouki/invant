@@ -1,12 +1,5 @@
 import { NextResponse } from 'next/server';
-import {
-  adjustEquipmentStock,
-  getEquipment,
-  getSales,
-  getDeletions,
-  getMonthlyIncomes,
-  computeInventoryStats,
-} from '@/lib/db';
+import { adjustEquipmentStock, computeLiveStats } from '@/lib/db';
 
 export async function POST(
   request: Request,
@@ -21,25 +14,28 @@ export async function POST(
       return NextResponse.json({ success: false, error: 'Delta invalide' }, { status: 400 });
     }
 
-    const updated = await adjustEquipmentStock(id, delta, {
+    const result = await adjustEquipmentStock(id, delta, {
       size: body.size,
       color: body.color,
     });
-    if (!updated) {
+    if (!result) {
       return NextResponse.json({ success: false, error: 'Équipement non trouvé' }, { status: 404 });
     }
 
-    const [equipment, sales, deletions] = await Promise.all([
-      getEquipment(),
-      getSales(),
-      getDeletions(),
-    ]);
-    const monthlyIncomes = await getMonthlyIncomes(sales);
-    const stats = computeInventoryStats(equipment, sales, deletions, monthlyIncomes);
+    const { stats } = await computeLiveStats({ expenses: result.expenses });
 
-    return NextResponse.json({ success: true, item: updated, stats });
+    return NextResponse.json({
+      success: true,
+      item: result.item,
+      addedExpense: result.addedExpense,
+      expenses: result.expenses,
+      stats,
+    });
   } catch (error) {
     console.error('API Stock Adjust error:', error);
-    return NextResponse.json({ success: false, error: 'Erreur lors de l’ajustement de stock' }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: 'Erreur lors de l’ajustement de stock' },
+      { status: 500 }
+    );
   }
 }
